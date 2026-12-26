@@ -1,4 +1,4 @@
-import { Color, Vector2, Vector3 } from 'three';
+import { Color, Vector2, Vector3, Vector4 } from 'three';
 
 /**
  * Uniform objects shared by reference between every material that samples the studio.
@@ -10,6 +10,7 @@ export const studioUniforms = {
   uRoom: { value: new Vector3(0, 0, 0) },
   uKeyGain: { value: 1 },
   uLightShift: { value: new Vector2(0, 0) },
+  uLamp: { value: new Vector4(0, 0, 1, 0) },
 };
 
 const scratch = new Color();

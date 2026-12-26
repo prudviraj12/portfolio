@@ -39,6 +39,7 @@ void main() { gl_FragColor = vec4(studio(normalize(vDir), 0.02), 1.0); }`,
       uRoom: { value: linear(theme.room ?? '#000000') },
       uKeyGain: { value: theme.gain },
       uLightShift: { value: studioUniforms.uLightShift.value.clone().set(0, 0) },
+      uLamp: { value: studioUniforms.uLamp.value.clone().setW(0) },
     },
   });
   const geometry = new SphereGeometry(5, 48, 32);

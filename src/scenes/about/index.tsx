@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { SphereGeometry, ShaderMaterial, type Group } from 'three';
 import { placeOf, useAnchoredGroup, useCompiled, useStageFrame } from '@/stage/hooks';
 import { stageState } from '@/stage/store';
+import { Room } from './Room';
 
 const VERTEX = /* glsl */ `
 varying vec3 vLocal;
@@ -97,8 +98,11 @@ export default function AboutScene() {
     node.rotation.set(0.35, 0.5, -0.2 - (box.left - start) / Math.max(box.width / 2, 1), 'ZXY');
   });
   return (
-    <group ref={group} visible={false}>
-      <mesh geometry={ball.geometry} material={ball.material} />
-    </group>
+    <>
+      <Room />
+      <group ref={group} visible={false}>
+        <mesh geometry={ball.geometry} material={ball.material} />
+      </group>
+    </>
   );
 }

@@ -1,11 +1,19 @@
+/* The light of the chosen project. Typed, so that the drawn room can change colour smoothly. */
+@property --room-light {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #a8c7fa;
+}
+
 .page {
-  padding-bottom: calc(var(--dock-space) + var(--gap-l));
+  position: relative;
+  padding-bottom: calc(var(--dock-space) + 1.5rem);
 }
 
 /* The formation is the net of an unfolded cube. Words sit in the cells that a net leaves empty. */
 .overview {
   --cell: min(
-    calc((100svh - var(--header-height) - var(--dock-space) - 8.25rem) / 3),
+    calc((100svh - var(--header-height) - var(--dock-space) - 8rem) / 3),
     calc((100vw - var(--gutter) * 2 - 3.75rem) / 4.75)
   );
   --name: 2.25rem;
@@ -13,31 +21,31 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) repeat(4, var(--cell));
   grid-template-rows: repeat(3, calc(var(--cell) + var(--name)));
-  column-gap: 1.125rem;
+  column-gap: 1.25rem;
   row-gap: 0.5rem;
   align-content: start;
   min-height: 100svh;
-  padding: calc(var(--header-height) + 0.5rem) var(--gutter) var(--dock-space);
+  padding: calc(var(--header-height) + 0.25rem) var(--gutter) var(--dock-space);
 }
 
 .heading {
   grid-area: 1 / 1 / 2 / 4;
   align-self: start;
   padding-top: clamp(0.25rem, 2vh, 1.5rem);
-  max-width: 34rem;
+  max-width: 36rem;
   position: relative;
   z-index: 1;
 }
 .heading h1 {
   font-size: var(--text-display);
   letter-spacing: var(--track-display);
-  line-height: 0.95;
+  line-height: 0.98;
   margin-left: -0.04em;
 }
 .heading p {
-  margin-top: 0.9rem;
-  max-width: 24rem;
-  color: var(--quiet);
+  margin-top: 0.8rem;
+  max-width: 26rem;
+  color: #c4c4c9;
   font-size: var(--text-lead);
   line-height: 1.4;
 }
@@ -84,44 +92,58 @@
 }
 .plate:focus-visible {
   outline-color: var(--light);
-  outline-offset: 6px;
+  outline-offset: 9px;
   border-radius: 18px;
 }
-.face {
+.place {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: block;
   width: 100%;
   aspect-ratio: 1;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
   border-radius: 14%;
 }
 .form {
   position: absolute;
   inset: 9%;
 }
-.symbol {
-  color: var(--light);
-}
 .name {
+  position: relative;
   display: block;
-  padding-top: 0.45rem;
+  padding-top: 0.6rem;
   font-size: 1rem;
   line-height: 1.25;
   font-weight: 520;
   letter-spacing: -0.012em;
   white-space: nowrap;
-  color: #d6d6da;
+  color: #c9c9ce;
   transition: color var(--quick) linear;
 }
 .plate[data-selected] .name,
 .plate:hover .name {
   color: var(--paper);
 }
-.plate[data-selected] .name {
-  text-decoration: underline;
-  text-decoration-color: var(--light);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.35em;
+/* The mark of the choice in words. It grows out of the beginning of the name. */
+.name::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -0.3rem;
+  width: 1.75rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--light);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--medium) var(--ease-out);
+}
+.plate[data-selected] .name::after {
+  transform: none;
 }
 
 /* While the cube is still closed the names wait. Each one arrives together with its plate. */
@@ -152,76 +174,65 @@
   --turn: 5;
 }
 
-/* Drawn plates stand in whenever the live ones are not running. */
-.symbol {
-  display: none;
-}
-:global(html[data-stage='pending'][data-stage-slow]) .symbol,
-:global(html[data-stage='static']) .symbol,
-:global(html:not([data-stage])) .symbol,
-:global(html[data-scene-failed]) .symbol {
-  display: block;
-}
-:global(html[data-stage='pending'][data-stage-slow]) .face,
-:global(html[data-stage='static']) .face,
-:global(html:not([data-stage])) .face,
-:global(html[data-scene-failed]) .face {
-  background: linear-gradient(158deg, #4a4b50 0%, #232428 34%, #17181a 58%, #34353a 100%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.45),
-    inset 0 0 0 1px rgb(255 255 255 / 0.1),
-    0 18px 40px -18px #000;
-}
-:global(html[data-stage='pending'][data-stage-slow]) .plate[data-selected] .face,
-:global(html[data-stage='static']) .plate[data-selected] .face,
-:global(html:not([data-stage])) .plate[data-selected] .face,
-:global(html[data-scene-failed]) .plate[data-selected] .face {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.6),
-    inset 0 0 0 2px var(--light),
-    0 18px 40px -18px #000;
-}
-:global(html[data-stage='pending'][data-stage-slow]) .net .name,
-:global(html[data-stage='static']) .net .name,
-:global(html:not([data-stage])) .net .name {
-  opacity: 1;
-}
-
 .panel {
   grid-area: 3 / 1 / 4 / 4;
   align-self: end;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 1.25rem 2rem;
-  align-items: end;
-  max-width: 41rem;
-  padding: 0 2rem calc(var(--name) - 0.5rem) 0;
+  gap: 1.4rem;
+  max-width: 37rem;
+  padding: 0 2rem var(--name) 0;
   position: relative;
   z-index: 1;
 }
-.detail {
-  grid-column: 1 / -1;
-  animation: detail-in 320ms var(--ease-out);
+
+/* Descriptions lie on top of each other. The next one can always start from wherever this one is. */
+.details {
+  display: grid;
+  align-items: end;
 }
-@keyframes detail-in {
-  from {
-    opacity: 0;
-  }
+.detail {
+  grid-area: 1 / 1;
+  transition:
+    opacity 260ms var(--ease-out) 60ms,
+    transform 420ms var(--ease-out),
+    visibility 0s;
+}
+.detail[data-side='-1'],
+.detail[data-side='1'] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 130ms linear,
+    transform 420ms var(--ease-out),
+    visibility 0s linear 130ms;
+}
+.detail[data-side='-1'] {
+  transform: translate3d(-1.1rem, 0, 0);
+}
+.detail[data-side='1'] {
+  transform: translate3d(1.1rem, 0, 0);
 }
 .detail h2 {
   font-size: var(--text-heading);
   letter-spacing: var(--track-heading);
 }
 .detail p {
-  margin-top: 0.5rem;
-  color: var(--quiet);
-  max-width: 33rem;
+  margin-top: 0.55rem;
+  color: #c4c4c9;
+  max-width: 34rem;
 }
+
+/* As wide as the longest name needs, so the arrow stays where the hand already is. */
 .open {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   justify-self: start;
   display: inline-flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.8rem;
+  min-width: 18.5rem;
   min-height: 52px;
   padding-inline: 1.6rem 1.3rem;
   border-radius: var(--radius-pill);
@@ -229,19 +240,38 @@
   color: var(--ink);
   font-weight: 600;
   letter-spacing: -0.012em;
-  transition:
-    background-color var(--medium) var(--ease-out),
-    transform var(--quick) var(--ease-out);
+  transition: transform var(--quick) var(--ease-out);
+}
+.open::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--light);
+  opacity: 0;
+  transition: opacity var(--medium) var(--ease-out);
+}
+.openName {
+  animation: name-in 260ms var(--ease-out);
+}
+@keyframes name-in {
+  from {
+    opacity: 0;
+  }
 }
 .open svg {
+  flex: none;
   transition: transform var(--medium) var(--ease-out);
 }
 .open:active {
   transform: scale(0.97);
 }
+.open:focus-visible::before {
+  opacity: 1;
+}
 @media (hover: hover) {
-  .open:hover {
-    background: var(--light);
+  .open:hover::before {
+    opacity: 1;
   }
   .open:hover svg {
     transform: translateX(4px);
@@ -251,75 +281,109 @@
   display: none;
 }
 
-/* The text index. Complete on its own. */
+/* The text index, on the floor of the same room. Complete on its own. */
 .index {
-  margin-top: var(--gap-l);
-  padding-inline: var(--gutter);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(17rem, 27vw, 27rem);
+  column-gap: clamp(1.5rem, 4vw, 4.5rem);
+  padding: clamp(1rem, 3vw, 2.5rem) var(--gutter) 0;
 }
 .index h2 {
+  grid-column: 1;
   font-size: var(--text-title);
 }
 .index ol {
-  margin-top: var(--gap-m);
+  grid-column: 1;
+  margin: 1.1rem -1.25rem 0;
 }
-.index li {
+.row {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1.5fr) minmax(0, 1fr) 8.5rem;
-  gap: 0 clamp(1rem, 2.5vw, 2.5rem);
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  column-gap: clamp(1.25rem, 3vw, 3rem);
   align-items: baseline;
-  padding-block: 1.35rem;
-  border-top: 1px solid var(--ink-line);
+  padding: 0.8rem 1.25rem 0.85rem;
 }
-.number {
-  font-size: 1.25rem;
-  color: var(--light);
-  font-variant-numeric: tabular-nums;
+/* The chosen row lies in the light of its project. */
+.row::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-m);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--light) 17%, transparent), transparent 82%);
+  opacity: 0;
+  transition: opacity 260ms linear;
+}
+.row[data-selected]::before {
+  opacity: 1;
+  transition-duration: 90ms;
 }
 .entry h3 {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
+  line-height: 1.2;
   letter-spacing: var(--track-heading);
 }
-.entry h3 a {
+.into {
   display: inline-block;
-  padding-block: 0.35rem;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.25em;
-  text-decoration-thickness: 2px;
-  transition: text-decoration-color var(--quick) linear;
+  transition: transform var(--medium) var(--ease-out);
 }
-.entry h3 a:hover {
-  text-decoration-color: var(--light);
+/* The whole row leads to the project. */
+.into::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-m);
+}
+.into:focus-visible {
+  outline: none;
+}
+.into:focus-visible::after {
+  outline: 2px solid var(--light);
+  outline-offset: -2px;
 }
 .alias {
   color: var(--quiet);
 }
 .entry p {
-  margin-top: 0.2rem;
-  color: var(--quiet);
+  margin-top: 0.25rem;
+  color: #b9b9be;
   max-width: 38rem;
 }
-.stack {
-  color: var(--quiet);
-  font-size: var(--text-small);
-}
-.source,
-.closed {
+.made {
+  color: #b0b0b5;
   font-size: var(--text-small);
 }
 .source {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  margin-block: -0.35rem -0.6rem;
+  color: var(--paper);
   text-decoration: underline;
-  text-decoration-color: rgb(255 255 255 / 0.3);
+  text-decoration-color: var(--light);
   text-underline-offset: 0.3em;
 }
 .source:hover {
-  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
 }
 .closed {
-  color: var(--quiet);
+  display: block;
+  margin-top: 0.35rem;
+}
+
+.stand {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  position: relative;
+}
+.sculpture {
+  position: absolute;
+  inset: 10% 0 14%;
 }
 
 @media (max-width: 80rem) and (min-width: 48rem) {
@@ -328,13 +392,21 @@
   }
 }
 
+/* A seventh project has no face on a cube. It is in the list. */
+@media (min-width: 48rem) {
+  .cell:nth-child(n + 7) {
+    display: none;
+  }
+}
+
 /* Portrait tablets: words above and below, the net keeps its shape. */
 @media (max-width: 63.99rem) and (min-width: 48rem) {
   .overview {
-    --cell: calc((100vw - var(--gutter) * 2 - 3.375rem) / 4);
+    --cell: calc((100vw - var(--gutter) * 2 - 3.75rem) / 4);
     grid-template-columns: repeat(4, var(--cell));
     grid-template-rows: auto repeat(3, calc(var(--cell) + var(--name))) auto;
     min-height: 0;
+    padding-bottom: 1.5rem;
   }
   .heading {
     grid-area: 1 / 1 / 2 / 5;
@@ -365,20 +437,20 @@
     grid-area: 5 / 1 / 6 / 5;
     padding-block: 1.5rem 0;
   }
-  .index li {
-    grid-template-columns: 2.5rem minmax(0, 1fr) 8rem;
+}
+@media (max-width: 63.99rem) {
+  .index {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .stack {
-    grid-column: 2 / 3;
-    grid-row: 2;
-    margin-top: 0.5rem;
+  .stand {
+    display: none;
   }
 }
 
 /* Phones: one plate at a time, moved by a native swipe, by buttons, or skipped for the list below. */
 @media (max-width: 47.99rem) {
   .overview {
-    --cell: min(74vw, max(9rem, 100svh - 29.5rem));
+    --cell: min(74vw, max(9rem, 100svh - 31rem));
     display: flex;
     flex-direction: column;
     min-height: 100svh;
@@ -388,7 +460,7 @@
     padding-top: 0;
   }
   .heading p {
-    margin-top: 0.5rem;
+    margin-top: 0.4rem;
     font-size: 1rem;
   }
   .heading h1 {
@@ -428,11 +500,15 @@
   .name {
     text-align: center;
     font-size: 1.125rem;
-    padding-top: 0.6rem;
+    padding-top: 0.85rem;
+  }
+  .name::after {
+    left: calc(50% - 0.875rem);
+    transform-origin: center;
   }
   .panel {
     align-self: stretch;
-    padding: 0.25rem 0 0;
+    padding: 0.5rem 0 0;
     grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
     max-width: none;
@@ -450,9 +526,13 @@
     height: 48px;
     border-radius: 50%;
     background: rgb(255 255 255 / 0.1);
+    transition:
+      transform var(--quick) var(--ease-out),
+      background-color var(--quick) linear;
   }
   .pager button:active {
-    background: rgb(255 255 255 / 0.2);
+    transform: scale(0.92);
+    background: color-mix(in srgb, var(--light) 45%, transparent);
   }
   .count {
     min-width: 4.5rem;
@@ -460,29 +540,137 @@
     font-variant-numeric: tabular-nums;
     color: var(--quiet);
   }
+  .details {
+    align-items: start;
+  }
   .detail {
     text-align: center;
   }
   .detail h2 {
-    font-size: 1.375rem;
+    font-size: 1.25rem;
   }
   .detail p {
     display: none;
   }
   .open {
     justify-self: stretch;
-    justify-content: center;
+    min-width: 0;
   }
-  .index li {
-    grid-template-columns: 2rem minmax(0, 1fr);
-    padding-block: 1.25rem;
+  .index {
+    padding-top: 1.5rem;
   }
-  .stack,
-  .source,
-  .closed {
-    grid-column: 2;
+  .index ol {
+    margin: 0.75rem -0.75rem 0;
   }
-  .stack {
-    margin-top: 0.5rem;
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.9rem 0.75rem;
   }
+  .made {
+    margin-top: 0.45rem;
+  }
+}
+
+/* Without live 3D the same room is drawn: a wall, a floor, and the light of the chosen plate on both. */
+.room {
+  display: none;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .room,
+:global(html[data-stage='pending'][data-stage-slow]) .room,
+:global(html[data-scene-failed]) .room {
+  --room-light: var(--light);
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, transparent 83.6%, #050506 84%, #0d0d0f 100%),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.5) 0 2px, transparent 2px 25vw),
+    repeating-linear-gradient(180deg, rgb(0 0 0 / 0.5) 0 2px, transparent 2px 30vh),
+    radial-gradient(90% 90% at 40% -10%, #2b2c31, #131316 55%, #0a0a0b);
+  transition: --room-light 420ms linear;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .room::before,
+:global(html[data-stage='pending'][data-stage-slow]) .room::before,
+:global(html[data-scene-failed]) .room::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      transparent 78%,
+      color-mix(in srgb, var(--room-light) 26%, transparent) 84%,
+      color-mix(in srgb, var(--room-light) 10%, transparent) 84.2%,
+      transparent
+    ),
+    radial-gradient(46% 62% at 72% 48%, color-mix(in srgb, var(--room-light) 15%, transparent), transparent);
+}
+
+/* Drawn plates stand in whenever the live ones are not running. */
+.symbol {
+  position: relative;
+  display: none;
+  color: var(--light);
+  --silhouette-cut: #26272b;
+}
+:global(html[data-stage='pending'][data-stage-slow]) .symbol,
+:global(html[data-stage='static']) .symbol,
+:global(html:not([data-stage])) .symbol,
+:global(html[data-scene-failed]) .symbol {
+  display: block;
+}
+:global(html[data-stage='pending'][data-stage-slow]) .face,
+:global(html[data-stage='static']) .face,
+:global(html:not([data-stage])) .face,
+:global(html[data-scene-failed]) .face {
+  background: linear-gradient(158deg, #55565c 0%, #2a2b30 34%, #1c1d20 58%, #3a3b41 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 18px 40px -18px #000;
+  filter: brightness(0.78);
+  transition:
+    transform var(--medium) var(--ease-out),
+    filter var(--quick) linear;
+}
+/* Light behind the chosen one. */
+:global(html[data-stage='pending'][data-stage-slow]) .place::before,
+:global(html[data-stage='static']) .place::before,
+:global(html:not([data-stage])) .place::before,
+:global(html[data-scene-failed]) .place::before {
+  content: '';
+  position: absolute;
+  inset: -34%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--light) 62%, transparent) 42%,
+    transparent
+  );
+  opacity: 0;
+  transition: opacity var(--medium) linear;
+}
+:global(html[data-stage='pending'][data-stage-slow]) .plate[data-selected] .place::before,
+:global(html[data-stage='static']) .plate[data-selected] .place::before,
+:global(html:not([data-stage])) .plate[data-selected] .place::before,
+:global(html[data-scene-failed]) .plate[data-selected] .place::before {
+  opacity: 1;
+}
+:global(html[data-stage='pending'][data-stage-slow]) .plate[data-selected] .face,
+:global(html[data-stage='static']) .plate[data-selected] .face,
+:global(html:not([data-stage])) .plate[data-selected] .face,
+:global(html[data-scene-failed]) .plate[data-selected] .face {
+  filter: none;
+  transform: scale(1.05);
+}
+:global(html[data-stage='pending'][data-stage-slow]) .plate:active .face,
+:global(html[data-stage='static']) .plate:active .face,
+:global(html[data-scene-failed]) .plate:active .face {
+  transform: scale(0.98);
+}
+:global(html[data-stage='pending'][data-stage-slow]) .net .name,
+:global(html[data-stage='static']) .net .name,
+:global(html:not([data-stage])) .net .name {
+  opacity: 1;
 }

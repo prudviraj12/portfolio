@@ -10,6 +10,7 @@ import {
   ask,
   bankOf,
   MISSING,
+  MOST,
   NOTHING_LEARNED,
   QUESTIONS,
   retain,
@@ -89,6 +90,7 @@ export function Workspace({ demo }: { demo: Project['demo'] }) {
         tabIndex={-1}
         data-thread
         data-lit={on || (act === 'retain' && memory.id === MISSING.id) || undefined}
+        data-wanted={(act === 'recall' && used >= 0) || undefined}
         data-came={came === memory.id || undefined}
         style={{ '--i': i } as React.CSSProperties}
       >
@@ -115,8 +117,14 @@ export function Workspace({ demo }: { demo: Project['demo'] }) {
   };
 
   return (
-    <section id="demo" className={styles.demo} aria-labelledby="demo-title" data-threads="demo">
-      <header className={styles.head}>
+    <section
+      id="demo"
+      className={styles.demo}
+      aria-labelledby="demo-title"
+      data-threads="demo"
+      data-zone="demo"
+    >
+      <header className={styles.head} data-quiet>
         <h2 id="demo-title">{demo.title}</h2>
         <div>
           <p>{demo.introduction}</p>
@@ -124,129 +132,25 @@ export function Workspace({ demo }: { demo: Project['demo'] }) {
         </div>
       </header>
 
-      <fieldset className={styles.agencies}>
-        <legend>You are signed in at</legend>
-        {AGENCIES.map((entry) => (
-          <label key={entry.id}>
-            <input
-              type="radio"
-              name="freelens-agency"
-              checked={agency === entry.id}
-              onChange={() => {
-                setAgency(entry.id);
-                play(question ? ['recall', 'reflect', 'rest'] : ['rest']);
-              }}
-            />
-            <span>{entry.name}</span>
-          </label>
-        ))}
-      </fieldset>
-
-      <div className={styles.space}>
-        <ul role="list" className={styles.memories} aria-label={`What ${name} remembers, first part`}>
-          {bank.slice(0, half).map(note)}
-        </ul>
-
-        <div className={styles.middle}>
-          <div ref={core} className={styles.core}>
-            <i data-nucleus />
-            <StageAnchor
-              id="freelens-centre"
-              theme="freelens-ai"
-              ground={0}
-              poster="core"
-              className={styles.anchor}
-            />
-          </div>
-          <p className={styles.doing} aria-hidden="true">
-            {DOING[act]}
-          </p>
-          <div className={styles.questions} role="group" aria-label="Ask a question">
-            {QUESTIONS.map((entry) => (
-              <button
-                key={entry.id}
-                type="button"
-                aria-pressed={question === entry.id}
-                onClick={() => inquire(entry.id)}
-              >
-                {entry.text}
-              </button>
+      <div className={styles.instrument}>
+        <div className={styles.bar}>
+          <fieldset className={styles.agencies}>
+            <legend>You are signed in at</legend>
+            {AGENCIES.map((entry) => (
+              <label key={entry.id}>
+                <input
+                  type="radio"
+                  name="freelens-agency"
+                  checked={agency === entry.id}
+                  onChange={() => {
+                    setAgency(entry.id);
+                    play(question ? ['recall', 'reflect', 'rest'] : ['rest']);
+                  }}
+                />
+                <span>{entry.name}</span>
+              </label>
             ))}
-          </div>
-        </div>
-
-        <ul role="list" className={styles.memories} aria-label={`What ${name} remembers, second part`}>
-          {bank.slice(half).map((memory, i) => note(memory, half + i))}
-        </ul>
-
-        <div
-          ref={answer}
-          tabIndex={-1}
-          className={styles.answer}
-          aria-live="polite"
-          data-busy={act !== 'rest'}
-        >
-          {!reply ? (
-            <p className={styles.empty}>Pick a question. The memories that matter will light up.</p>
-          ) : act === 'rest' ? (
-            <>
-              <h3>Example answer</h3>
-              <p key={`${agency}-${question}-${bank.length}`} className={styles.said}>
-                {reply.parts.map((part, i) =>
-                  typeof part === 'string' ? (
-                    <span key={i} style={{ '--i': i } as React.CSSProperties}>
-                      {part}
-                    </span>
-                  ) : (
-                    <a
-                      key={i}
-                      href={`#memory-${reply.used[part]!.id}`}
-                      style={{ '--i': i } as React.CSSProperties}
-                      aria-label={`Source ${part + 1}: ${reply.used[part]!.title}`}
-                      onClick={(event) => {
-                        event.preventDefault();
-                        const { id } = reply.used[part]!;
-                        setCame(id);
-                        const node = document.getElementById(`memory-${id}`);
-                        node?.focus({ preventScroll: true });
-                        node?.scrollIntoView({ block: 'nearest', behavior: calm ? 'instant' : 'smooth' });
-                      }}
-                    >
-                      {part + 1}
-                    </a>
-                  ),
-                )}
-              </p>
-              {missing ? (
-                <p className={styles.teach}>
-                  Somebody knows it, but never wrote it down: “{MISSING.key}”
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLearned(retain('northlight', MISSING, learned));
-                      setQuestion(null);
-                      play(['retain', 'rest']);
-                      /* Show where the fact goes. */
-                      if ((core.current?.getBoundingClientRect().top ?? 0) < 0)
-                        core.current?.scrollIntoView({
-                          block: 'start',
-                          behavior: calm ? 'instant' : 'smooth',
-                        });
-                    }}
-                  >
-                    Tell the agency
-                  </button>
-                </p>
-              ) : null}
-              {agency === 'harbour' && !reply.known ? (
-                <p className={styles.teach}>
-                  Northlight Studio may know. Its memory cannot be reached from here, and that is the point.
-                </p>
-              ) : null}
-            </>
-          ) : (
-            <p className={styles.empty}>{DOING[act]}</p>
-          )}
+          </fieldset>
           {question || learned.northlight.length ? (
             <button
               type="button"
@@ -261,6 +165,121 @@ export function Workspace({ demo }: { demo: Project['demo'] }) {
               Start again
             </button>
           ) : null}
+        </div>
+
+        <div className={styles.field}>
+          <ul role="list" className={styles.memories} aria-label={`What ${name} remembers, first part`}>
+            {bank.slice(0, half).map(note)}
+          </ul>
+          <div ref={core} className={styles.core}>
+            <i data-nucleus />
+            <StageAnchor
+              id="freelens-centre"
+              theme="freelens-ai"
+              ground={0}
+              poster="core"
+              className={styles.anchor}
+            />
+          </div>
+          <ul role="list" className={styles.memories} aria-label={`What ${name} remembers, second part`}>
+            {bank.slice(half).map((memory, i) => note(memory, half + i))}
+          </ul>
+        </div>
+
+        <div className={styles.desk}>
+          <div className={styles.questions} role="group" aria-label="Ask a question">
+            {QUESTIONS.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                aria-pressed={question === entry.id}
+                onClick={() => inquire(entry.id)}
+              >
+                {entry.text}
+              </button>
+            ))}
+          </div>
+
+          <div className={styles.paper}>
+            <p className={styles.meter} aria-hidden="true" data-on={(act === 'rest' && reply) || undefined}>
+              {Array.from({ length: MOST }, (_, i) => (
+                <i key={i} data-full={(lit && i < lit.length) || undefined} />
+              ))}
+              {lit?.length ?? 0} of at most {MOST} memories
+            </p>
+            <div
+              ref={answer}
+              tabIndex={-1}
+              className={styles.answer}
+              aria-live="polite"
+              data-busy={act !== 'rest'}
+            >
+              {!reply ? (
+                <p className={styles.empty}>Pick a question. The memories that matter will light up.</p>
+              ) : act === 'rest' ? (
+                <>
+                  <h3>Example answer</h3>
+                  <p key={`${agency}-${question}-${bank.length}`} className={styles.said}>
+                    {reply.parts.map((part, i) =>
+                      typeof part === 'string' ? (
+                        <span key={i} style={{ '--i': i } as React.CSSProperties}>
+                          {part}
+                        </span>
+                      ) : (
+                        <a
+                          key={i}
+                          href={`#memory-${reply.used[part]!.id}`}
+                          style={{ '--i': i } as React.CSSProperties}
+                          aria-label={`Source ${part + 1}: ${reply.used[part]!.title}`}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            const { id } = reply.used[part]!;
+                            setCame(id);
+                            const node = document.getElementById(`memory-${id}`);
+                            node?.focus({ preventScroll: true });
+                            node?.scrollIntoView({ block: 'nearest', behavior: calm ? 'instant' : 'smooth' });
+                          }}
+                        >
+                          {part + 1}
+                        </a>
+                      ),
+                    )}
+                  </p>
+                  {missing ? (
+                    <div className={styles.teach}>
+                      <p>Somebody knows it, but never wrote it down: “{MISSING.key}”</p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLearned(retain('northlight', MISSING, learned));
+                          setQuestion(null);
+                          play(['retain', 'rest']);
+                          /* Show where the fact goes. */
+                          if ((core.current?.getBoundingClientRect().top ?? 0) < 0)
+                            core.current?.scrollIntoView({
+                              block: 'start',
+                              behavior: calm ? 'instant' : 'smooth',
+                            });
+                        }}
+                      >
+                        Tell the agency
+                      </button>
+                    </div>
+                  ) : null}
+                  {agency === 'harbour' && !reply.known ? (
+                    <div className={styles.teach}>
+                      <p>
+                        Northlight Studio may know. Its memory cannot be reached from here, and that is the
+                        point.
+                      </p>
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <p className={styles.empty}>{DOING[act]}</p>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </section>

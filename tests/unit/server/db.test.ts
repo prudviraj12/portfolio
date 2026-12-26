@@ -1,8 +1,10 @@
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { seedContent } from '@/content/seed';
+import { seedMissing } from '@/server/content/seed';
 import { getDb, storageStatus } from '@/server/db';
 import { openPglite } from '@/server/db/drivers';
 import { describeDatabaseError, errorCode } from '@/server/db/errors';
@@ -125,6 +127,27 @@ describe('opening storage', () => {
     await closeStorage();
     expect(await getDb()).toBeNull();
     expect(await readdir(folder)).toEqual(['postgres']);
+  });
+
+  it('brings a folder up to date that an older version of the site filled', async () => {
+    const older = await openPglite(path.join(folder, 'postgres'));
+    await seedMissing(older.db);
+    const { copy } = seedContent;
+    const introduction = 'Words of the owner';
+    await older.db
+      .update(contentEntry)
+      .set({ published: { ...copy, projects: { title: 'Six projects', introduction } }, origin: 'owner' })
+      .where(eq(contentEntry.kind, 'copy'));
+    await older.close();
+
+    const db = await getDb();
+    const stored = await db!
+      .select({ published: contentEntry.published })
+      .from(contentEntry)
+      .where(and(eq(contentEntry.kind, 'copy'), eq(contentEntry.slug, 'main')));
+    expect(stored).toEqual([
+      { published: { ...copy, projects: { title: copy.projects.title, introduction } } },
+    ]);
   });
 
   it('never opens anything while the site is built', async () => {

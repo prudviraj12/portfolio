@@ -1,5 +1,5 @@
 .page {
-  padding: 0 var(--gutter) calc(var(--dock-space) + 10vh);
+  padding: 0 var(--gutter);
   overflow-wrap: anywhere;
 }
 .spread {
@@ -18,8 +18,8 @@
   padding: var(--header-height) 0 var(--dock-space);
 }
 .intro h1 {
-  font-size: clamp(2.4rem, min(6vw, 11svh), 6.6rem);
-  letter-spacing: -0.052em;
+  font-size: var(--text-display);
+  letter-spacing: var(--track-display);
   text-wrap: pretty;
 }
 .page p {
@@ -44,7 +44,7 @@
   align-items: center;
   flex-wrap: wrap;
 }
-.actions:first-of-type > a:first-child,
+.page .primary,
 .letter form button {
   padding: 0.8rem 1.3rem;
   color: #171106;
@@ -143,13 +143,17 @@
   font-size: var(--text-heading);
 }
 .page footer {
-  padding-top: 10vh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 78svh;
+  padding-bottom: calc(var(--dock-space) + 12svh);
   text-align: center;
 }
 .page footer h2 {
   font-size: var(--text-title);
   max-width: 23ch;
-  margin: 0 auto 2rem;
+  margin: 0 auto 1.25rem;
 }
 .sent {
   animation: fold 0.7s both;
@@ -218,11 +222,15 @@
     height: min(70vw, 36svh);
   }
   .letter {
-    padding-top: 1rem;
+    min-height: 0;
+    padding-block: 1rem 2rem;
     scroll-margin-top: var(--header-height);
   }
   .actions {
     gap: 0.6rem;
+  }
+  .page footer {
+    min-height: 66svh;
   }
   .plane {
     top: 70%;

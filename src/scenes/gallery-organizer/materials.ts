@@ -9,16 +9,10 @@ import {
   type Texture,
 } from 'three';
 import { linear } from '@/stage/metal/studioUniforms';
+import { ROUNDED } from './light';
 
-/** Colour of the page inside the phone. Must equal the background in Roll.module.css. */
-export const SCREEN = '#efeafb';
-
-const ROUNDED = /* glsl */ `
-float rounded(vec2 p, vec2 size, float r) {
-  vec2 q = abs(p) - size * 0.5 + r;
-  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-}
-`;
+/** The gallery on the phone, before its light goes out and it turns into a window. */
+const SCREEN = '#efeafb';
 
 const PRINT_VERTEX = /* glsl */ `
 uniform vec2 uSize;
@@ -108,6 +102,7 @@ uniform sampler2D uBar;
 uniform float uBarShown;
 uniform float uOn;
 uniform float uInside;
+uniform float uClear;
 varying vec2 vP;
 varying vec3 vNormalW;
 varying vec3 vWorld;
@@ -136,7 +131,7 @@ void main() {
   float hole = length(vP - vec2(0.0, uScreen.y * 0.5 - 0.045));
   screen = mix(vec3(0.004), screen, mix(smoothstep(0.015, 0.018, hole), 1.0, uInside));
   vec3 color = mix(vec3(0.006, 0.005, 0.010), screen, inside) + glare;
-  gl_FragColor = vec4(color, alpha);
+  gl_FragColor = vec4(color, alpha * (1.0 - uClear * inside));
   #include <colorspace_fragment>
 }
 `;
@@ -170,6 +165,7 @@ export function createGlassMaterial(size: Vector2, screen: Vector2): ShaderMater
       uBarShown: { value: 1 },
       uOn: { value: 1 },
       uInside: { value: 0 },
+      uClear: { value: 0 },
     },
   });
 }

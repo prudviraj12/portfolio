@@ -1,0 +1,41 @@
+.origin {
+  max-width: 34rem;
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+.updated {
+  color: var(--paper);
+}
+/* A small lamp: the numbers are lit from somewhere. */
+.updated::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.55rem;
+  border-radius: 50%;
+  background: #6be4f3;
+  box-shadow: 0 0 0.7rem #37d7ee;
+  vertical-align: 0.08em;
+}
+.origin[data-origin='snapshot'] .updated::before {
+  background: #ffc266;
+  box-shadow: 0 0 0.7rem #c98a35;
+}
+.profile {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 560;
+  text-decoration: underline;
+  text-decoration-color: #46e2f7;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+  transition: text-underline-offset var(--quick) var(--ease-out);
+}
+.profile:hover {
+  text-underline-offset: 0.22em;
+}
+.profile:active {
+  color: #a9f0fb;
+}

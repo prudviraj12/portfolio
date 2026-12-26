@@ -1,53 +1,130 @@
-.solid {
+.mind {
   position: relative;
-  background: #050308;
 }
 .standing {
-  padding: var(--gap-l) var(--gutter);
-  text-align: center;
+  position: relative;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4svh, 3rem) var(--gutter) clamp(3rem, 10svh, 6rem);
 }
 .standing h2 {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   color: #cdbdff;
   font-size: var(--text-lead);
   font-weight: 450;
   letter-spacing: 0;
 }
 .standing p {
-  max-width: 24em;
-  margin-inline: auto;
-  font-size: clamp(1.6rem, 3.7vw, 3.7rem);
-  font-weight: 540;
+  font-size: var(--text-title);
+  font-weight: 520;
   letter-spacing: var(--track-title);
-  line-height: 1.12;
+  line-height: 1.16;
   text-wrap: balance;
 }
 .standing span {
   display: block;
+  max-width: 21em;
 }
-/* Still ahead: written in outline until it is built. */
+/* Still ahead: set back to the right and not lit yet. */
 .standing span + span {
-  margin-top: 0.6em;
-  color: #9a91ad;
+  margin: 0.55em 0 0 auto;
+  max-width: 19em;
+  color: #a79fba;
 }
 .lessons {
+  position: relative;
   display: grid;
-  gap: var(--gap-xl);
-  padding: var(--gap-l) var(--gutter) var(--gap-xl);
+  gap: clamp(2rem, 6svh, 4rem);
+  max-width: 84rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4svh, 3rem) var(--gutter) clamp(2rem, 6svh, 4rem);
 }
 .lessons article {
   display: grid;
-  justify-items: center;
-  gap: 1.25rem;
-  text-align: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 1.5rem clamp(2rem, 6vw, 6rem);
+}
+.lessons article:nth-of-type(even) > div:first-child {
+  order: 1;
+}
+.lessons article:nth-of-type(n + 3) {
+  grid-template-columns: minmax(0, 40rem);
 }
 .lessons h3 {
-  max-width: 11em;
-  font-size: clamp(2.2rem, 6vw, 6rem);
-  letter-spacing: var(--track-display);
-  line-height: 0.97;
+  max-width: 12em;
+  font-size: var(--text-title);
+  letter-spacing: var(--track-title);
+  line-height: 1.04;
 }
 .lessons p {
-  max-width: 34rem;
+  max-width: 33rem;
+  margin-top: 1rem;
   font-size: var(--text-lead);
+}
+/* Places for the light and for what it stands on. The scene draws there. */
+.grounded,
+.sieve {
+  position: relative;
+  height: clamp(15rem, 42svh, 24rem);
+}
+.grounded i {
+  position: absolute;
+  left: 30%;
+  top: 50%;
+  width: clamp(4.5rem, 15svh, 8.5rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.grounded b {
+  position: absolute;
+  left: 74%;
+  width: 3.4rem;
+  height: 2.4rem;
+  translate: 0 -50%;
+}
+.grounded b:nth-of-type(1) {
+  left: 60%;
+  top: 9%;
+}
+.grounded b:nth-of-type(2) {
+  left: 80%;
+  top: 27%;
+}
+.grounded b:nth-of-type(3) {
+  left: 71%;
+  top: 50%;
+}
+.grounded b:nth-of-type(4) {
+  left: 85%;
+  top: 72%;
+}
+.grounded b:nth-of-type(5) {
+  left: 60%;
+  top: 91%;
+}
+.sieve i {
+  position: absolute;
+  left: 54%;
+  top: 50%;
+  width: clamp(9rem, 30svh, 16rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+
+@media (max-width: 47.99rem) {
+  .standing span + span {
+    margin-left: 1.5rem;
+  }
+  .lessons article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+  .lessons article:nth-of-type(even) > div:first-child {
+    order: 0;
+  }
+  .grounded,
+  .sieve {
+    height: 15rem;
+  }
 }

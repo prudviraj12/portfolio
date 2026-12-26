@@ -1,0 +1,74 @@
+.entries {
+  position: relative;
+  padding: var(--gap-l) var(--gutter) 0;
+}
+.entries h2 {
+  color: var(--quiet);
+  font-size: var(--text-heading);
+  letter-spacing: var(--track-heading);
+}
+/* A staircase that rises to the right. Every entry stands on the pile below it. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  align-items: end;
+  margin-inline: calc(var(--gutter) * -0.35);
+}
+.steps article {
+  display: grid;
+  min-width: 0;
+}
+.steps article > :first-child {
+  padding: 0 clamp(1rem, 2.4vw, 2.6rem) 1.5rem calc(var(--gutter) * 0.35 + 0.2rem);
+}
+.steps h3 {
+  max-width: 9em;
+  font-size: var(--text-title);
+  letter-spacing: var(--track-title);
+  line-height: 1.02;
+}
+.steps p {
+  max-width: 24rem;
+  margin-top: 0.9rem;
+  font-size: var(--text-body);
+}
+.open h3 {
+  color: #55d39c;
+}
+.pile {
+  height: calc(clamp(4.5rem, 11svh, 7rem) + var(--step) * clamp(4rem, 11.5svh, 7.5rem));
+}
+/* Drawn piles, for everybody without live 3D. */
+.pile:not([data-drawn]) {
+  background:
+    linear-gradient(90deg, rgb(8 14 11 / 0.55), transparent 22% 70%, rgb(8 14 11 / 0.6)),
+    linear-gradient(transparent 20%, #101613 92%),
+    repeating-linear-gradient(#c9c1ab 0 2px, #a69e89 2px 3px, #b9b19b 3px 6px, #8f8874 6px 7px);
+  border-top: 3px solid #55d39c;
+  opacity: 0.55;
+}
+.open .pile:not([data-drawn]) {
+  border-top-style: dashed;
+}
+
+@media (max-width: 63.99rem) {
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+    margin: 1.5rem 0 0;
+  }
+  .steps article > :first-child {
+    padding: 0 0 1.1rem;
+  }
+  .steps h3 {
+    max-width: none;
+  }
+  .steps p {
+    max-width: 34rem;
+    margin-top: 0.6rem;
+  }
+  .pile {
+    width: calc(56% + var(--step) * 20%);
+    height: 3.6rem;
+  }
+}

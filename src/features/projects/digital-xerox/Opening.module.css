@@ -1,8 +1,6 @@
 .opening {
-  --cobalt: #1d3fd1;
-  --sheet: #f3ead8;
   position: relative;
-  height: calc(100svh + 480vh);
+  height: calc(100svh + 150vh);
   color: var(--sheet);
 }
 .pin {
@@ -10,13 +8,6 @@
   top: 0;
   height: 100svh;
   overflow: clip;
-}
-/* The live scene draws the same dots behind the metal. */
-.halftone {
-  display: none;
-  position: absolute;
-  inset: 0;
-  background: url('/media/digital-xerox/halftone.svg') center / cover;
 }
 
 /* Two words, two corners. The sheet flies between them. */
@@ -83,12 +74,22 @@
   height: 74svh;
   pointer-events: none;
 }
-.settled,
-.sheet {
+.settled {
   left: 58vw;
   top: 14svh;
   width: 34vw;
   height: 66svh;
+}
+/* The metal page, a hair larger, so that nothing of it shows beside the paper. */
+.order {
+  --tall: min(66svh, 34vw);
+  position: absolute;
+  left: 75vw;
+  top: 47svh;
+  width: calc(var(--tall) * 0.745);
+  height: calc(var(--tall) * 1.045);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 .problem {
@@ -96,7 +97,7 @@
   position: absolute;
   z-index: 1;
   left: var(--gutter);
-  top: 50%;
+  top: 48%;
   width: min(44vw, 44rem);
   opacity: var(--said);
   transform: translateY(calc(-50% + (1 - var(--said)) * 2rem));
@@ -115,125 +116,6 @@
   margin-top: 1rem;
 }
 
-.sheet {
-  position: absolute;
-  perspective: 1800px;
-  pointer-events: none;
-}
-.paper {
-  --tall: min(66svh, 34vw);
-  --scan: 0;
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  /* The metal page, a hair larger, so that nothing of it shows beside the paper. */
-  width: calc(var(--tall) * 0.745);
-  height: calc(var(--tall) * 1.045);
-  visibility: hidden;
-  transform-style: preserve-3d;
-}
-.upper,
-.lower,
-.flap {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-}
-.lower {
-  top: 100%;
-  transform-origin: 50% 0;
-  /* A pixel apart, so that folded layers never share a plane. */
-  transform: rotateX(var(--down)) translateZ(1px);
-}
-.flap {
-  left: 100%;
-  transform-origin: 0 50%;
-  transform: rotateY(var(--across)) translateZ(-1px);
-}
-.panel,
-.cover,
-.back {
-  position: absolute;
-  inset: -0.4px;
-  backface-visibility: hidden;
-  background-color: var(--sheet);
-}
-/* A fold in motion turns away from the light. Once it lies flat the paper is one even colour again. */
-.flap > .panel {
-  background-image: linear-gradient(
-    90deg,
-    rgb(52 40 14 / calc(var(--bend-a, 0) * 0.34)),
-    rgb(30 34 70 / calc(var(--bend-a, 0) * 0.12)) 70%
-  );
-}
-.lower > .panel,
-.lower > .flap > .panel {
-  background-image: linear-gradient(
-    rgb(52 40 14 / calc(var(--bend-d, 0) * 0.4)),
-    rgb(30 34 70 / calc(var(--bend-d, 0) * 0.16)) 60%
-  );
-}
-.back {
-  position: absolute;
-  inset: -0.4px;
-  backface-visibility: hidden;
-  background-color: var(--sheet);
-}
-/* Folds catch the light on one side and lose it on the other. */
-.upper > .panel {
-  background-image: linear-gradient(90deg, transparent 92%, rgb(40 30 10 / 0.07));
-}
-.flap > .panel {
-  background-image:
-    linear-gradient(90deg, rgb(40 30 10 / calc(0.05 + var(--bend-a, 0) * 0.3)), transparent 60%),
-    linear-gradient(rgb(20 26 60 / calc(var(--bend-a, 0) * 0.16)) 0 0);
-}
-.lower > .panel,
-.lower > .flap > .panel {
-  background-image: linear-gradient(
-    rgb(40 30 10 / calc(0.06 + var(--bend-d, 0) * 0.34)),
-    rgb(20 26 60 / calc(var(--bend-d, 0) * 0.14)) 70%
-  );
-}
-.back {
-  background-color: #dccfb6;
-  transform: rotateY(180deg);
-}
-.cover {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  padding: 6%;
-  transform: rotateY(180deg);
-  background-image: url('/media/digital-xerox/halftone.svg');
-  background-size: auto 74%;
-  background-position: 100% 100%;
-  background-repeat: no-repeat;
-  color: var(--cobalt);
-  font-size: calc(var(--tall, 60svh) * 0.215);
-  font-weight: 640;
-  letter-spacing: -0.06em;
-  line-height: 0.84;
-}
-.light {
-  position: absolute;
-  left: -7%;
-  right: -7%;
-  top: calc(var(--scan) * 100%);
-  height: 10px;
-  margin-top: -8px;
-  border-radius: 5px;
-  background: #fffdf6;
-  box-shadow:
-    0 0 18px 6px rgb(255 247 222 / 0.95),
-    0 -30px 70px 20px rgb(255 240 200 / 0.5);
-  opacity: 0;
-}
-.paper[data-scanning='true'] .light {
-  opacity: 1;
-}
-
 /* On tablets the second word moves up, so that the corner stays free for the buttons. */
 @media (min-width: 48rem) and (max-width: 74.99rem) {
   .words h1 span:last-child {
@@ -242,7 +124,7 @@
 }
 @media (max-width: 47.99rem) {
   .opening {
-    height: calc(100svh + 420vh);
+    height: calc(100svh + 130vh);
   }
   .words h1 {
     font-size: min(32vw, 21svh);
@@ -282,7 +164,7 @@
   }
   .problem h2 {
     margin-bottom: 1rem;
-    font-size: clamp(2.2rem, 11.5vw, 3.2rem);
+    font-size: clamp(2.1rem, 10.5vw, 3rem);
   }
   .problem p {
     font-size: 1rem;
@@ -290,20 +172,21 @@
   .problem p + p {
     margin-top: 0.7rem;
   }
-  .settled,
-  .sheet {
+  .settled {
     left: 15vw;
     top: auto;
-    bottom: calc(var(--dock-space) + 0.5rem);
+    bottom: 5svh;
     width: 70vw;
-    height: min(34svh, 70vw);
+    height: min(38svh, 70vw);
   }
-  .paper {
-    --tall: min(34svh, 70vw);
+  .order {
+    --tall: min(38svh, 70vw);
+    left: 50vw;
+    top: calc(95svh - var(--tall) / 2);
   }
 }
 
-/* Without the journey: the poster, then the problem, then the page begins. */
+/* Without the journey: the poster, then the problem, then the desk. */
 :global(html:is([data-stage='static'], :not([data-stage]), [data-motion='reduced'])) .opening,
 :global(html:is([data-stage='static'], :not([data-stage]), [data-motion='reduced'])) .pin {
   position: relative;
@@ -321,14 +204,6 @@
   opacity: 1;
   transform: none;
   padding: var(--gap-l) var(--gutter) var(--gap-xl);
-}
-:global(html:is([data-stage='static'], :not([data-stage]))) .pin {
-  background: var(--cobalt);
-}
-:global(html:is([data-stage='static'], :not([data-stage]))) .halftone {
-  display: block;
-  bottom: auto;
-  height: 100svh;
 }
 @media (min-width: 48rem) {
   :global(html:is([data-stage='static'], :not([data-stage]), [data-motion='reduced'])) .problem {

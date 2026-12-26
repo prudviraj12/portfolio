@@ -59,7 +59,7 @@ function Notes({ part }: { part: Part }) {
   }, []);
   useScrollProgress('about-notes', root, { start: 'top top', end: 'bottom bottom', onChange: apply });
   return (
-    <section ref={root} className={styles.notes} aria-labelledby="about-notes">
+    <section ref={root} className={styles.notes} aria-labelledby="about-notes" data-part="notes">
       <div className={styles.pin}>
         {SAMPLE_PHOTOS.map((photo) => (
           /* eslint-disable-next-line @next/next/no-img-element -- pre-compressed files, moved on every frame */
@@ -258,6 +258,7 @@ function Curious({ part }: { part: Part }) {
     <section
       className={styles.curious}
       aria-labelledby="about-ai"
+      data-part="ai"
       onPointerMove={point}
       onPointerDown={point}
     >
@@ -357,7 +358,7 @@ function Football({ part }: { part: Part }) {
   };
 
   return (
-    <section className={styles.football} aria-labelledby="about-football">
+    <section className={styles.football} aria-labelledby="about-football" data-part="football">
       <div className={styles.title}>
         <h3 id="about-football">{part.title}</h3>
         <p>{part.body}</p>
@@ -380,7 +381,7 @@ function Football({ part }: { part: Part }) {
           {down && !busy ? `${down} of ${SYMBOLS.length} symbols fell over.` : ''}
         </p>
       </div>
-      <div ref={field} className={styles.field} aria-hidden="true">
+      <div ref={field} className={styles.field} aria-hidden="true" data-goal-line>
         {/* A click on the ball itself does the same as the button. */}
         <div data-ball className={styles.ball} onClick={shoot}>
           <StageMarker id="football" className={styles.marker} />

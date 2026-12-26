@@ -18,9 +18,9 @@ import {
   unpublish,
 } from '@/server/content/repository';
 import { getPublishedContent } from '@/server/content/published';
-import { seedEmptyDatabase, seedMissing } from '@/server/content/seed';
+import { renewSeedTexts, seedEmptyDatabase, seedMissing } from '@/server/content/seed';
 import { contentEntry } from '@/server/db/schema';
-import { createTestDatabase, type TestDatabase } from '../../helpers/db';
+import { createTestDatabase, forgetPublishedContent, type TestDatabase } from '../../helpers/db';
 
 type SiteEvent = ContentOf<'event'>;
 
@@ -92,6 +92,105 @@ describe('seeding', () => {
       .filter((row) => !CONTENT_SCHEMAS[row.kind].safeParse(row.published).success)
       .map((row) => `${row.kind} ${row.slug}`);
     expect(broken.filter((name) => !known.includes(name))).toEqual([]);
+  });
+});
+
+describe('starting texts that a newer version of the site words differently', () => {
+  const { copy } = seedContent;
+  const before = {
+    title: 'Six projects',
+    introduction: 'Each one starts from a problem you can describe in a sentence. Pick a face.',
+  };
+  const older = { ...copy, projects: before };
+
+  /** What the entry looks like in a database that an older version of the site filled. */
+  const store = (values: Partial<typeof contentEntry.$inferInsert>) =>
+    database.db
+      .update(contentEntry)
+      .set({ published: older, ...values })
+      .where(eq(contentEntry.kind, 'copy'));
+  const shown = async () => {
+    forgetPublishedContent();
+    return (await getPublishedContent()).copy;
+  };
+
+  it('uses the approved words', () => {
+    expect(copy.projects).toEqual({
+      title: 'Selected Work.',
+      introduction: 'Ideas I’ve turned into working software.',
+    });
+  });
+
+  it('replaces the old ones when the database is opened', async () => {
+    await store({});
+    expect((await shown()).projects).toEqual(before);
+    expect(await seedEmptyDatabase(database.db)).toEqual([]);
+    expect(await shown()).toEqual(copy);
+    expect(await getEntry('copy')).toMatchObject({ version: 2, origin: 'seed', draft: null });
+  });
+
+  it('leaves the owner’s own words alone, also next to one that was never touched', async () => {
+    const mine = { ...older, projects: { ...before, title: 'My six projects' } };
+    const coding = { ...copy.coding, title: 'Written by the owner' };
+    await store({ published: { ...mine, coding }, origin: 'owner', version: 7 });
+    expect(await renewSeedTexts(database.db)).toEqual([{ kind: 'copy', slug: 'main' }]);
+    expect(await shown()).toEqual({
+      ...copy,
+      coding,
+      projects: { title: 'My six projects', introduction: copy.projects.introduction },
+    });
+    expect(await getEntry('copy')).toMatchObject({ version: 8, origin: 'owner' });
+  });
+
+  it('changes nothing at all in an entry whose words were all edited', async () => {
+    const projects = { title: 'Six Projects', introduction: 'Pick a face.' };
+    await store({ published: { ...older, projects }, origin: 'owner' });
+    const [row] = await database.db.select().from(contentEntry).where(eq(contentEntry.kind, 'copy'));
+    expect(await renewSeedTexts(database.db)).toEqual([]);
+    expect((await shown()).projects).toEqual(projects);
+    expect(await getEntry('copy')).toMatchObject({ version: row?.version, updatedAt: row?.updatedAt });
+  });
+
+  it('also renews a draft, which would bring the old words back when it is published', async () => {
+    const closing = 'A closing line that waits in a draft';
+    const draft = { ...older, achievements: { ...copy.achievements, closing } };
+    await store({ draft, origin: 'owner' });
+    await renewSeedTexts(database.db);
+    await publish('copy', 'main');
+    expect(await shown()).toEqual({ ...copy, achievements: { ...copy.achievements, closing } });
+  });
+
+  it('happens once, so the owner can go back to the old words', async () => {
+    await store({});
+    await seedEmptyDatabase(database.db);
+    await saveDraft('copy', 'main', older, 2);
+    await publish('copy', 'main');
+    expect(await seedEmptyDatabase(database.db)).toEqual([]);
+    expect(await renewSeedTexts(database.db)).toEqual([]);
+    expect((await shown()).projects).toEqual(before);
+  });
+
+  it('counts as done in a database that starts with the new words', async () => {
+    await database.empty();
+    expect(await seedEmptyDatabase(database.db)).toHaveLength(seedSize);
+    await saveDraft('copy', 'main', older, 1);
+    await publish('copy', 'main');
+    await seedEmptyDatabase(database.db);
+    expect((await shown()).projects).toEqual(before);
+  });
+
+  it('never shows what it uses to remember that', async () => {
+    await renewSeedTexts(database.db);
+    expect(await listEntries('copy')).toHaveLength(1);
+    await database.db.delete(contentEntry).where(eq(contentEntry.slug, 'main'));
+    expect(await seedEmptyDatabase(database.db)).toContainEqual({ kind: 'copy', slug: 'main' });
+  });
+
+  it('is done by one of two servers that start together', async () => {
+    await store({});
+    const [first, second] = await Promise.all([renewSeedTexts(database.db), renewSeedTexts(database.db)]);
+    expect([...first, ...second]).toEqual([{ kind: 'copy', slug: 'main' }]);
+    expect(await getEntry('copy')).toMatchObject({ version: 2 });
   });
 });
 

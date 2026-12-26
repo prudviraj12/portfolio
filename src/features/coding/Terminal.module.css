@@ -1,37 +1,70 @@
-.terminal {
-  margin-top: var(--gap-m);
+/* The front of the desk: a screen, the keyboard before it, and one warm lamp. */
+.shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  gap: 0 clamp(2rem, 6vw, 6rem);
+  padding: var(--gap-xl) var(--gutter) calc(var(--dock-space) - 1.25rem);
 }
+.words h2 {
+  font-size: var(--text-title);
+}
+.words p {
+  margin-top: 0.75rem;
+  color: #c3c8cb;
+}
+/* Commands are keys, and go down like keys. */
 .commands {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.4rem;
-  margin-inline: -0.7rem;
+  gap: 0.6rem 0.45rem;
+  margin-top: 1.5rem;
 }
 .commands button {
+  min-width: 44px;
   min-height: 44px;
-  padding-inline: 0.7rem;
+  padding: 0 0.85rem 2px;
   border-radius: 8px;
-  color: #9fe9f5;
+  background: linear-gradient(#22333a, #16242a);
+  box-shadow:
+    inset 0 1px 0 rgb(200 240 248 / 0.22),
+    0 3px 0 #0a1418,
+    0 5px 16px rgb(55 195 220 / 0.28);
+  color: #c5f4fb;
   font-family: var(--font-mono);
+  transition:
+    transform 90ms var(--ease-out),
+    color 90ms linear;
 }
 @media (hover: hover) {
   .commands button:hover {
-    background: rgb(55 215 238 / 0.14);
+    background: linear-gradient(#2c4650, #1b3038);
+    color: #fff;
   }
 }
-/* One dark sheet of glass across the whole window. */
+.commands button:active {
+  transform: translateY(3px);
+}
+
 .screen {
-  margin: 0.75rem calc(var(--gutter) * -1) 0;
-  padding: 1.5rem var(--gutter) 1.25rem;
-  border-block: 1px solid rgb(126 230 245 / 0.28);
-  background: #030b0d;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: linear-gradient(168deg, rgb(20 52 60 / 0.92), rgb(5 17 21 / 0.96) 42%), #051115;
+  box-shadow:
+    0 0 0 1px rgb(160 235 247 / 0.3),
+    0 0 0 9px #0b1215,
+    0 0 0 10px rgb(200 240 248 / 0.16),
+    0 0 7rem rgb(55 195 220 / 0.24);
   font-family: var(--font-mono);
-  font-size: clamp(1rem, 1.5vw, 1.5rem);
+  font-size: clamp(1rem, 1.25vw, 1.2rem);
   line-height: 1.5;
   cursor: text;
 }
 .lines {
-  height: min(38svh, 22rem);
+  height: clamp(13rem, 34svh, 21rem);
+  padding: 1.4rem 1.6rem 0;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -48,12 +81,13 @@
 .lines span::before,
 .screen form::before {
   content: '$ ';
-  color: #6ea3ab;
+  color: #7fb1b9;
   white-space: pre;
 }
 .screen form {
   display: flex;
   align-items: center;
+  margin: 0.5rem 1rem 1rem 1.6rem;
 }
 .screen input {
   flex: 1;
@@ -69,19 +103,68 @@
 }
 .screen form:has(input:focus-visible) {
   outline: 2px solid #46e2f7;
-  outline-offset: 4px;
+  outline-offset: 2px;
   border-radius: 4px;
 }
 .screen input::placeholder {
-  color: #6ea3ab;
+  color: #7fb1b9;
 }
 .screen form button {
   min-width: 64px;
-  min-height: 48px;
-  border-radius: var(--radius-pill);
-  background: #d5f6fb;
+  min-height: 44px;
+  border-radius: 8px;
+  background: linear-gradient(#ecfcff, #b5e6ee);
+  box-shadow: 0 3px 0 #4d8d99;
   color: #04181b;
   font-family: var(--font-sans);
   font-size: 1rem;
   font-weight: 600;
+  transition: transform 90ms var(--ease-out);
+}
+.screen form button:active {
+  transform: translateY(3px);
+}
+
+.board {
+  position: relative;
+  grid-column: 1 / -1;
+  width: min(100%, 60rem);
+  height: clamp(13rem, 35svh, 21rem);
+  margin: 1.5rem auto 0;
+  touch-action: pan-y;
+  user-select: none;
+}
+.board[data-over='key'] {
+  cursor: pointer;
+}
+.marker {
+  position: absolute;
+  inset: 0;
+}
+
+:global(html:is([data-stage='static'], :not([data-stage]))) .board {
+  display: none;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .shell {
+  padding-bottom: calc(var(--dock-space) + var(--gap-l));
+}
+
+@media (max-width: 63.99rem) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+}
+@media (max-width: 47.99rem) {
+  .lines {
+    height: clamp(12rem, 34svh, 18rem);
+    padding-inline: 1.1rem;
+  }
+  .screen form {
+    margin-left: 1.1rem;
+  }
+  .board {
+    height: clamp(8.5rem, 42vw, 14rem);
+    margin-top: 0.5rem;
+  }
 }

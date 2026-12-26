@@ -7,6 +7,8 @@ export const pointer = {
   clientX: -1,
   clientY: -1,
   /** Pixels per second, smoothed. */
+  vx: 0,
+  vy: 0,
   speed: 0,
   down: false,
   fine: true,
@@ -24,9 +26,16 @@ export function attachPointer(): () => void {
 
   const move = (event: PointerEvent): void => {
     const now = performance.now();
-    const elapsed = Math.max(now - lastTime, 1);
-    const distance = Math.hypot(event.clientX - pointer.clientX, event.clientY - pointer.clientY);
-    pointer.speed = pointer.speed * 0.8 + (distance / elapsed) * 1000 * 0.2;
+    const elapsed = now - lastTime;
+    /* Coming back into the window, or after a pause, there is no movement to measure yet. */
+    if (pointer.clientX < 0 || elapsed > 120) pointer.vx = pointer.vy = 0;
+    else {
+      const share = 1 - Math.exp(-Math.max(elapsed, 1) / 24);
+      const seconds = Math.max(elapsed, 4) / 1000;
+      pointer.vx += ((event.clientX - pointer.clientX) / seconds - pointer.vx) * share;
+      pointer.vy += ((event.clientY - pointer.clientY) / seconds - pointer.vy) * share;
+    }
+    pointer.speed = Math.hypot(pointer.vx, pointer.vy);
     lastTime = now;
     pointer.clientX = event.clientX;
     pointer.clientY = event.clientY;
@@ -34,7 +43,7 @@ export function attachPointer(): () => void {
     pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
     pointer.lastMove = now;
     pointer.fine = event.pointerType === 'mouse' || event.pointerType === 'pen';
-    stageLoop.poke();
+    stageLoop.touch();
   };
   const down = (event: PointerEvent): void => {
     move(event);
@@ -42,6 +51,7 @@ export function attachPointer(): () => void {
   };
   const up = (): void => {
     pointer.down = false;
+    stageLoop.touch(1600);
     if (!pointer.fine) {
       /* A finger leaves nothing behind. */
       pointer.clientX = -1;

@@ -1,5 +1,5 @@
 .demo {
-  padding: var(--gap-l) var(--gutter) var(--gap-xl);
+  padding: var(--gap-l) var(--gutter) var(--gap-l);
   scroll-margin-top: 0;
 }
 .heading {
@@ -22,53 +22,81 @@
   color: var(--quiet);
 }
 
-/* The desk: the names and the queue on the left, the open visit beside them. */
+/*
+ * Things that stand in the hall: the intakes of three people, the board with the open visit, and the queue on the line.
+ * All of them are lit from the upper left, by the lamps.
+ */
 .panel {
+  position: relative;
   display: grid;
   grid-template:
     'waiting sheet' auto
-    'queue sheet' 1fr / minmax(14.5rem, 0.27fr) minmax(0, 1fr);
-  border: 1.5px solid var(--ink);
-  border-radius: 22px;
-  background: #fff;
-  overflow: clip;
+    'queue sheet' 1fr / minmax(14rem, 0.235fr) minmax(0, 1fr);
+  column-gap: clamp(1.25rem, 2.2vw, 2.25rem);
 }
 
 .waiting {
   grid-area: waiting;
   display: flex;
   flex-direction: column;
-  padding: 1.25rem 0.75rem;
-  background: #eef3fb;
+  gap: 0.6rem;
 }
 .waiting legend {
   float: left;
   width: 100%;
-  padding: 0 0.75rem 0.75rem;
+  padding-bottom: 0.65rem;
   font-weight: 560;
 }
 .waiting label {
   position: relative;
   display: grid;
-  gap: 0.1rem;
-  padding: 0.8rem 0.75rem;
+  gap: 0.05rem;
+  padding: 0.8rem 1rem 0.85rem;
   border-radius: 12px;
+  background: linear-gradient(168deg, #fff 30%, #f4f7fc);
+  box-shadow:
+    0 0 0 1px rgb(24 52 104 / 0.07),
+    0 5px 0 -1px #c6d2e4,
+    0 12px 18px -8px rgb(24 52 104 / 0.34);
   cursor: pointer;
+  transition: transform 240ms var(--ease-out);
 }
-.waiting label:hover {
-  background: rgb(31 94 255 / 0.08);
+/* The lift has a shadow of its own, so only its opacity has to change. */
+.waiting label::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 2px #1f5eff,
+    0 22px 30px -12px rgb(24 52 104 / 0.42);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms linear;
 }
 .waiting label:has(:checked) {
-  background: #fff;
-  box-shadow: 0 1px 2px rgb(10 20 36 / 0.14);
+  transform: translate3d(12px, 0, 0);
+}
+.waiting label:has(:checked)::before {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .waiting label:hover:not(:has(:checked)) {
+    transform: translate3d(5px, -2px, 0);
+  }
+}
+.waiting label:active {
+  transform: translate3d(12px, 3px, 0) !important;
+  transition-duration: 60ms;
 }
 .waiting label:has(:focus-visible) {
   outline: 2px solid var(--focus);
-  outline-offset: 2px;
+  outline-offset: 5px;
 }
 .waiting input {
   position: absolute;
   inset: 0;
+  z-index: 1;
   opacity: 0;
   cursor: pointer;
 }
@@ -90,16 +118,30 @@
 }
 
 .sheet {
+  position: relative;
   grid-area: sheet;
   min-width: 0;
-  border-left: 1.5px solid var(--ink);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(24 52 104 / 0.08),
+    0 9px 0 -1px #bccadf,
+    0 10px 0 0 rgb(24 52 104 / 0.12),
+    0 34px 40px -18px rgb(24 52 104 / 0.42),
+    0 90px 90px -50px rgb(24 52 104 / 0.4);
+}
+.glow {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 40%;
 }
 
 /* Electrocardiogram paper. One small square is 9 pixels, one large square is five of them. */
 .trace {
   position: relative;
   padding: 1.1rem 0 1rem;
-  border-bottom: 1.5px solid var(--ink);
+  border-radius: 20px 20px 0 0;
+  box-shadow: inset 0 -1px 0 #e7b9be;
   background-color: #fff6f6;
   background-image:
     linear-gradient(#f3c3c7 1px, transparent 1px), linear-gradient(90deg, #f3c3c7 1px, transparent 1px),
@@ -263,8 +305,9 @@
   align-content: start;
   justify-items: start;
   gap: 0.75rem;
-  min-height: 25rem;
-  background: #eef3fb;
+  min-height: 24rem;
+  border-radius: 0 0 20px;
+  background: linear-gradient(168deg, #f1f5fc, #e9f0fa);
 }
 .suggestion h3 {
   font-size: 1.25rem;
@@ -339,33 +382,61 @@
   gap: 0.6rem;
   margin-top: 0.5rem;
 }
+/* Keys with a side of their own, which goes down when they are pressed. */
 .primary,
 .secondary {
   min-height: 48px;
   padding-inline: 1.35rem;
-  border-radius: var(--radius-pill);
+  border-radius: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
   transition:
     background-color var(--quick) linear,
-    transform var(--quick) var(--ease-out);
+    box-shadow 90ms linear,
+    transform 90ms var(--ease-out);
 }
 .primary {
-  background: #1549c9;
+  background: linear-gradient(#2560e6, #1549c9);
   color: #fff;
-}
-.primary:hover {
-  background: #0f3799;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
+    0 4px 0 #0d2f86,
+    0 12px 16px -6px rgb(13 47 134 / 0.5);
 }
 .secondary {
-  box-shadow: inset 0 0 0 1.5px var(--ink);
+  background: linear-gradient(#fff, #f2f6fc);
+  box-shadow:
+    inset 0 0 0 1.5px #55637e,
+    0 4px 0 #a9b9d2,
+    0 12px 16px -6px rgb(24 52 104 / 0.3);
 }
-.secondary:hover {
-  background: #fff;
+@media (hover: hover) {
+  .primary:hover,
+  .secondary:hover {
+    transform: translateY(-1px);
+  }
+  .primary:hover {
+    background: linear-gradient(#2f6bf5, #1a52da);
+  }
+  .secondary:hover {
+    background: #fff;
+  }
 }
 .primary:active,
 .secondary:active {
-  transform: scale(0.97);
+  transform: translateY(4px);
+}
+.primary:active {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 0 0 #0d2f86,
+    0 3px 5px -2px rgb(13 47 134 / 0.5);
+}
+.secondary:active {
+  box-shadow:
+    inset 0 0 0 1.5px #55637e,
+    0 0 0 #a9b9d2,
+    0 3px 5px -2px rgb(24 52 104 / 0.3);
 }
 
 .change {
@@ -455,9 +526,7 @@
 /* The same line as in the opening, upright. People stand on it, most urgent at the top. */
 .queue {
   grid-area: queue;
-  padding: 1.1rem 1.5rem 1.5rem;
-  border-top: 1.5px solid var(--ink);
-  background: #eef3fb;
+  padding-top: 1.75rem;
 }
 .queue h3 {
   font-size: 1rem;
@@ -533,8 +602,7 @@
     grid-template: 'waiting' 'sheet' 'queue' / minmax(0, 1fr);
   }
   .sheet {
-    border-left: 0;
-    border-top: 1.5px solid var(--ink);
+    margin-top: 1.25rem;
   }
   .waiting {
     flex-direction: row;
@@ -551,16 +619,8 @@
   .heading {
     grid-template-columns: minmax(0, 1fr);
   }
-  .panel {
-    margin-inline: calc(var(--gutter) * -0.6);
-    border-radius: 18px;
-  }
-  .waiting {
-    padding: 0.9rem 0.5rem 0.6rem;
-  }
-  .waiting legend {
-    padding-inline: 0.5rem;
-    padding-bottom: 0.4rem;
+  .sheet {
+    margin-inline: calc(var(--gutter) * -0.4);
   }
   .waiting label {
     padding: 0.6rem 0.5rem;

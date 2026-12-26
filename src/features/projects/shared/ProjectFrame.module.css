@@ -42,49 +42,74 @@
 
 .end {
   position: relative;
-  padding: var(--gap-xl) var(--gutter) calc(var(--dock-space) + var(--gap-m));
+  padding: var(--gap-l) var(--gutter) calc(var(--dock-space) + 0.5rem);
 }
 .next {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(7rem, 20vw, 17rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   align-items: center;
   gap: var(--gap-m);
-  padding-block: 1rem;
+  min-height: min(62svh, 36rem);
 }
 .nextText {
+  position: relative;
+  z-index: 1;
   display: grid;
+  justify-items: start;
   gap: 0.5rem;
 }
 .nextLabel {
   color: var(--quiet);
-  font-size: var(--text-lead);
+  font-size: var(--text-body);
 }
 .nextName {
   font-size: var(--text-display);
-  line-height: 0.96;
+  line-height: 0.98;
   letter-spacing: var(--track-display);
   font-weight: 580;
   text-wrap: balance;
 }
 .nextHeadline {
+  max-width: 26rem;
   color: var(--quiet);
   font-size: var(--text-lead);
+  line-height: 1.35;
 }
-.nextShape {
-  color: var(--light);
-  height: auto;
-  transition: transform var(--slow) var(--ease-out);
+.nextGo {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-top: 0.9rem;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, currentColor 34%, transparent);
+  transition:
+    transform var(--medium) var(--ease-out),
+    background-color var(--medium) var(--ease-out),
+    color var(--medium) var(--ease-out);
+}
+.nextForm {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 60svh, 34rem);
+  aspect-ratio: 1;
 }
 @media (hover: hover) {
-  .next:hover .nextShape {
-    transform: translateX(-4%) scale(1.05);
+  .next:hover .nextGo {
+    transform: translateX(8px);
+    background: currentColor;
   }
+  .next:hover .nextGo svg {
+    color: var(--page-background, var(--ink));
+  }
+}
+.next:active .nextGo {
+  transform: translateX(8px) scale(0.94);
 }
 .others {
   display: flex;
   flex-wrap: wrap;
   gap: 0 2rem;
-  margin-top: var(--gap-m);
 }
 .others a {
   display: inline-flex;
@@ -92,11 +117,12 @@
   min-height: 44px;
   color: var(--quiet);
   text-decoration: underline;
-  text-decoration-color: rgb(255 255 255 / 0.25);
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   text-underline-offset: 0.3em;
 }
 .others a:hover {
-  color: var(--paper);
+  color: currentColor;
+  text-decoration-color: currentColor;
 }
 
 @media (max-width: 47.99rem) {
@@ -112,9 +138,10 @@
   }
   .next {
     grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
   }
-  .nextShape {
-    width: 7rem;
+  .nextForm {
     grid-row: 1;
+    width: min(62vw, 34svh);
   }
 }

@@ -95,7 +95,9 @@ export function ContactPage({
           <h1>{contact.heading}</h1>
           <p>{contact.introduction}</p>
           <div className={s.actions}>
-            <a href="#write">Write a letter</a>
+            <a className={s.primary} href="#write">
+              Write a letter
+            </a>
             <button
               onClick={async () => {
                 try {
@@ -211,7 +213,7 @@ export function ContactPage({
           </div>
         </div>
       </div>
-      <footer>
+      <footer data-part="morning">
         <h2>“{motto}”</h2>
         <StageLink preview href="/">
           Back home

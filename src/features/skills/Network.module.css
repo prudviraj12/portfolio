@@ -5,27 +5,27 @@
 .hero {
   position: relative;
   height: 100svh;
-  padding: calc(var(--header-height) + 2svh) var(--gutter) 0;
+  padding: calc(var(--header-height) + 9svh) var(--gutter) 0;
 }
 .hero h1 {
   position: relative;
   max-width: 4.6em;
-  font-size: min(16.5vw, 31svh);
+  font-size: min(10.6vw, 21svh);
   font-weight: 600;
-  letter-spacing: -0.068em;
-  line-height: 0.82;
+  letter-spacing: -0.062em;
+  line-height: 0.88;
 }
 .hero p {
   position: absolute;
-  right: var(--gutter);
+  left: var(--gutter);
   bottom: calc(var(--dock-space) + 3svh);
-  width: min(30vw, 24rem);
+  width: min(36vw, 27rem);
   font-size: var(--text-lead);
 }
 .metal {
   position: absolute;
-  left: 44%;
-  top: 12svh;
+  left: 47%;
+  top: 11svh;
   width: min(46vw, 74svh);
   height: min(46vw, 74svh);
   pointer-events: none;
@@ -189,7 +189,7 @@
 }
 .cluster button[data-large='most'] {
   width: 100%;
-  font-size: clamp(5rem, 13.6vw, 14rem);
+  font-size: clamp(4.4rem, 11vw, 11rem);
   font-weight: 620;
   letter-spacing: -0.075em;
   line-height: 1.02;
@@ -275,16 +275,45 @@
   gap: var(--gap-l);
   margin-top: var(--gap-m);
 }
-.list section {
-  display: grid;
-  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.4fr);
-  gap: 1rem var(--gap-l);
+.list details {
+  position: relative;
 }
-.list header h2 {
+.list ul {
+  margin-left: 35%;
+}
+.list summary {
+  list-style: none;
+  cursor: pointer;
+}
+.list summary::-webkit-details-marker {
+  display: none;
+}
+/* Opened, the name of the group stands beside its tools. */
+.list details[open] summary {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 31%;
+}
+.list summary h2 {
   font-size: var(--text-title);
   letter-spacing: var(--track-title);
 }
-.list header p {
+.list summary h2::after {
+  content: '';
+  display: inline-block;
+  width: 0.34em;
+  height: 0.34em;
+  margin: 0 0 0.14em 0.5em;
+  border: solid #b395ff;
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  transition: rotate var(--medium) var(--ease-out);
+}
+.list details[open] summary h2::after {
+  rotate: 225deg;
+  translate: 0 0.16em;
+}
+.list summary p {
   margin-top: 0.5rem;
   color: #b9aed3;
 }
@@ -314,7 +343,7 @@
 }
 @media (max-width: 47.99rem) {
   .hero h1 {
-    font-size: 21.5vw;
+    font-size: 16.5vw;
   }
   .hero p {
     left: var(--gutter);
@@ -367,7 +396,31 @@
   .cluster button[data-large='most'] {
     font-size: 24vw;
   }
-  .list section {
-    grid-template-columns: minmax(0, 1fr);
+  .list {
+    gap: 0;
+  }
+  .list details {
+    border-top: 1px solid rgb(180 160 230 / 0.28);
+  }
+  .list details[open] summary {
+    position: static;
+    width: auto;
+  }
+  .list summary {
+    position: relative;
+    padding-block: 1.1rem;
+  }
+  .list summary h2::after {
+    position: absolute;
+    right: 0.4rem;
+    top: 1.6rem;
+  }
+  .list summary p {
+    margin-top: 0.2rem;
+    padding-right: 2rem;
+  }
+  .list ul {
+    margin-left: 0;
+    padding-bottom: 1rem;
   }
 }

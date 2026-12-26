@@ -46,3 +46,30 @@ export function traceFor(by: 'rules' | 'model' | 'abstained'): { drawn: string; 
   }
   return { drawn: `${start}${beat(STOPS[1], 12)}${beat(STOPS[3], 58)}L1000 ${BASE}`, skipped: null };
 }
+
+/** One beat in a field of 100 by 60 with the line at 46. Short on purpose: the evaluation draws 85 of them. */
+export function beatPath(height: number): string {
+  const n = (share: number): string => (height * share).toFixed(1);
+  return `M0 46H14q6 -${n(0.24)} 12 0H40l3 ${n(0.1)}L50 ${(46 - height).toFixed(1)}l5 ${n(1.26)}L59 46H66q8 -${n(0.42)} 16 0H100`;
+}
+
+/** The last beat of the page, stretched so that its three waves stand over three columns. */
+export function lastBeat(position: number): number {
+  const stops = [
+    [0, 0],
+    [0.09, 0.15],
+    [0.42, 0.286],
+    [0.75, 0.53],
+    [1, 1],
+  ] as const;
+  const next = Math.max(
+    1,
+    stops.findIndex(([x]) => x >= position),
+  );
+  const [ax, ay] = stops[next - 1]!;
+  const [bx, by] = stops[next]!;
+  const at = ay + ((position - ax) / (bx - ax)) * (by - ay);
+  /* The two soft waves are raised a little, or they would be lost next to the tall one. */
+  const soft = at < 0.22 || at > 0.36 ? 1.7 : 1;
+  return wave(at) * soft;
+}

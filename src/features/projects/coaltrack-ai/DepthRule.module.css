@@ -1,0 +1,32 @@
+.rule {
+  position: absolute;
+  inset: 12svh auto 0 0;
+  width: var(--gutter);
+  pointer-events: none;
+}
+.rule span {
+  position: absolute;
+  top: calc(var(--share) * 100%);
+  left: 0;
+  width: 0.9rem;
+  border-top: 1.5px solid rgb(255 214 150 / 0.4);
+  color: #ffe3b8;
+  font-size: 0.9375rem;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.rule span:not(:empty) {
+  width: calc(var(--gutter) - 0.75rem);
+  padding: 0.35rem 0 0 1rem;
+  border-color: rgb(255 214 150 / 0.75);
+}
+/* Not enough room beside the text for numbers. */
+@media (max-width: 63.99rem) {
+  .rule span:not(:empty) {
+    width: 0.9rem;
+    overflow: hidden;
+    color: transparent;
+  }
+}

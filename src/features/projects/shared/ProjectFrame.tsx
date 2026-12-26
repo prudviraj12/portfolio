@@ -2,9 +2,9 @@
 
 import { useEffect, type ReactNode } from 'react';
 import { rememberProject } from '../overview/overviewStore';
+import { StageAnchor } from '@/stage/StageAnchor';
 import { StageLink, useStageNavigation } from '@/stage/navigation';
 import { routeKeyFromPath, STAGE_THEMES } from '@/stage/themes';
-import { Silhouette } from '@/components/Silhouette';
 import styles from './ProjectFrame.module.css';
 
 interface Neighbour {
@@ -52,7 +52,8 @@ export function ProjectFrame({
     return () => window.removeEventListener('keydown', onKey);
   }, [navigate, nextHref, previousHref]);
 
-  const nextTheme = STAGE_THEMES[routeKeyFromPath(nextHref)];
+  const nextKey = routeKeyFromPath(nextHref);
+  const nextTheme = STAGE_THEMES[nextKey];
   return (
     <>
       <nav className={styles.bar} aria-label="Projects" data-project-bar>
@@ -110,8 +111,21 @@ export function ProjectFrame({
             <span className={styles.nextLabel}>Next project</span>
             <span className={styles.nextName}>{next.name}</span>
             <span className={styles.nextHeadline}>{next.headline}</span>
+            <span className={styles.nextGo} aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" focusable="false">
+                <path
+                  d="M4 12h15m-6-6.5 6.5 6.5-6.5 6.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
           </span>
-          <Silhouette shape={nextTheme.shape} size="100%" className={styles.nextShape} />
+          {/* The metal of this page is already turning into the next one. */}
+          <StageAnchor id={`next-${next.slug}`} theme={nextKey} className={styles.nextForm} guest ground={0.6} />
         </StageLink>
         <p className={styles.others}>
           <StageLink href={previousHref}>Previous: {previous.name}</StageLink>

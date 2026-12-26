@@ -21,7 +21,7 @@ import { VolumeBaker } from './metal/VolumeBaker';
 import { activeAnchor } from './runtime/anchors';
 import { CAMERA, frameInfo } from './runtime/frame';
 import { guessTier, pixelRatio, QualityGovernor } from './runtime/governor';
-import { stageLoop } from './runtime/loop';
+import { stageLoop, SWAY } from './runtime/loop';
 import { attachPointer, pointer } from './runtime/pointer';
 import { introSeen, rememberIntro, stage } from './runtime/stage';
 import { loadScene, SCENES } from './scenes';
@@ -78,7 +78,6 @@ function StageRuntime() {
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
   const advance = useThree((state) => state.advance);
   const setDpr = useThree((state) => state.setDpr);
-  const tier = useStage((state) => state.tier);
   const motion = useStage((state) => state.motion);
   const route = useStage((state) => state.route);
 
@@ -98,7 +97,8 @@ function StageRuntime() {
       return;
     }
     const startTier = guessTier(rendererName(gl), coarse);
-    stageLoop.minInterval = 1000 / (startTier === 'high' ? 144 : 76);
+    /* Even frames matter more than many: a dedicated card may use a fast display, others draw every second one. */
+    stageLoop.pace = { busy: 1000 / (startTier === 'high' ? 144 : 76), calm: 1000 / 62 };
     setStage({ tier: startTier });
 
     const director = new MetalDirector(gl, startTier);
@@ -111,7 +111,11 @@ function StageRuntime() {
     const roomTarget = new Vector3();
     scene.background = background;
 
-    const governor = new QualityGovernor((scale) => setDpr(pixelRatio(stageState().tier, coarse) * scale));
+    const governor = new QualityGovernor(startTier, ({ scale, tier }) => {
+      director.setTier(tier);
+      if (stageState().tier !== tier) setStage({ tier });
+      setDpr(pixelRatio(tier, coarse) * scale);
+    });
     setDpr(pixelRatio(startTier, coarse));
 
     let cancelled = false;
@@ -127,6 +131,7 @@ function StageRuntime() {
     const run = (prepared: ShapeId): (() => void) => {
       directorRef.current = director;
       governorRef.current = governor;
+      governor.enter(stageState().route);
       const start = stage.resting();
       const wantsIntro = stageState().route === 'home' && !director.calm && !introSeen();
       director.setTheme(start.theme);
@@ -141,7 +146,7 @@ function StageRuntime() {
       }
 
       const detachPointer = attachPointer();
-      let lastFrame = 0;
+      let lastBusy = 0;
       let parallaxX = 0;
       let parallaxY = 0;
 
@@ -151,6 +156,7 @@ function StageRuntime() {
         const buffer = gl.domElement.height;
         frameInfo.time = time;
         frameInfo.dt = dt;
+        frameInfo.life = stageLoop.life;
         frameInfo.width = width;
         frameInfo.height = height;
         frameInfo.unitsPerPixel = (2 * Math.tan((CAMERA.fov * Math.PI) / 360) * CAMERA.distance) / height;
@@ -158,9 +164,10 @@ function StageRuntime() {
         const active = activeAnchor(width, height);
         const travel = stage.travel.value;
         director.travel = travel;
-        director.pulse = stage.pulse;
+        const guest = active?.anchor.guest ?? false;
+        director.pulse = guest ? null : stage.pulse;
         /* Whatever is leaving travels as whole metal. */
-        director.dissolve = stageState().phase === 'departing' ? null : stage.dissolve;
+        director.dissolve = guest || stageState().phase === 'departing' ? null : stage.dissolve;
         stage.follow(active?.anchor ?? null);
 
         /* Window parallax: depth shifts with the pointer while the anchored plane stays put. */
@@ -196,18 +203,25 @@ function StageRuntime() {
           time,
           dt,
           active,
-          { width, height, unitsPerPixel: frameInfo.unitsPerPixel, bufferHeight: buffer },
+          {
+            width,
+            height,
+            unitsPerPixel: frameInfo.unitsPerPixel,
+            bufferHeight: buffer,
+            life: stageLoop.life,
+          },
           camera,
         );
 
         /* Idle motion needs frames only while the metal can be seen. */
         const live =
           stageState().motion === 'full' && active !== null && active.presence > 0 && director.metal.visible;
-        stageLoop.hold('metal', live);
+        stageLoop.hold(SWAY, live);
+        if (director.elastic.busy) stageLoop.poke(120);
 
         const now = performance.now();
-        if (lastFrame > 0) governor.sample(now - lastFrame);
-        lastFrame = now;
+        if (stageLoop.busy && lastBusy > 0) governor.sample(now - lastBusy);
+        lastBusy = stageLoop.busy ? now : 0;
         advance(time);
         if (gl.domElement.hasAttribute('data-sample')) performance.mark('pr:frame');
       });
@@ -216,15 +230,22 @@ function StageRuntime() {
       setStage({ mode: 'webgl', staticReason: null });
       document.documentElement.dataset.stage = 'webgl';
 
-      const resize = (): void => stageLoop.poke();
-      const scroll = (): void => stageLoop.poke(260);
+      const resize = (): void => {
+        const { tier, scale } = governor.quality;
+        const wanted = pixelRatio(tier, coarse) * scale;
+        if (Math.abs(gl.getPixelRatio() - wanted) > 0.01) setDpr(wanted);
+        stageLoop.touch();
+      };
+      const scroll = (): void => stageLoop.touch(260);
+      const key = (): void => stageLoop.touch();
       const visibility = (): void => {
-        lastFrame = 0;
+        lastBusy = 0;
         governor.forgive(30);
-        if (!document.hidden) stageLoop.poke();
+        if (!document.hidden) stageLoop.touch();
       };
       window.addEventListener('resize', resize, { passive: true });
       window.addEventListener('scroll', scroll, { passive: true });
+      window.addEventListener('keydown', key, { passive: true });
       document.addEventListener('visibilitychange', visibility);
 
       /* Prepare the other forms while the visitor is reading. */
@@ -248,10 +269,12 @@ function StageRuntime() {
 
       return () => {
         removeFrame();
-        stageLoop.hold('metal', false);
+        stageLoop.hold(SWAY, false);
+        stageLoop.stop();
         detachPointer();
         window.removeEventListener('resize', resize);
         window.removeEventListener('scroll', scroll);
+        window.removeEventListener('keydown', key);
         document.removeEventListener('visibilitychange', visibility);
         stage.detach();
         directorRef.current = null;
@@ -280,20 +303,12 @@ function StageRuntime() {
   }, [gl, scene, camera, advance, setDpr]);
 
   useEffect(() => {
-    directorRef.current?.setTier(tier);
-    const coarse = window.matchMedia('(pointer: coarse)').matches;
-    setDpr(pixelRatio(tier, coarse) * (governorRef.current?.scale ?? 1));
-    governorRef.current?.forgive(60);
-    stageLoop.poke();
-  }, [tier, setDpr]);
-
-  useEffect(() => {
     if (directorRef.current) directorRef.current.calm = motion === 'reduced';
     stageLoop.poke();
   }, [motion]);
 
   useEffect(() => {
-    governorRef.current?.forgive(70);
+    governorRef.current?.enter(route);
   }, [route]);
 
   return null;

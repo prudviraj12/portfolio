@@ -1,0 +1,246 @@
+/* The first pieces of the sign already fly while the opening leaves, so this place begins a little early. */
+.github {
+  position: relative;
+  margin-top: -14svh;
+}
+.view {
+  position: relative;
+  height: clamp(29rem, 68svh, 46rem);
+}
+.marker {
+  position: absolute;
+  inset: 3svh 0 -5svh;
+}
+.touch {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.touch[data-over='building'] {
+  cursor: pointer;
+}
+.touch:active {
+  cursor: grabbing;
+}
+
+.head {
+  position: absolute;
+  top: 6svh;
+  left: var(--gutter);
+  width: min(26rem, 32vw);
+  pointer-events: none;
+}
+.head a {
+  margin-top: 0.35rem;
+  pointer-events: auto;
+}
+.head h2 {
+  margin-bottom: 0.9rem;
+  font-size: var(--text-title);
+}
+.status {
+  max-width: 30rem;
+  color: var(--quiet);
+}
+
+.facts {
+  position: absolute;
+  top: 6svh;
+  right: var(--gutter);
+  display: grid;
+  gap: 1.05rem;
+  text-align: right;
+  pointer-events: none;
+}
+.facts dt {
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+.facts dd {
+  min-width: 3ch;
+  min-height: 1.1em;
+  font-size: var(--text-title);
+  font-weight: 560;
+  letter-spacing: var(--track-title);
+  line-height: 1.1;
+}
+/* Places kept for numbers that are still on their way. */
+.facts[data-waiting] dd {
+  margin-left: auto;
+  width: 1.9ch;
+  border-radius: 6px;
+  background: rgb(126 230 245 / 0.13);
+}
+
+.tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.4rem 0.75rem 0.45rem;
+  border-radius: 8px;
+  background: rgb(5 13 17 / 0.86);
+  box-shadow: 0 0 0 1px rgb(255 194 102 / 0.45);
+  font-size: var(--text-small);
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tag strong {
+  display: block;
+  color: #ffd08a;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+.tag[data-hovered] {
+  box-shadow: 0 0 0 1px rgb(126 230 245 / 0.5);
+}
+.tag[data-hovered] strong {
+  color: #a9f0fb;
+}
+/* Until the scene hangs it over a building it waits out of the way. */
+.tag:not([data-placed]) {
+  left: 50%;
+  top: auto;
+  bottom: 1rem;
+  translate: -50% 0;
+}
+
+.turn {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 1.5rem;
+  display: flex;
+  gap: 0.5rem;
+}
+.turn button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(rgb(126 230 245 / 0.2), rgb(55 160 180 / 0.1)), #0a181d;
+  box-shadow:
+    inset 0 0 0 1px rgb(126 230 245 / 0.32),
+    inset 0 1px 0 rgb(214 250 255 / 0.3),
+    0 6px 14px rgb(0 0 0 / 0.45);
+  transition:
+    transform var(--quick) var(--ease-out),
+    background-color var(--quick) linear;
+}
+.turn button:hover {
+  background-color: #17404a;
+}
+.turn button:active {
+  transform: translateY(2px) scale(0.95);
+}
+.turn svg {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Without the canvas there is no city to look at. The towers of the calendar take its place. */
+:global(html:is([data-stage='static'], :not([data-stage]))) .github {
+  margin-top: 0;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem;
+  height: auto;
+  padding: 4svh var(--gutter) 1.5rem;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) :is(.head, .facts, .tag) {
+  position: static;
+  width: auto;
+  translate: none;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .facts {
+  grid-template-columns: repeat(2, auto);
+  gap: 1rem 2.5rem;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .tag {
+  justify-self: start;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) :is(.turn, .touch, .marker) {
+  display: none;
+}
+
+@media (max-width: 63.99rem) {
+  .head {
+    width: min(26rem, 44vw);
+  }
+}
+@media (max-width: 47.99rem) {
+  .github {
+    margin-top: -8svh;
+  }
+  .view {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding-inline: var(--gutter);
+  }
+  .head {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: auto;
+  }
+  .marker,
+  .touch {
+    position: relative;
+    inset: 0;
+    order: 1;
+    height: clamp(19rem, 46svh, 26rem);
+    margin-inline: calc(var(--gutter) * -1);
+  }
+  .touch {
+    margin-top: calc(-1 * clamp(19rem, 46svh, 26rem));
+  }
+  .facts {
+    position: relative;
+    inset: auto;
+    order: 2;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-block: 0.75rem 1.5rem;
+    text-align: left;
+  }
+  .facts div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+  }
+  .facts dt {
+    max-width: 6.5rem;
+    line-height: 1.25;
+  }
+  .turn {
+    position: relative;
+    inset: auto;
+    order: 1;
+    align-self: flex-end;
+    margin-top: -48px;
+  }
+  .tag:not([data-placed]) {
+    bottom: 6rem;
+  }
+  :global(html:is([data-stage='static'], :not([data-stage]))) .view {
+    display: flex;
+    padding-top: var(--gap-l);
+  }
+  :global(html:is([data-stage='static'], :not([data-stage]))) .facts {
+    grid-template-columns: repeat(4, auto);
+    gap: 0.5rem 1rem;
+  }
+  :global(html:is([data-stage='static'], :not([data-stage]))) .tag {
+    align-self: flex-start;
+  }
+}

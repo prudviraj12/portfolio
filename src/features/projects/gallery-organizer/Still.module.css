@@ -1,0 +1,62 @@
+.loose,
+.wall {
+  display: none;
+}
+.loose img,
+.wall img {
+  border: 5px solid rgb(178 160 240 / 0.34);
+  border-radius: 14px;
+  background-clip: padding-box;
+  box-shadow: 0 26px 50px -22px rgb(6 3 18 / 0.8);
+  object-fit: cover;
+}
+:global(html:is([data-stage='static'], :not([data-stage]), [data-scene-failed])) .loose {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.loose img {
+  position: absolute;
+  width: auto;
+}
+.loose img:nth-child(1) {
+  left: 16%;
+  top: 14%;
+  height: 72%;
+  rotate: -5deg;
+}
+.loose img:nth-child(2) {
+  left: 50%;
+  top: 30%;
+  height: 50%;
+  rotate: 4deg;
+}
+.loose img:nth-child(3) {
+  left: 44%;
+  top: 4%;
+  z-index: -1;
+  height: 40%;
+  rotate: 9deg;
+  opacity: 0.6;
+}
+:global(html:is([data-stage='static'], :not([data-stage]), [data-scene-failed])) .wall {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.wall img {
+  width: 100%;
+  height: 100%;
+}
+.wall img:last-child {
+  object-position: 30% 60%;
+}
+@media (max-width: 47.99rem) {
+  .loose img {
+    border-width: 4px;
+    border-radius: 10px;
+  }
+}

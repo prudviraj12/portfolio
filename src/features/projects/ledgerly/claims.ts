@@ -199,10 +199,23 @@ export const STATUS: Readonly<Record<Status, string>> = {
   paid: 'Paid',
 };
 
+/** Steps on the way from a claim to its reimbursement. A return or a rejection starts again at the bottom. */
+export const LEVELS: Readonly<Record<Status, number>> = {
+  draft: 0,
+  returned: 0,
+  rejected: 0,
+  manager: 1,
+  finance: 2,
+  approved: 3,
+  paid: 4,
+};
+
 export interface Entry {
   who: Role;
   what: string;
   why?: string;
+  /** Where the claim stood afterwards. */
+  status: Status;
 }
 export interface Claim {
   sample: Sample;
@@ -226,6 +239,7 @@ export function read(claim: Claim): Claim {
         who: 'Analysis',
         what: concerns.length ? 'Asked for a review' : 'Passed every check',
         why: concerns.map((finding) => finding.reason).join(' ') || undefined,
+        status: claim.status,
       },
     ],
   };
@@ -242,7 +256,16 @@ export function act(claim: Claim, action: Action, why = ''): { claim: Claim; ref
     claim: {
       ...claim,
       status: step.to,
-      entries: [...claim.entries, { who: step.role, what: step.entry, why: reason || undefined }],
+      entries: [
+        ...claim.entries,
+        { who: step.role, what: step.entry, why: reason || undefined, status: step.to },
+      ],
     },
   };
 }
+
+/** The claim as a chart: where it stood at the start and after every entry of its record. */
+export const climb = (claim: Claim): { level: number }[] =>
+  (['draft', ...claim.entries.map((entry) => entry.status)] as const).map((status) => ({
+    level: LEVELS[status],
+  }));

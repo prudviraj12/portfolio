@@ -1,0 +1,390 @@
+You are working on my EXISTING deployed portfolio website.
+
+Repository:
+https://github.com/prudviraj12/portfolio
+
+This is a major visual refinement, interaction redesign,
+bug-fixing and performance optimization task.
+
+DO NOT rebuild the entire website from scratch.
+DO NOT remove existing working functionality.
+DO NOT change my personal information.
+DO NOT push to GitHub or deploy to Vercel.
+Work locally until I approve the result.
+
+Read the existing architecture, BUILD_STATUS.md,
+Prudvi-Portfolio-Claude.md and relevant documentation.
+
+Inspect the actual running website using browser automation,
+screenshots, performance traces and interaction testing.
+
+Complete every requirement below.
+
+========================================
+PHASE 1 — PERFORMANCE INVESTIGATION
+========================================
+
+The website progressively becomes laggy after spending
+some time navigating through it.
+
+Investigate and fix the root causes.
+
+Inspect:
+
+- requestAnimationFrame lifecycle
+- Three.js renderer lifecycle
+- WebGL resource disposal
+- GPU memory consumption
+- Shader compilation
+- GSAP timelines and ScrollTrigger cleanup
+- React component rerenders
+- Event listener accumulation
+- Texture and geometry disposal
+- Hidden scene rendering
+- Animation cancellation
+- Route transition cleanup
+- Unnecessary draw calls
+- Audio resource cleanup
+- Memory leaks and detached DOM elements
+
+Inspect the existing stage engine before creating anything new.
+
+Use a centralized rendering lifecycle.
+
+Implement adaptive rendering quality, responsible pixel
+ratio limits, frame-time monitoring and efficient resource reuse.
+
+Pause invisible scenes and background-tab animations.
+
+Avoid permanently degrading visual quality as a shortcut.
+
+Target smooth 60 FPS on a laptop with an RTX 3050 and
+16GB RAM, with appropriate adaptive mobile quality.
+Do not claim measured performance on hardware you cannot test.
+
+Record measurable before-and-after performance results.
+
+========================================
+PHASE 2 — HOMEPAGE SCULPTURE
+========================================
+
+Keep the existing chrome material and cinematic identity.
+
+The current sculpture looks good but lacks structural
+interaction and feels delayed when switching shapes.
+
+Inspect:
+
+src/stage/metal/MetalDirector.ts
+src/stage/runtime/stage.ts
+src/stage/navigation.tsx
+
+Make the sculpture feel physically alive.
+
+Implement:
+
+- Real-time local surface deformation
+- Magnetic attraction towards the pointer
+- Velocity-sensitive deformation
+- Click-and-drag rotation with inertia
+- Elastic physical recovery
+- Subtle twisting and stretching
+- Structural separation and reconnection
+- Responsive metallic reflections
+- Smooth interruption of ongoing morphs
+
+The sculpture must respond immediately to navigation hover.
+
+Target visible interaction feedback within 50ms when possible.
+Tune full morph duration around 250–400ms.
+
+Do not queue animations.
+
+When the visitor rapidly changes navigation targets,
+immediately retarget from the current visual state.
+
+Prewarm expensive shaders and frequently used geometry
+when appropriate.
+
+Maintain the existing navigation-to-shape mappings.
+
+Avoid excessive idle animation and unnecessary GPU work.
+
+========================================
+PHASE 3 — PROJECT SELECTION
+========================================
+
+Replace "Six projects" with:
+
+"Selected Work."
+
+Replace the existing introduction with:
+
+"Ideas I've turned into working software."
+
+Inspect src/content/seed/profile.ts and any database-driven
+content overrides. Ensure the change actually appears in
+the running website without overwriting unrelated admin edits.
+
+Improve the existing project selection experience.
+
+- Preserve all six projects.
+- Improve the metallic project tiles.
+- Add subtle depth and magnetic interactions.
+- Animate selected project lighting.
+- Change surrounding ambient lighting based on selection.
+- Smoothly transition project descriptions.
+- Improve alignment, spacing and responsiveness.
+- Avoid static-looking metallic buttons.
+- Preserve the exploded cube concept.
+
+========================================
+PHASE 4 — PROJECT ENVIRONMENTS
+========================================
+
+Every individual project page currently needs more visual depth.
+
+Large areas of plain solid backgrounds are unacceptable
+when they serve no intentional design purpose.
+
+Build unique, sophisticated visual environments.
+
+Gallery Organizer:
+Floating sample photographs, translucent layered glass,
+lavender lighting, subtle depth and photo organization
+animations.
+
+OPD Triage:
+Medical grid details, ECG lines, heartbeat illumination
+and clinical environmental lighting.
+
+Freelens AI:
+Neural connections, intelligent data movement and
+violet spatial depth.
+
+Ledgerly:
+Emerald lighting, financial data visualization,
+receipt fragments and subtle chart movement.
+
+CoalTrack AI:
+Industrial textures, amber environmental lights,
+mine-related geometry and atmospheric depth.
+
+Digital Xerox:
+Floating paper, blueprint details, printing mechanics
+and cobalt accents.
+
+Requirements:
+
+- Backgrounds must evolve throughout scrolling.
+- Maintain strong text contrast.
+- Avoid repeating identical layouts.
+- Reduce oversized text where excessive.
+- Remove meaningless empty vertical space.
+- Improve visual storytelling.
+- Use lightweight CSS, SVG, instancing and optimized
+  shaders where appropriate.
+- Never allow the floating dock to obscure important copy.
+- Preserve mobile performance and readability.
+
+========================================
+PHASE 5 — EDUCATION BOOK
+========================================
+
+The animation after pressing "Open the book" is
+unsatisfactory and needs a substantial redesign.
+
+Inspect:
+
+src/features/education/EducationPage.tsx
+
+Replace the existing segmented DOM page-turn effect
+with a convincing physical 3D book implementation.
+
+Use actual Three.js geometry with appropriate mesh
+deformation, bones or vertex-based page bending.
+
+Implement:
+
+- Realistic hardcover opening
+- Spine-based rotation
+- Flexible paper curvature
+- Page thickness
+- Front and back page surfaces
+- Realistic contact shadows
+- Corner lifting
+- Drag-to-turn interaction
+- Smooth page settling
+- Previous and Next controls
+- Keyboard navigation
+- Mobile swipe support
+
+Synchronize page content with animation progress.
+
+Eliminate clipping, snapping, incorrect text orientation,
+overlapping pages and unnecessary viewport jumps.
+
+Do not block input unnecessarily.
+
+Preserve the existing education information and provide
+a readable reduced-motion fallback.
+
+========================================
+PHASE 6 — CODING PAGE AND DATA
+========================================
+
+The deployed Coding page currently displays huge error
+messages instead of useful statistics.
+
+Inspect:
+
+src/features/coding/CodingPage.tsx
+src/server/stats.ts
+src/server/env.ts
+the database adapter
+the /api/stats route
+the statistics administration system
+
+Diagnose the exact failure.
+
+The current readStats implementation returns empty GitHub
+and LeetCode data when the database is unavailable.
+
+Decouple public statistics retrieval from database
+availability where practical.
+
+GitHub username: prudviraj12
+LeetCode username: reddy__1600
+
+Implement reliable public GitHub statistics using official
+supported data sources and appropriate server-side caching.
+
+For LeetCode, investigate permitted reliable data sources.
+Retain manual import support as a fallback.
+
+Do not fabricate any statistics.
+
+Build an elegant developer activity dashboard containing:
+
+GITHUB
+- Contribution heatmap
+- Interactive 3D contribution city
+- Repository count
+- Commit activity
+- Primary languages
+- Stars and followers
+
+LEETCODE
+- Problems solved
+- Animated difficulty distribution
+- Easy, Medium and Hard counts
+- Activity calendar
+- Streak and rating when available
+
+Include a clearly visible last-updated timestamp.
+
+Use loading skeletons and graceful empty states.
+
+Never display enormous technical error messages.
+
+When data cannot be retrieved, preserve the layout and
+show compact profile links with a helpful status.
+
+Keep the existing interactive terminal and Easter eggs.
+
+Review Vercel compatibility, database persistence,
+environment configuration and serverless caching.
+
+Document exactly which production environment variables
+are missing or required without exposing secret values.
+
+========================================
+PHASE 7 — GLOBAL DESIGN REFINEMENT
+========================================
+
+Review every route for:
+
+- Oversized typography
+- Excessive whitespace
+- Flat backgrounds
+- Weak visual hierarchy
+- Unnecessary technical descriptions
+- Inconsistent animation timing
+- Unresponsive controls
+- Dock overlapping content
+- Awkward scrolling
+- Mobile layout problems
+- Accessibility issues
+
+Maintain cinematic minimalism, realistic metallic
+materials and premium Apple-inspired smoothness.
+
+Everything must feel intentional and responsive.
+
+========================================
+PHASE 8 — TESTING
+========================================
+
+Run the actual application in production-build mode.
+
+Test at:
+
+- 1920x1080
+- 1440x900
+- 1366x768
+- 390x844
+- 360x800
+
+Perform a prolonged navigation stress test.
+
+Navigate between all sections at least 30 times.
+Rapidly switch between navigation icons.
+Repeatedly open and close the education book.
+Visit all six projects.
+Test the coding dashboard.
+Test browser back and forward navigation.
+Test inactive tabs and returning to the page.
+Test network failures and missing data.
+
+Compare memory consumption, frame timing, renderer
+resource counts and active animation loops before and
+after the stress test.
+
+Fix observed regressions.
+
+Run lint, type checking, production build and applicable
+automated tests.
+
+Inspect screenshots and actual motion recordings.
+Do not rely exclusively on successful compilation.
+
+========================================
+FINAL INSTRUCTIONS
+========================================
+
+Complete all phases.
+
+Do not simplify the approved creative direction.
+
+Do not stop after writing a plan.
+
+Do not create fake statistics or fake functionality.
+
+Do not modify unrelated files or projects.
+
+Do not deploy or push changes.
+
+Update BUILD_STATUS.md throughout development.
+
+When finished, provide:
+
+1. Root causes identified.
+2. Changes implemented.
+3. Files modified.
+4. Before-and-after performance measurements.
+5. Remaining limitations.
+6. Required Vercel environment configuration.
+7. Local preview URL.
+8. Test results.
+
+Leave the website running locally for my review.

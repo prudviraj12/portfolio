@@ -99,6 +99,12 @@ export function wholeView(
     scale,
   };
 }
+/** So close to the lowest level that its walls are outside of the window. */
+export function insideView(mine: Mine, width: number, height: number): View {
+  const level = mine.levels[mine.levels.length - 1]!;
+  const scale = Math.max(height / (TUNNEL * 1.5), width / ((level.to - level.from) * 0.3));
+  return { x: level.from + (level.to - level.from) * 0.52, y: level.depth, scale };
+}
 export const between = (a: View, b: View, t: number): View => ({
   x: a.x + (b.x - a.x) * t,
   y: a.y + (b.y - a.y) * t,

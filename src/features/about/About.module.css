@@ -153,21 +153,23 @@
 }
 .intro {
   max-width: 37em;
-  margin: var(--gap-xl) auto;
+  margin: var(--gap-l) auto var(--gap-xl);
   padding: 0 var(--gutter);
   font-size: var(--text-heading);
   letter-spacing: -0.025em;
 }
 .about blockquote {
-  min-height: 85svh;
+  min-height: 66svh;
   display: grid;
   align-items: center;
-  max-width: 16em;
+  max-width: 13.5em;
   margin: auto;
   text-align: center;
+  text-wrap: balance;
   letter-spacing: var(--track-display);
   font: 500 var(--text-display)/1.02 var(--font-sans);
-  padding: var(--gap-l) var(--gutter) var(--dock-space);
+  padding: var(--gap-m) var(--gutter);
+  margin-bottom: calc(var(--dock-space) + 2svh);
 }
 @media (max-width: 47.99rem) {
   .back {

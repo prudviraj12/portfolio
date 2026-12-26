@@ -16,6 +16,13 @@ export interface AnchorOptions {
   hidden?: () => boolean;
   /** No idle motion and no lean towards the pointer, for forms that are used as a tool. */
   steady?: boolean;
+  /**
+   * The metal stands here as another place's form, for example the next project's. Whatever the scene of this page does
+   * with the metal (dissolving it, making it beat, taking over from it) does not count here.
+   */
+  guest?: boolean;
+  /** The visitor may take hold of the metal here and turn it. */
+  grab?: boolean;
   /** Strength of the shadow and reflection on the floor, 0 to 1. Defaults to 1. */
   ground?: number;
 }

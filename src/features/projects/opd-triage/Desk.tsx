@@ -3,8 +3,12 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Project } from '@/content/schema';
 import { prefersReducedMotion } from '@/lib/preferences';
+import { useScrollProgress } from '@/stage/hooks';
+import { StageMarker } from '@/stage/StageMarker';
+import { feelPulse } from './signals';
 import {
   assess,
+  checkRules,
   DEPARTMENTS,
   LEVELS,
   orderQueue,
@@ -78,18 +82,20 @@ function Trace({ result, step, run }: { result: Assessment; step: number; run: s
   const path = useMemo(() => traceFor(result.by), [result.by]);
   return (
     <div className={styles.trace}>
-      <svg
-        key={run}
-        viewBox="0 0 1000 120"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        focusable="false"
-        data-by={result.by}
-        data-running={step < LAST_STEP || undefined}
-      >
-        <path d={path.drawn} />
-        {path.skipped ? <path d={path.skipped} className={styles.skipped} /> : null}
-      </svg>
+      <div className={styles.paper} data-route="strip">
+        <svg
+          key={run}
+          viewBox="0 0 1000 120"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
+          data-by={result.by}
+          data-running={step < LAST_STEP || undefined}
+        >
+          <path d={path.drawn} />
+          {path.skipped ? <path d={path.skipped} className={styles.skipped} /> : null}
+        </svg>
+      </div>
       <ol role="list">
         {stops(result).map((stop, i) => (
           <li key={stop.name} data-reached={step >= i || undefined} data-tone={stop.tone}>
@@ -288,6 +294,15 @@ function Queue({ decisions }: { decisions: Decision[] }) {
   );
 }
 
+/** The light in the hall beats with whoever is at the desk. */
+function feel(id: string): void {
+  const patient = PATIENTS.find((item) => item.id === id)!;
+  feelPulse(
+    patient.vitals.pulse,
+    checkRules(patient).some((finding) => finding.floor <= 2),
+  );
+}
+
 /** Three fictional patients. The visitor reads what the system suggests and decides as the nurse. */
 export function Desk({ demo }: { demo: Project['demo'] }) {
   const [currentId, setCurrentId] = useState(PATIENTS[0]!.id);
@@ -296,6 +311,7 @@ export function Desk({ demo }: { demo: Project['demo'] }) {
   const [step, setStep] = useState(LAST_STEP);
   const [run, setRun] = useState(0);
   const timers = useRef<number[]>([]);
+  const root = useRef<HTMLElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const after = useRef<HTMLButtonElement>(null);
   const name = useId();
@@ -309,10 +325,13 @@ export function Desk({ demo }: { demo: Project['demo'] }) {
   const finished = decisions.length === PATIENTS.length;
   const ready = step >= LAST_STEP;
 
-  const play = useCallback(() => {
+  useScrollProgress('opd-desk', root, { start: 'top 96%', end: 'top 14%' });
+
+  const play = useCallback((id: string) => {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     if (prefersReducedMotion()) return setStep(LAST_STEP);
+    feel(id);
     setStep(0);
     setRun((count) => count + 1);
     timers.current = STEP_AT.map((ms, i) => window.setTimeout(() => setStep(i + 1), ms));
@@ -326,7 +345,7 @@ export function Desk({ demo }: { demo: Project['demo'] }) {
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         observer.disconnect();
-        play();
+        play(PATIENTS[0]!.id);
       },
       { threshold: 0.3 },
     );
@@ -342,8 +361,10 @@ export function Desk({ demo }: { demo: Project['demo'] }) {
     if (id === currentId) return;
     setCurrentId(id);
     setChanging(false);
-    if (decisions.some((made) => made.patient === id)) setStep(LAST_STEP);
-    else play();
+    if (decisions.some((made) => made.patient === id)) {
+      setStep(LAST_STEP);
+      feel(id);
+    } else play(id);
   };
 
   const decide = (made: Decision): void => {
@@ -356,12 +377,12 @@ export function Desk({ demo }: { demo: Project['demo'] }) {
     setDecisions([]);
     setChanging(false);
     setCurrentId(PATIENTS[0]!.id);
-    play();
+    play(PATIENTS[0]!.id);
   };
 
   return (
-    <section className={styles.demo} id="demo" aria-labelledby="demo-title">
-      <header className={styles.heading}>
+    <section ref={root} className={styles.demo} id="demo" aria-labelledby="demo-title" data-route="desk">
+      <header className={styles.heading} data-copy>
         <h2 id="demo-title">{demo.title}</h2>
         <p>{demo.introduction}</p>
         <p className={styles.notice}>{demo.notice}</p>
@@ -392,7 +413,8 @@ export function Desk({ demo }: { demo: Project['demo'] }) {
           })}
         </fieldset>
 
-        <div className={styles.sheet}>
+        <div className={styles.sheet} data-route="sheet">
+          <StageMarker id="opd-strip-desk" className={styles.glow} />
           <Trace result={result} step={step} run={`${patient.id}-${run}`} />
           <div className={styles.columns}>
             <Intake patient={patient} findings={result.findings} checked={step >= 1} />

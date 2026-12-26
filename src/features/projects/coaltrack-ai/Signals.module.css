@@ -1,0 +1,106 @@
+.signals ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.6vw, 1.75rem);
+}
+.signals p {
+  margin-top: 1.1rem;
+  color: #c3bbae;
+}
+/* A cast iron housing, a rim and a lens. The shape of the level is the lens itself. */
+.signals button {
+  --on: 0.16;
+  --tone: #9adfc4;
+  position: relative;
+  display: block;
+  width: 100%;
+  border-radius: 1.5rem;
+  text-align: center;
+}
+.signals button[data-signal='medium'] {
+  --tone: #ffe08a;
+}
+.signals button[data-signal='high'] {
+  --tone: #ffab3d;
+}
+.signals button[data-signal='critical'] {
+  --tone: #ff8274;
+}
+.signals button > span {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+  font-size: var(--text-heading);
+  letter-spacing: var(--track-heading);
+}
+.signals button svg {
+  box-sizing: border-box;
+  width: min(100%, 8.5rem);
+  height: auto;
+  aspect-ratio: 1;
+  padding: 25%;
+  overflow: visible;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 24%, rgb(255 255 255 / 0.2), transparent 32%),
+    radial-gradient(circle, #14110d 0 55%, #2c2620 56% 60%, #0d0b09 61% 64%, #3a322a 66%, #1b1713 71%);
+  box-shadow:
+    inset 0 2px 3px rgb(255 226 180 / 0.28),
+    0 18px 30px -12px rgb(0 0 0 / 0.9);
+  opacity: 1;
+  transition: transform 260ms var(--ease-out);
+}
+.signals button svg path {
+  opacity: 0.62;
+  transition: opacity 140ms linear;
+}
+/* Its light, always there and only made visible, so nothing has to be painted again. */
+.signals button::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 1;
+  width: min(100%, 8.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--tone) 75%, white) 0, var(--tone) 14%, transparent 66%);
+  mix-blend-mode: screen;
+  opacity: var(--on);
+  transform: translateX(-50%) scale(1.5);
+  transition: opacity 160ms linear;
+  pointer-events: none;
+}
+.signals button[aria-pressed='true'] {
+  --on: 0.85;
+}
+.signals button[aria-pressed='true'] svg path {
+  opacity: 1;
+}
+.signals button[aria-pressed='true'] > span > span {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
+}
+.signals button:active svg {
+  transform: scale(0.95);
+}
+@media (hover: hover) {
+  .signals button:not([aria-pressed='true']):hover {
+    --on: 0.45;
+  }
+  .signals button:hover svg path {
+    opacity: 1;
+  }
+}
+@media (max-width: 47.99rem) {
+  .signals ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1rem;
+  }
+  .signals button svg,
+  .signals button::before {
+    width: 6.75rem;
+  }
+}

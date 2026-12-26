@@ -131,8 +131,8 @@ export const education: Education = {
 export const copy: SiteCopy = {
   home: { action: 'Explore projects', actionHref: '/projects' },
   projects: {
-    title: 'Six projects',
-    introduction: 'Each one starts from a problem you can describe in a sentence. Pick a face.',
+    title: 'Selected Work.',
+    introduction: 'Ideas I’ve turned into working software.',
   },
   skills: {
     title: 'What I work with',

@@ -51,6 +51,7 @@ async function draw(request: FormRequest): Promise<string> {
     height,
     bufferHeight: height,
     unitsPerPixel: (2 * Math.tan((CAMERA.fov * Math.PI) / 360) * CAMERA.distance) / height,
+    life: 1,
   };
   const side = (request.size ?? 0.8) * height;
   const active = {

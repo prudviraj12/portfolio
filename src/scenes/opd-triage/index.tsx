@@ -1,226 +1,352 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
-import {
-  AdditiveBlending,
-  CanvasTexture,
-  ClampToEdgeWrapping,
-  LinearFilter,
-  Mesh,
-  NoColorSpace,
-  PlaneGeometry,
-  RepeatWrapping,
-  ShaderMaterial,
-  Vector3,
-} from 'three';
-import { wave } from '@/features/projects/opd-triage/trace';
-import { clamp, smoothstep } from '@/lib/math';
-import { getProgress, placeOf, readRect, stage, useCompiled, useStageFrame } from '@/stage/hooks';
+import { useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import { Group, type Mesh, type ShaderMaterial } from 'three';
+import { PULSE_SECONDS, signals } from '@/features/projects/opd-triage/signals';
+import { URGENT, WAITING } from '@/features/projects/opd-triage/simulation';
+import { Backdrop } from '@/stage/Backdrop';
+import { clamp, damp, lerp, progressBetween, smoothstep } from '@/lib/math';
+import { getProgress, placeOf, pointer, readRect, stage, useCompiled, useStageFrame } from '@/stage/hooks';
 import { heartbeat } from '@/stage/metal/MetalDirector';
-import { linear } from '@/stage/metal/studioUniforms';
 import { stageState } from '@/stage/store';
+import { BEAD, Beads } from './beads';
+import { createHallUniforms, HALL_GLSL, type HallUniforms } from './hall';
+import { Line } from './line';
+import { BPM, createMonitor } from './monitor';
 
-const BPM = 62;
-/** Room around the curve for its glow, in pixels. */
-const MARGIN = 34;
-const DIP = 0.32;
+type Colour = [number, number, number];
+const BLUE: Colour = [0.09, 0.33, 0.96];
+const RED: Colour = [0.86, 0.09, 0.15];
+const INK: Colour = [0.055, 0.095, 0.18];
+/** The colours of the beating light: a heart, a calm visit, the monitors of the evaluation. */
+const BLOOD: Colour = [1, 0.13, 0.16];
+const MONITOR: Colour = [0.24, 0.45, 1];
 
-const VERTEX = /* glsl */ `
-uniform vec2 uSize;
-uniform float uCentre;
-varying vec2 vUv;
-void main() {
-  vUv = uv;
-  gl_Position = projectionMatrix * viewMatrix * vec4(position.x * uSize.x, uCentre + position.y * uSize.y, 0.0, 1.0);
-}
-`;
+/** Metres walked per window height of scrolling. */
+const STRIDE = 1.25;
+/** Speed of the light of one beat along the walls, metres per second. */
+const REACH = 6.5;
 
-const FRAGMENT = /* glsl */ `
-uniform sampler2D uTrace;
-uniform vec3 uColor;
-uniform vec3 uHot;
-uniform float uBeats;
-uniform float uBeat;
-uniform float uGain;
-uniform float uFlat;
-uniform vec2 uSize;
-uniform vec2 uHead;
-varying vec2 vUv;
-void main() {
-  vec2 ink = texture2D(uTrace, vec2(vUv.x * uBeats, vUv.y)).rg;
-  /* Fresh behind the head, fading, and gone just before the head comes round again. */
-  float age = fract(fract(uBeat / uBeats) - vUv.x);
-  float fresh = mix(0.10, 1.0, pow(1.0 - age, 2.4)) * smoothstep(1.0, 0.90, age);
-  float head = exp(-pow(age * uBeats * 5.0, 2.0)) * (1.0 - uFlat);
-  float glow = mix(fresh, 1.0, uFlat) + head * 1.4;
-  /* The glow of the line starts softly, and the writing point carries a light of its own. */
-  float halo = ink.g * mix(0.62, 0.34, uFlat) * mix(smoothstep(0.0, 0.05, age), 1.0, uFlat);
-  vec3 col = (mix(uColor, uHot, max(head, uFlat * 0.72)) * ink.r + uColor * halo) * glow;
-  float d = length((vUv - uHead) * uSize) / uSize.y;
-  float point = (exp(-d * d * 900.0) * 1.2 + exp(-d * d * 60.0) * 0.32) * (1.0 - uFlat);
-  col += mix(uColor, uHot, exp(-d * d * 1400.0)) * point;
-  gl_FragColor = vec4(col * uGain, 1.0);
-  #include <colorspace_fragment>
-}
-`;
+/** A way of looking down the hall: vanishing point, height of the eye, focal length. */
+type View = [x: number, y: number, eye: number, focal: number];
+const mix = (from: View, to: View, amount: number): View =>
+  from.map((value, i) => lerp(value, to[i]!, amount)) as View;
 
-/**
- * One period of the trace, drawn once and repeated across the window. Red holds the line, green its glow.
- * It is drawn again only when its size changes, which happens on resize and while the line goes flat.
- */
-class BeatTexture {
-  readonly canvas = document.createElement('canvas');
-  readonly texture = new CanvasTexture(this.canvas);
-  private readonly context = this.canvas.getContext('2d', { alpha: false })!;
-  private drawn = '';
-
-  constructor() {
-    this.canvas.width = this.canvas.height = 4;
-    this.texture.colorSpace = NoColorSpace;
-    this.texture.generateMipmaps = false;
-    this.texture.minFilter = this.texture.magFilter = LinearFilter;
-    this.texture.wrapS = RepeatWrapping;
-    this.texture.wrapT = ClampToEdgeWrapping;
-  }
-
-  draw(period: number, peak: number, amplitude: number, thickness: number, ratio: number): void {
-    const width = Math.max(8, Math.round(period * ratio));
-    const height = Math.max(8, Math.round((peak * (1 + DIP) + MARGIN * 2) * ratio));
-    const key = `${width}|${height}|${amplitude.toFixed(1)}|${thickness}`;
-    if (key === this.drawn) return;
-    this.drawn = key;
-    const { canvas, context } = this;
-    if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width;
-      canvas.height = height;
-      /* A texture keeps its first size on the GPU, so a new size needs a new upload target. */
-      this.texture.dispose();
-    }
-    const base = (MARGIN + peak) * ratio;
-    const path = new Path2D();
-    const step = Math.max(0.25, 0.4 / ratio);
-    for (let x = -period * 0.3; x <= period * 1.3; x += step)
-      path.lineTo(x * ratio, base - wave(x / period) * amplitude * ratio);
-
-    context.globalCompositeOperation = 'source-over';
-    context.fillStyle = '#000';
-    context.fillRect(0, 0, width, height);
-    context.globalCompositeOperation = 'lighter';
-    context.lineJoin = context.lineCap = 'round';
-    /* Only the shadow lands on the canvas: the stroke itself is drawn far outside of it. */
-    const away = width * 4;
-    context.save();
-    context.translate(-away, 0);
-    context.shadowOffsetX = away;
-    context.strokeStyle = '#fff';
-    for (const [blur, line, strength] of [
-      [34, 5, 0.75],
-      [11, 2.5, 0.5],
-    ] as const) {
-      context.shadowBlur = blur * ratio;
-      context.shadowColor = `rgb(0 255 0 / ${strength})`;
-      context.lineWidth = line * ratio;
-      context.stroke(path);
-    }
-    context.restore();
-    context.strokeStyle = '#f00';
-    context.lineWidth = thickness * ratio;
-    context.stroke(path);
-    this.texture.needsUpdate = true;
-  }
-
-  /** Frees the memory. The next `draw` starts over, so a scene that mounts twice still works. */
-  dispose(): void {
-    this.texture.dispose();
-    this.canvas.width = this.canvas.height = 4;
-    this.drawn = '';
-  }
-}
-
-function createTrace() {
-  const beat = new BeatTexture();
-  const uniforms = {
-    uTrace: { value: beat.texture },
-    uSize: { value: { x: 1, y: 1 } },
-    uCentre: { value: 0 },
-    uHead: { value: { x: 0, y: 0 } },
-    uBeats: { value: 5 },
-    uBeat: { value: 0 },
-    uGain: { value: 0 },
-    uFlat: { value: 0 },
-    uColor: { value: linear('#FF2F3C') },
-    uHot: { value: new Vector3(1, 0.93, 0.93) },
-  };
-  const geometry = new PlaneGeometry(1, 1);
-  const material = new ShaderMaterial({
-    name: 'ecg',
-    vertexShader: VERTEX,
-    fragmentShader: FRAGMENT,
-    uniforms,
-    transparent: true,
-    depthTest: false,
-    depthWrite: false,
-    blending: AdditiveBlending,
-  });
-  const mesh = new Mesh(geometry, material);
-  mesh.frustumCulled = false;
-  mesh.renderOrder = 3;
+function createScene() {
+  const hall = createHallUniforms();
+  const monitor = createMonitor();
+  const route = new Line('route', 4, BLUE, [0.42, 0.6, 1]);
+  const last = new Line('last', 4, BLUE, [0.42, 0.6, 1]);
+  const rail = new Line('queue', 4, BLUE, BLUE);
+  const trail = new Line('trail', 5, RED, RED);
+  const critical = new Line('critical', 5, RED, RED);
+  const unclear = new Line('unclear', 5, INK, INK);
+  const people = new Beads('people', 6, WAITING.length - 1);
+  const visits = new Beads('visits', 6, 7);
+  const lines = [route, last, rail, trail, critical, unclear];
+  const group = new Group();
+  group.add(monitor.mesh, ...lines.map((line) => line.mesh), people.mesh, visits.mesh);
+  trail.uniforms.uWidth.value = 3.5;
+  for (const way of [critical, unclear]) way.uniforms.uFaint.value = 0.26;
   return {
-    beat,
-    uniforms,
-    mesh,
-    dispose: () => {
-      geometry.dispose();
-      material.dispose();
-      beat.dispose();
+    hall,
+    monitor,
+    group,
+    lines,
+    route,
+    last,
+    rail,
+    trail,
+    ways: { critical, unclear },
+    people,
+    visits,
+    dispose() {
+      monitor.dispose();
+      for (const thing of [...lines, people, visits]) thing.dispose();
     },
   };
 }
 
-/** The monitor line that runs behind the beating heart and settles into the edge of the dashboard. */
+/** Where the visitor looks. Every part of the page has its own place in the same hall. */
+function look(hall: HallUniforms, width: number, height: number, line: number, home: number): void {
+  const aspect = width / height;
+  const narrow = aspect < 0.8;
+  const [desk, build, night, end] = ['opd-desk', 'opd-build', 'opd-night', 'opd-end'].map((name) =>
+    smoothstep(0.05, 0.95, getProgress(name)),
+  ) as [number, number, number, number];
+  const wide = Math.min(aspect, 1.9);
+  let view: View = [((home / width) * 2 - 1) * aspect, 1 - (2 * line) / height, 1.5, narrow ? 1.7 : 2];
+  view = mix(view, [0.1 * wide, 0.42, 1.95, narrow ? 1.6 : 1.85], desk);
+  view = mix(view, [-0.3 * wide, 0.06, 1.55, narrow ? 1.7 : 2.05], build);
+  view = mix(view, [0.02 * wide, 0.16, 1.5, narrow ? 1.6 : 1.9], night);
+  view = mix(view, [0.46 * wide, -0.12, 1.5, narrow ? 1.7 : 2], end);
+  hall.uEye.value.set(...view);
+  hall.uSize.value.set(narrow ? 1.55 : 3.1, 3.1);
+}
+
 export default function OpdTriageScene() {
-  const trace = useMemo(() => createTrace(), []);
-  const compiled = useCompiled(trace.mesh);
+  const kit = useMemo(() => createScene(), []);
+  const compiled = useCompiled(kit.group);
+  const scene = useThree((state) => state.scene);
+  const room = useRef<ShaderMaterial | null>(null);
+  const memory = useRef({
+    asked: signals.desk.asked,
+    left: 0,
+    phase: 0,
+    head: -1,
+    alarm: 0,
+    tint: 0,
+    dim: 0,
+  });
 
   useEffect(() => {
     const beat = (time: number): number =>
-      heartbeat(time, BPM) * 0.034 * (1 - smoothstep(0.1, 0.2, getProgress('opd-opening')));
+      heartbeat(time, BPM) * 0.034 * (1 - smoothstep(0.06, 0.16, getProgress('opd-opening')));
     stage.pulse = beat;
     return () => {
       if (stage.pulse === beat) stage.pulse = null;
-      trace.dispose();
+      room.current = null;
+      delete signals.root?.dataset.live;
+      kit.dispose();
     };
-  }, [trace]);
+  }, [kit]);
 
-  useStageFrame(({ time, width, height, unitsPerPixel }) => {
-    const line = placeOf('opd-line');
-    const { uniforms, mesh, beat } = trace;
-    mesh.visible = compiled.current && line !== undefined;
-    if (!line || !mesh.visible) return;
-    const rect = readRect(line);
+  useStageFrame(({ time, dt, width, height, unitsPerPixel }) => {
+    const { hall, monitor, people, visits, route, last, rail, trail, ways, lines } = kit;
+    const { desk, heart, queue, root } = signals;
+    const now = memory.current;
     const calm = stageState().motion === 'reduced';
-    const flat = smoothstep(0.1, 0.22, getProgress('opd-opening'));
-    const arriving = stageState().phase === 'departing' ? 0 : 1 - clamp(stage.travel.value * 1.6);
 
-    const beats = width < 768 ? 3 : 5;
-    const peak = Math.min(height * 0.13, 124);
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    beat.draw(width / beats, peak, peak * (1 - flat), width < 768 ? 2.4 : 2.8, ratio);
+    /* The page hides its own drawings once the hall can be seen. */
+    room.current ??=
+      (
+        scene.children.find(
+          (child) => ((child as Mesh).material as ShaderMaterial)?.name === 'backdrop:opd-triage',
+        ) as Mesh<never, ShaderMaterial> | undefined
+      )?.material ?? null;
+    const live = compiled.current && (room.current?.uniforms.uArrive?.value ?? 0) > 0.96;
+    kit.group.visible = compiled.current;
+    if (root && live !== 'live' in root.dataset) {
+      if (live) root.dataset.live = '';
+      else delete root.dataset.live;
+    }
 
-    const above = peak + MARGIN;
-    const below = peak * DIP + MARGIN;
-    uniforms.uSize.value.x = width * unitsPerPixel;
-    uniforms.uSize.value.y = (above + below) * unitsPerPixel;
-    uniforms.uCentre.value = (height / 2 - rect.y + (above - below) / 2) * unitsPerPixel;
-    uniforms.uBeats.value = beats;
-    /* The R peak lands just before the first sound of the heart. */
-    const written = (calm ? 3.4 : time * (BPM / 60)) + 0.226;
-    uniforms.uBeat.value = written;
-    uniforms.uHead.value.x = (written / beats) % 1;
-    uniforms.uHead.value.y = (below + wave(written) * peak * (1 - flat)) / (above + below);
-    uniforms.uFlat.value = flat;
-    uniforms.uGain.value = arriving;
+    const marker = placeOf('opd-line');
+    const line = marker ? readRect(marker).y : height * 0.57;
+    const opening = getProgress('opd-opening');
+    look(hall, width, height, calm ? height * 0.57 : pinned(line, height), heart.home || width / 2);
+    const [vx, vy, eye, focal] = hall.uEye.value.toArray();
+    const stand = hall.uStand.value;
+    stand.x = damp(stand.x, calm || !pointer.fine ? 0 : pointer.x * 0.2, 3, dt);
+    stand.y = 40 + (window.scrollY / height) * STRIDE;
+
+    /* Lamps come on one after the other, the furthest first. On the window that is from the line outwards. */
+    const lamps = calm ? 1 : progressBetween(opening, 0.2, 0.46);
+    hall.uFront.value = lamps >= 1 ? -9 : lamps <= 0 ? 999 : 3.2 / lerp(0.03, 3.6, lamps ** 2.1);
+    const sheet = placeOf('opd-day');
+    const seam = placeOf('opd-seam');
+    const dusk = seam ? readRect(seam).y : 1e5;
+    const dawn = calm && sheet ? readRect(sheet).y - readRect(sheet).height / 2 : -1e5;
+    hall.uDay.value.set(clamp(1 - (2 * dusk) / height, -9, 9), clamp(1 - (2 * dawn) / height, -9, 9));
+
+    /* The beating light: first the heart, then the visit at the desk, then the monitors. */
+    const written = calm ? 3.4 : (time * BPM) / 60;
+    const put = (x: number, y: number, depth: number, strength: number): void => {
+      const px = ((x / width) * 2 - 1) * (width / height);
+      const py = 1 - (2 * y) / height;
+      hall.uBeat.value.set(
+        stand.x + ((px - vx!) * depth) / focal!,
+        clamp(eye! + ((py - vy!) * depth) / focal!, 0.1, 3),
+        depth,
+        strength,
+      );
+    };
+    const night = smoothstep(0.1, 0.9, getProgress('opd-night'));
+    const end = getProgress('opd-end');
+    if (night > 0) {
+      const strip = placeOf('opd-strip');
+      const at = strip ? readRect(strip) : { x: width / 2, y: height / 2 };
+      put(at.x, clamp(at.y, -height * 0.2, height * 1.1), 3.6, night * lerp(0.55, 0.16, end));
+      hall.uSpan.value = 2.6;
+      hall.uShell.value.set(0, 0);
+      hall.uBlood.value.set(...MONITOR);
+    } else if (getProgress('opd-desk') > 0.02 && !calm) {
+      if (now.asked !== desk.asked) {
+        now.asked = desk.asked;
+        now.left = desk.pulse === null ? 0 : PULSE_SECONDS;
+        now.phase = 0;
+      }
+      now.left = Math.max(0, now.left - dt);
+      now.phase += (dt * (desk.pulse ?? 0)) / 60;
+      const felt = smoothstep(0, 1.6, now.left);
+      const beat = now.left > 0 ? heartbeat(now.phase, 60) : 0;
+      now.tint = damp(now.tint, desk.alert ? 1 : 0, 5, dt);
+      const at = placeOf('opd-strip-desk');
+      const place = at ? readRect(at) : { x: width / 2, y: height / 2 };
+      put(place.x, place.y, 2.4, felt * (0.35 + 2.1 * beat));
+      hall.uSpan.value = 1.7;
+      const since = ((now.phase - 0.08 + 1) % 1) * (60 / (desk.pulse ?? 60));
+      hall.uShell.value.set(since * REACH, felt * Math.exp(-since * 3.2));
+      hall.uBlood.value.set(
+        lerp(0.35, BLOOD[0], now.tint),
+        lerp(0.58, BLOOD[1] + 0.12, now.tint),
+        lerp(1, BLOOD[2] + 0.12, now.tint),
+      );
+    } else {
+      const beat = heartbeat(written * (60 / BPM), BPM);
+      const since = ((written - 0.08 + 1) % 1) * (60 / BPM);
+      put(heart.x, heart.y, 2.6, lerp(0.6 + 0.85 * beat, 0.25 + 0.3 * beat, heart.small));
+      hall.uSpan.value = 1;
+      hall.uShell.value.set(since * REACH, calm ? 0 : 0.9 * Math.exp(-since * 2.6));
+      hall.uBlood.value.set(...BLOOD);
+    }
+    const build = getProgress('opd-build');
+    hall.uCool.value = smoothstep(0.2, 1, build);
+    readCopy(hall, width, height, dt);
+
+    if (!kit.group.visible) return;
+
+    monitor.mesh.visible = marker !== undefined && lamps < 1 && line > -200;
+    if (monitor.mesh.visible)
+      monitor.update({
+        y: line,
+        width,
+        height,
+        unitsPerPixel,
+        /* The R peak lands just before the first sound of the heart. */
+        beats: written + 0.226,
+        flat: smoothstep(0.08, 0.2, opening),
+        gain:
+          (stageState().phase === 'departing' ? 0 : 1 - clamp(stage.travel.value * 1.6)) *
+          (1 - smoothstep(0.1, 0.6, lamps)),
+      });
+
+    for (const { uniforms } of [...lines, people, visits]) {
+      uniforms.uWindow.value.set(width, height);
+      uniforms.uUnit.value = unitsPerPixel;
+    }
+
+    /* The waiting line. */
+    const row = queue.from?.getBoundingClientRect();
+    const seen = row !== undefined && row.top > -80 && row.top < height + 80 && queue.lit > 0;
+    rail.mesh.visible = trail.mesh.visible = seen;
+    people.mesh.visible = seen;
+    if (row && seen) {
+      rail.build(FULL, FULL_WHEN);
+      rail.uniforms.uFrom.value.set(0, row.top);
+      rail.uniforms.uHead.value = 1e6;
+      rail.uniforms.uGain.value = queue.lit;
+      if (signals.trail) trail.build(signals.trail.points, signals.trail.when);
+      trail.mesh.visible = !calm && signals.jump > 0.002 && signals.trail !== null;
+      trail.uniforms.uFrom.value.set(row.left, row.top);
+      trail.uniforms.uHead.value = signals.jump * (signals.trail?.when.at(-1) ?? 0) - queue.size * 1.2;
+      let bead = 0;
+      queue.at.forEach((x, i) => {
+        if (i === URGENT) return;
+        people.set(bead++, row.left + x, row.top, queue.size, BEAD.porcelain, queue.shown[i]! * queue.lit);
+      });
+      people.frame();
+    }
+
+    /* The line through the page. */
+    route.mesh.visible = signals.route !== null;
+    if (signals.route) {
+      const top = signals.route.from.getBoundingClientRect().top;
+      route.build(signals.route.points, signals.route.when);
+      route.uniforms.uFrom.value.set(0, top);
+      route.uniforms.uDusk.value.set(dusk, -1e5);
+      /* It leaves the waiting line when that lets go of the window, and is soon written further down. */
+      const over = -top - signals.release;
+      const target = calm
+        ? 1e6
+        : over <= 0
+          ? -1e4
+          : height * lerp(0.57, 0.8, clamp(over / (height * 0.5))) - top;
+      now.head =
+        calm || target < 0 || now.head < 0 || Math.abs(target - now.head) > height * 1.5
+          ? target
+          : damp(now.head, target, 9, dt);
+      route.uniforms.uHead.value = now.head;
+      last.mesh.visible = signals.last !== null && top + (signals.last.points[1] ?? 0) < height + 200;
+      if (signals.last && last.mesh.visible) {
+        last.build(signals.last.points, signals.last.when);
+        last.uniforms.uFrom.value.set(0, top);
+        last.uniforms.uDusk.value.set(-1e5, -1e5);
+        last.uniforms.uHead.value = calm ? 1e6 : getProgress('opd-last') * signals.last.when.at(-1)!;
+      }
+    }
+
+    /* Three visits on their way through the system. */
+    const decision = signals.rail;
+    const corner = decision.from?.getBoundingClientRect();
+    const near = corner !== undefined && corner.bottom > -60 && corner.top < height + 60;
+    visits.mesh.visible = ways.critical.mesh.visible = ways.unclear.mesh.visible = near;
+    if (corner && near) {
+      for (const { kind, line: way, total } of decision.ways) {
+        ways[kind].build(way.points, way.when);
+        ways[kind].uniforms.uFrom.value.set(corner.left, corner.top);
+        ways[kind].uniforms.uHead.value = calm ? 1e6 : decision.visits[kind][2] * total;
+      }
+      decision.stops.forEach((y, i) =>
+        visits.set(i, corner.left + decision.x, corner.top + y, 9.5, BEAD.stop, 1),
+      );
+      const { clear, unclear } = decision.visits;
+      visits.set(
+        5,
+        corner.left + unclear[0],
+        corner.top + unclear[1],
+        9,
+        BEAD.unclear,
+        unclear[2] > 0 ? 1 : 0,
+      );
+      visits.set(6, corner.left + clear[0], corner.top + clear[1], 8, BEAD.clear, clear[2] > 0 ? 1 : 0);
+      visits.frame();
+    }
   });
 
-  return <primitive object={trace.mesh} />;
+  return (
+    <>
+      <Backdrop name="opd-triage" fragment={HALL_GLSL} uniforms={kit.hall} />
+      <primitive object={kit.group} dispose={null} />
+    </>
+  );
+}
+
+/** The waiting line reaches across any window. */
+const FULL = [-20, 0, 6000, 0];
+const FULL_WHEN = [0, 1];
+
+/** The horizon stays on the line while the opening is pinned, and does not leave the window with it. */
+const pinned = (line: number, height: number): number => clamp(line, height * 0.2, height * 0.8);
+
+/** Text calms the ruling behind it. The block that fills most of the window decides. */
+function readCopy(hall: HallUniforms, width: number, height: number, dt: number): void {
+  let best = 0;
+  let box: DOMRect | null = null;
+  for (const element of signals.copy) {
+    const rect = element.getBoundingClientRect();
+    const tall = Math.min(rect.bottom, height) - Math.max(rect.top, 0);
+    if (tall * rect.width <= best) continue;
+    best = tall * rect.width;
+    box = rect;
+  }
+  const { uCopy, uCalm } = hall;
+  uCalm.value = damp(uCalm.value, box ? 1 : 0, 5, dt);
+  if (!box) return;
+  const unit = 2 / height;
+  const goal = [
+    (box.left + box.width / 2 - width / 2) * unit,
+    1 - (box.top + box.height / 2) * unit,
+    (box.width / 2) * unit,
+    (box.height / 2) * unit,
+  ];
+  const at = uCopy.value;
+  const pace = uCalm.value < 0.1 ? 1 : 1 - Math.exp(-9 * dt);
+  at.set(
+    lerp(at.x, goal[0]!, pace),
+    lerp(at.y, goal[1]!, pace),
+    lerp(at.z, goal[2]!, pace),
+    lerp(at.w, goal[3]!, pace),
+  );
 }

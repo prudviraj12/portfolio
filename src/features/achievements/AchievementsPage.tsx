@@ -106,7 +106,7 @@ function Exhibit({
       style={{ '--first': event.colours[0], '--second': event.colours[1] } as CSSProperties}
     >
       <article>
-        <div className={styles.frame}>
+        <div className={styles.frame} data-lamp>
           <p>{event.startDate ? formatDateRange(event.startDate, event.endDate) : 'Date to be added'}</p>
           <h2>{event.title}</h2>
           <p>{event.subtitle}</p>
@@ -125,22 +125,25 @@ function Exhibit({
 }
 
 export function AchievementsPage({ events, copy, projectNames }: AchievementsPageProps) {
-  const opening = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
   const reduced = useStage((state) => state.motion === 'reduced');
   const dated = events
     .filter((event) => event.startDate)
     .sort((a, b) => a.startDate!.localeCompare(b.startDate!));
   const undated = events.filter((event) => !event.startDate);
-  useScrollProgress('achievements-opening', opening, { start: 'top top', end: 'bottom bottom' });
+  useScrollProgress('achievements-opening', track, { start: 'top top', end: 'bottom bottom' });
   return (
     <>
-      <header ref={opening} className={styles.opening}>
-        <div className={styles.pin}>
-          <div className={styles.words}>
-            <h1>{copy.title}</h1>
-            <p>{copy.introduction}</p>
+      <header className={styles.opening}>
+        {/* The trophy waits a little longer than the words, until its gold has reached the line. */}
+        <div ref={track} className={styles.track}>
+          <div className={styles.pin}>
+            <StageAnchor id="achievements" theme="achievements" className={styles.trophy} />
           </div>
-          <StageAnchor id="achievements" theme="achievements" className={styles.trophy} />
+        </div>
+        <div className={styles.words}>
+          <h1>{copy.title}</h1>
+          <p>{copy.introduction}</p>
         </div>
       </header>
       <div className={styles.timeline}>
@@ -170,14 +173,19 @@ export function AchievementsPage({ events, copy, projectNames }: AchievementsPag
             </ol>
           </div>
         ) : null}
-        {undated.length > 0 ? (
-          <ul className={styles.undated} role="list">
-            {undated.map((event) => (
-              <Exhibit key={event.slug} event={event} projectNames={projectNames} />
-            ))}
-          </ul>
-        ) : null}
-        <p className={styles.closing}>{copy.closing}</p>
+        <div className={styles.last}>
+          {undated.length > 0 ? (
+            <ul className={styles.undated} role="list">
+              {undated.map((event) => (
+                <Exhibit key={event.slug} event={event} projectNames={projectNames} />
+              ))}
+            </ul>
+          ) : null}
+          {/* The next frame on the wall is still empty. */}
+          <p className={styles.closing} data-lamp>
+            {copy.closing}
+          </p>
+        </div>
       </div>
     </>
   );

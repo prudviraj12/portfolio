@@ -1,6 +1,6 @@
 .opening {
   position: relative;
-  height: calc(100svh + 330vh);
+  height: calc(100svh + 195vh);
 }
 .pin {
   position: sticky;
@@ -185,7 +185,7 @@
 
 @media (max-width: 47.99rem) {
   .opening {
-    height: calc(100svh + 270vh);
+    height: calc(100svh + 175vh);
   }
   .core {
     top: calc(var(--header-height) + 2.75rem);

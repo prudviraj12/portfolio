@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { Project } from '@/content/schema';
 import { smoothstep } from '@/lib/math';
-import { checkCovers, getProgress, useScrollProgress } from '@/stage/hooks';
+import { getProgress, useScrollProgress } from '@/stage/hooks';
 import { StageAnchor } from '@/stage/StageAnchor';
+import { StageMarker } from '@/stage/StageMarker';
 import { useStage } from '@/stage/store';
 import { ProjectLinks } from '../shared/ProjectLinks';
 import { Photo } from './Photo';
@@ -15,8 +16,8 @@ import styles from './Opening.module.css';
 
 /**
  * The visitor goes into the phone. Prints fly onto its screen, it turns on its side the way phones do, and its
- * screen grows until it is the window. From then on the page itself is what is on the screen: the same pictures
- * in the same places, now as HTML.
+ * screen grows until it is the window. From then on the page itself is what is on the glass: the same pictures
+ * in the same places, now as HTML, and the room behind them is the room that was seen through the screen.
  */
 export function Opening({ project }: { project: Project }) {
   const root = useRef<HTMLElement>(null);
@@ -38,11 +39,8 @@ export function Opening({ project }: { project: Project }) {
       inside.current.dataset.there = String(there);
       inside.current.style.setProperty(
         '--settled',
-        still ? '1' : smoothstep(ARRIVED, ARRIVED + 0.09, value).toFixed(3),
+        still ? '1' : smoothstep(ARRIVED, ARRIVED + 0.1, value).toFixed(3),
       );
-      if (there) inside.current.dataset.stageCover = 'light';
-      else delete inside.current.dataset.stageCover;
-      checkCovers();
     },
     [calm, live],
   );
@@ -78,6 +76,7 @@ export function Opening({ project }: { project: Project }) {
           ))}
         </div>
         <div ref={inside} className={styles.inside} data-there="false" onFocus={arrive}>
+          <StageMarker id="gallery-room" className={styles.room} />
           <Roll title={project.problem.title} />
         </div>
       </div>

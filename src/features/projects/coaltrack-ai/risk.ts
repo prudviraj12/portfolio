@@ -24,6 +24,14 @@ export const severityOf = (value: number): Severity =>
   value > 80 ? 'critical' : value > LIMIT ? 'high' : value > 30 ? 'medium' : 'low';
 export const SEVERITIES: readonly Severity[] = ['low', 'medium', 'high', 'critical'];
 
+/** The same scale as light, linear red, green and blue. For all lamps at once. */
+export const SIGNALS: Readonly<Record<Severity, readonly [number, number, number]>> = {
+  low: [0.34, 0.95, 0.6],
+  medium: [1.05, 0.74, 0.2],
+  high: [1.4, 0.44, 0.04],
+  critical: [1.7, 0.13, 0.07],
+};
+
 export const START: Readonly<Record<string, Reading>> = {
   station: { gas: 0.1, dust: 60 },
   workshop: { gas: 0.2, dust: 110 },

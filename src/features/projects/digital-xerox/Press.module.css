@@ -1,0 +1,60 @@
+/* Only for visitors without live 3D. Everybody else sees the machine itself. */
+.press {
+  display: none;
+  position: absolute;
+  inset: 0;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .press {
+  display: block;
+}
+.press svg {
+  width: 100%;
+  height: 100%;
+}
+.fine {
+  fill: none;
+  stroke: rgb(190 206 255 / 0.4);
+  stroke-width: 1.5;
+}
+.line {
+  fill: none;
+  stroke: #c9d6ff;
+  stroke-width: 2.5;
+}
+.body {
+  fill: rgb(10 24 96 / 0.6);
+  stroke: rgb(190 206 255 / 0.5);
+  stroke-width: 2;
+}
+.web {
+  fill: none;
+  stroke: #f3ead8;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+.lamp {
+  fill: #fff6dc;
+}
+.sheet {
+  position: absolute;
+  left: 12.5%;
+  bottom: 16%;
+  width: clamp(3.6rem, 9vw, 7.5rem);
+  aspect-ratio: 840 / 1188;
+  background: #f3ead8;
+  transform: translateX(calc(-50% + var(--at) * 25cqw)) rotate(-3deg);
+  transition: transform 700ms var(--ease-in-out);
+}
+.press {
+  container-type: inline-size;
+}
+/* What still waits in the tray has nothing printed on it. */
+.sheet img {
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity 300ms linear 300ms;
+}
+.press[data-printed] .sheet img {
+  opacity: 1;
+}

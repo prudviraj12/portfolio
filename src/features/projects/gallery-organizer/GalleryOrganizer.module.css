@@ -1,63 +1,170 @@
-.inside {
-  --ink: #1b1430;
-  --quiet: #584d75;
-  --focus: #4b2bbf;
+.world {
+  --ink: #f6f2ff;
+  --quiet: #cdc4e8;
+  --focus: #d3c4ff;
   position: relative;
-  background: #efeafb;
   color: var(--ink);
-  color-scheme: light;
 }
-.problem {
-  display: grid;
-  gap: var(--gap-m);
-  padding: var(--gap-l) var(--gutter) 0;
+.inside {
+  position: relative;
 }
-.problem p {
-  max-width: 27em;
-  font-size: clamp(1.375rem, 2.5vw, 2.5rem);
-  line-height: 1.24;
-  letter-spacing: var(--track-heading);
-}
-.problem p:nth-child(even) {
-  justify-self: end;
+.fill {
+  position: absolute;
+  inset: 0;
 }
 
+/*
+ * Two paragraphs on glass, on a diagonal. The other two corners belong to the photographs: notes gather in the upper
+ * right, memories in the lower left, and on their way they pass behind the words.
+ */
+.problem {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3.5svh, 2.5rem) clamp(1.5rem, 3vw, 3rem);
+  height: clamp(36rem, 92svh, 56rem);
+  padding: clamp(1.5rem, 5svh, 3.5rem) var(--gutter);
+}
+.said {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: end;
+  padding: clamp(1.5rem, 2.6vw, 2.75rem) clamp(1.4rem, 2.8vw, 3rem);
+}
+.said ~ .said {
+  grid-area: 2 / 2;
+  align-self: start;
+}
+.said p {
+  position: relative;
+  max-width: 27em;
+  font-size: clamp(1.1875rem, 1.75vw, 1.7rem);
+  line-height: 1.36;
+  letter-spacing: var(--track-heading);
+}
+.pane {
+  position: absolute;
+  inset: 0;
+}
+.notes,
+.memories {
+  position: relative;
+  grid-area: 1 / 2;
+}
+.memories {
+  grid-area: 2 / 1;
+}
+
+/* What was learned stands beside what remains. */
 .lessons {
-  padding: 0 var(--gutter) var(--gap-l);
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--gap-l);
+  padding: var(--gap-l) var(--gutter) var(--gap-xl);
 }
 .lessons h2 {
+  color: var(--quiet);
   font-size: var(--text-heading);
   letter-spacing: var(--track-heading);
-  color: var(--quiet);
-}
-.lessons article {
-  display: grid;
-  gap: 1.25rem;
-  margin-top: var(--gap-m);
 }
 .lessons h3 {
-  max-width: 11em;
-  font-size: clamp(2.2rem, 6.4vw, 6.4rem);
-  letter-spacing: var(--track-display);
-  line-height: 0.98;
+  max-width: 13em;
+  font-size: var(--text-title);
+  line-height: 1.06;
+}
+.lessons article {
+  margin-top: var(--gap-m);
 }
 .lessons article p {
-  max-width: 28rem;
+  max-width: 27rem;
+  margin-top: 0.8rem;
   font-size: var(--text-lead);
 }
-.lessons article + article {
-  width: fit-content;
-  margin: var(--gap-xl) 0 0 auto;
-}
 .note {
-  margin-top: var(--gap-l);
+  max-width: 27rem;
+  margin-top: var(--gap-m);
   color: var(--quiet);
 }
+.wall {
+  position: relative;
+  height: clamp(26rem, 66svh, 42rem);
+  margin-right: calc(var(--gutter) * -0.3);
+}
+
 @media (max-width: 47.99rem) {
-  .problem p:nth-child(even) {
-    justify-self: start;
+  .problem {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    height: auto;
+    gap: 0;
+    padding-inline: calc(var(--gutter) * 0.6);
   }
-  .lessons article + article {
-    margin-top: var(--gap-l);
+  .said,
+  .said ~ .said,
+  .notes,
+  .memories {
+    grid-area: auto;
   }
+  .said {
+    padding: 1.4rem 1.25rem;
+  }
+  .notes,
+  .memories {
+    height: 15rem;
+  }
+  .notes {
+    order: 1;
+  }
+  .said ~ .said {
+    order: 2;
+  }
+  .memories {
+    order: 3;
+  }
+  .lessons {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap-m);
+    padding-block: var(--gap-m) var(--gap-l);
+  }
+  .wall {
+    height: 24rem;
+    margin-inline: calc(var(--gutter) * -0.5);
+  }
+}
+
+/* Without live 3D the room is painted: the same lavender, lit from the upper left, and sheets of glass in it. */
+:global(html:is([data-stage='static'], :not([data-stage]), [data-scene-failed])) .world {
+  background:
+    radial-gradient(70vw 60vw at 100% 38%, rgb(74 104 200 / 0.3), transparent 70%),
+    radial-gradient(70vw 60vw at 0% 46%, rgb(176 82 128 / 0.26), transparent 70%),
+    radial-gradient(80vw 70vw at 10% 20%, rgb(138 116 226 / 0.34), transparent 72%),
+    radial-gradient(80vw 80vw at 90% 68%, rgb(84 92 206 / 0.3), transparent 72%),
+    linear-gradient(#0b0912 0, #0d0a17 90svh, #2a2050 130svh, #241a45 60%, #221a40 88%, #0b0912 100%);
+}
+:global(html:is([data-stage='static'], :not([data-stage]), [data-scene-failed])) .pane {
+  border-radius: 26px;
+  background: linear-gradient(150deg, rgb(150 128 226 / 0.34), rgb(96 78 168 / 0.16));
+  box-shadow:
+    inset 1px 1px 0 rgb(230 220 255 / 0.4),
+    inset -1px -1px 0 rgb(230 220 255 / 0.12);
+}
+:global(html:is([data-stage='static'], :not([data-stage]), [data-scene-failed])) .problem::before,
+:global(html:is([data-stage='static'], :not([data-stage]), [data-scene-failed])) .problem::after {
+  content: '';
+  position: absolute;
+  left: 58%;
+  top: -6%;
+  width: 26%;
+  height: 74%;
+  rotate: 8deg;
+  border-radius: 26px;
+  background: linear-gradient(150deg, rgb(170 150 240 / 0.2), rgb(120 100 200 / 0.05));
+  box-shadow: inset 1px 1px 0 rgb(230 220 255 / 0.24);
+}
+:global(html:is([data-stage='static'], :not([data-stage]), [data-scene-failed])) .problem::after {
+  left: 12%;
+  top: 46%;
+  height: 66%;
 }

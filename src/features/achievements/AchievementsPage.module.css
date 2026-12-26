@@ -1,6 +1,12 @@
 .opening {
   position: relative;
-  height: 190svh;
+  height: 100svh;
+}
+.track {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 150svh;
+  pointer-events: none;
 }
 .pin {
   position: sticky;
@@ -12,36 +18,33 @@
   position: absolute;
   z-index: 1;
   left: var(--gutter);
-  bottom: calc(var(--dock-space) + 2rem);
+  bottom: calc(var(--dock-space) + 3svh);
   display: grid;
-  gap: 1rem;
-  max-width: none;
+  gap: 1.25rem;
 }
 .words h1 {
-  font-size: min(17.5vw, 34svh);
+  font-size: min(10.6vw, 21svh);
   font-weight: 600;
-  letter-spacing: -0.07em;
-  line-height: 0.84;
+  letter-spacing: -0.062em;
+  line-height: 0.88;
   white-space: nowrap;
   margin-left: -0.04em;
 }
 .words p {
   max-width: 30rem;
-}
-.words p {
-  color: var(--quiet);
+  color: #cfc6b4;
   font-size: var(--text-lead);
 }
 .trophy {
   position: absolute;
-  top: 46%;
+  top: 47%;
   right: 5vw;
-  width: min(44vw, 70svh);
+  width: min(42vw, 72svh);
   aspect-ratio: 1;
   transform: translateY(-54%);
 }
-:global(html:is([data-motion='reduced'], [data-stage='static'], :not([data-stage]))) .opening {
-  height: 90svh;
+:global(html:is([data-motion='reduced'], [data-stage='static'], :not([data-stage]))) .track {
+  height: 100svh;
 }
 .timeline {
   position: relative;
@@ -57,7 +60,7 @@
   justify-content: center;
   gap: 0.25rem 1.65rem;
   flex-wrap: wrap;
-  padding: 1rem 0 2.5rem;
+  padding: 0.5rem 0 calc(10svh + 1rem);
 }
 .timeline a,
 .certificate {
@@ -86,9 +89,12 @@
   position: relative;
   display: grid;
   align-content: center;
-  min-height: 76svh;
   width: 44%;
-  padding-block: var(--gap-l);
+  padding-block: 1.5rem;
+}
+/* The walk goes from one side to the other, and the next frame is always in sight. */
+.dated li + li {
+  margin-top: -17svh;
 }
 .timeline li:nth-child(even) {
   margin-left: auto;
@@ -165,15 +171,6 @@
     inset 0 0 0 10px #eee4,
     0 2rem 4rem #000b;
 }
-.frame::before {
-  content: '';
-  position: absolute;
-  left: 20%;
-  top: -3rem;
-  width: 60%;
-  height: 3rem;
-  background: radial-gradient(ellipse at bottom, #f0d9a820, transparent 72%);
-}
 .frame::after {
   content: '';
   position: absolute;
@@ -206,12 +203,15 @@
   font-size: clamp(2rem, 5vw, 6rem);
   font-weight: 430;
 }
-.undated {
-  border-top: 1px solid var(--ink-line-strong);
-  margin: var(--gap-xl) auto var(--gap-l);
+.last {
+  display: grid;
+  grid-template-columns: 44% 44%;
+  justify-content: space-between;
+  align-items: start;
+  margin-top: var(--gap-l);
 }
 .undated li {
-  margin: auto;
+  width: 100%;
 }
 .undated h2 {
   font:
@@ -220,27 +220,27 @@
 }
 .closing {
   display: grid;
-  align-items: center;
-  max-width: 16em;
-  min-height: 58svh;
-  margin: 0 auto var(--gap-xl);
-  position: relative;
+  place-items: center;
+  min-height: clamp(15rem, 24vw, 29rem);
+  margin: calc(1.5rem + clamp(0.7rem, 1.4vw, 1.6rem)) clamp(0.7rem, 1.4vw, 1.6rem) 0;
+  padding: clamp(1rem, 3vw, 3rem);
   text-align: center;
   font-size: var(--text-title);
-  line-height: 1.05;
-  letter-spacing: -0.04em;
-  padding: var(--gutter);
-  background: radial-gradient(#cda96bbb 0.9px, transparent 1px) 0 0 / 6px 4px;
+  font-weight: 540;
+  line-height: 1.08;
+  letter-spacing: var(--track-title);
+  text-wrap: balance;
+  border: 1px solid #b6a57b;
+  outline: 6px solid #181613;
+  box-shadow:
+    0 0 0 7px #615944,
+    0 2rem 4rem #000b;
+  background: rgb(12 10 7 / 0.35);
 }
-.closing::before {
-  position: absolute;
-  content: '';
-  inset: 4px;
-  background: #080808;
-  z-index: -1;
-}
-.closing {
-  isolation: isolate;
+.last > :only-child {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, 44rem);
 }
 .certificate {
   flex-direction: column;
@@ -302,7 +302,7 @@
     gap: 0.65rem;
   }
   .words h1 {
-    font-size: clamp(2rem, 11vw, 4rem);
+    font-size: clamp(2.6rem, 15vw, 5rem);
   }
   .words p {
     font-size: 1.05rem;
@@ -317,9 +317,18 @@
     left: 0;
   }
   .timeline li {
-    min-height: 0;
     width: calc(100% - 1.7rem);
     margin-left: auto;
+  }
+  .dated li + li {
+    margin-top: 1.5rem;
+  }
+  .index {
+    padding-bottom: 3rem;
+  }
+  .last {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
   }
   .dated li::before,
   .dated li:nth-child(even)::before {
@@ -341,8 +350,5 @@
   }
   .timeline li[data-event-node='hackwithhyderabad-3'] h2 {
     font-size: 6.4vw;
-  }
-  .closing {
-    min-height: 42svh;
   }
 }

@@ -1,18 +1,26 @@
 .roll {
-  --ink: #1b1430;
-  --quiet: #584d75;
-  --focus: #4b2bbf;
+  position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: clamp(1rem, 3svh, 2rem);
+  gap: clamp(1rem, 2.8svh, 1.75rem);
   height: 100%;
-  padding: clamp(1.5rem, 5.5svh, 3.5rem) var(--gutter) calc(var(--dock-space) - 0.75rem);
-  background: #efeafb;
-  color: var(--ink);
-  color-scheme: light;
+  padding: clamp(1.75rem, 5.5svh, 3.25rem) var(--gutter) clamp(1.5rem, 4svh, 2.5rem);
+}
+/* The glass of the phone, a little smaller than the window. The scene draws it. */
+.glass {
+  position: absolute;
+  inset: clamp(0.6rem, 2svh, 1.25rem) calc(var(--gutter) * 0.44);
+}
+:global(html:is([data-stage='static'], :not([data-stage]), [data-scene-failed])) .glass {
+  border-radius: 26px;
+  background: linear-gradient(150deg, rgb(150 128 226 / 0.3), rgb(96 78 168 / 0.12));
+  box-shadow:
+    inset 1px 1px 0 rgb(230 220 255 / 0.4),
+    inset -1px -1px 0 rgb(230 220 255 / 0.12);
 }
 .roll h2 {
-  font-size: clamp(2.1rem, min(5.2vw, 10svh), 5rem);
+  position: relative;
+  font-size: var(--text-display);
   letter-spacing: var(--track-display);
   line-height: 0.98;
   /* Appears once the pictures are where they belong. */
@@ -33,19 +41,37 @@
   display: none;
 }
 .thumb {
-  overflow: hidden;
   border-radius: 12px;
-  background: #ddd5f0;
 }
 .area[data-placed] .thumb {
   position: absolute;
   left: 0;
   top: 0;
 }
+/* Light on the upper edge and a shadow below. Both come once the picture lies still. */
+.thumb::before,
+.thumb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--settled, 1);
+}
+.thumb::before {
+  box-shadow: 0 22px 34px -20px rgb(6 3 18 / 0.85);
+}
+.thumb::after {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
 .thumb img {
+  position: relative;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: inherit;
 }
 .place {
   position: absolute;
@@ -59,6 +85,7 @@
 }
 
 .control {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -67,15 +94,30 @@
 }
 .control button {
   min-height: 44px;
-  padding-inline: 0.5rem;
+  padding-inline: 0.9rem;
+  border-radius: var(--radius-pill);
   font-weight: 560;
   color: var(--quiet);
+  transition:
+    background-color var(--quick) linear,
+    color var(--quick) linear,
+    scale var(--quick) var(--ease-out);
 }
 .control button[aria-pressed='true'] {
   color: var(--ink);
 }
+.control button:active {
+  scale: 0.95;
+}
+@media (hover: hover) {
+  .control button:hover {
+    color: var(--ink);
+    background: rgb(214 200 255 / 0.14);
+  }
+}
 .control input {
-  --track: #cfc4ec;
+  --track: rgb(214 200 255 / 0.26);
+  --line: linear-gradient(90deg, #cbb9ff var(--value), var(--track) var(--value));
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
@@ -90,37 +132,62 @@
 .control input::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 3px;
-  background: linear-gradient(90deg, #4b2bbf var(--value), var(--track) var(--value));
+  background: var(--line);
 }
 .control input::-moz-range-track {
   height: 6px;
   border-radius: 3px;
-  background: linear-gradient(90deg, #4b2bbf var(--value), var(--track) var(--value));
+  background: var(--line);
 }
+/* A small piece of the same glass, taken between two fingers. */
 .control input::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 34px;
-  height: 34px;
-  margin-top: -14px;
-  border-radius: 50%;
+  width: 46px;
+  height: 32px;
+  margin-top: -13px;
+  border-radius: 16px;
   border: 0;
-  background: #fff;
+  background: linear-gradient(#fff, #d9ccff);
   box-shadow:
-    0 0 0 1px rgb(27 20 48 / 0.12),
-    0 6px 16px -4px rgb(27 20 48 / 0.4);
+    inset 0 1px 0 #fff,
+    0 0 0 1px rgb(27 20 48 / 0.2),
+    0 8px 18px -4px rgb(6 3 18 / 0.7);
+  transition: scale var(--quick) var(--ease-out);
 }
 .control input::-moz-range-thumb {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+  width: 46px;
+  height: 32px;
+  border-radius: 16px;
   border: 0;
-  background: #fff;
+  background: linear-gradient(#fff, #d9ccff);
   box-shadow:
-    0 0 0 1px rgb(27 20 48 / 0.12),
-    0 6px 16px -4px rgb(27 20 48 / 0.4);
+    inset 0 1px 0 #fff,
+    0 0 0 1px rgb(27 20 48 / 0.2),
+    0 8px 18px -4px rgb(6 3 18 / 0.7);
+  transition: scale var(--quick) var(--ease-out);
+}
+.control input:active::-webkit-slider-thumb {
+  scale: 1.14;
+}
+.control input:active::-moz-range-thumb {
+  scale: 1.14;
+}
+@media (hover: hover) {
+  .control input:hover:not(:active)::-webkit-slider-thumb {
+    scale: 1.07;
+  }
+  .control input:hover:not(:active)::-moz-range-thumb {
+    scale: 1.07;
+  }
 }
 @media (max-width: 47.99rem) {
+  .roll {
+    padding-block: 2rem 1.5rem;
+  }
   .control {
-    gap: 0.6rem;
+    gap: 0.35rem;
+  }
+  .control button {
+    padding-inline: 0.55rem;
   }
 }

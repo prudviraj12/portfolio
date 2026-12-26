@@ -16,7 +16,7 @@ import {
 import { stage, TIMING } from './runtime/stage';
 import { loadScene } from './scenes';
 import { setStage, stageState } from './store';
-import { routeKeyFromPath, STAGE_THEMES } from './themes';
+import { PROJECT_KEYS, ROUTE_KEYS, routeKeyFromPath, STAGE_THEMES, type RouteKey } from './themes';
 
 interface StageNavigation {
   /** Travel to a page through the metal. Safe to call repeatedly; the last call wins. */
@@ -28,6 +28,17 @@ interface StageNavigation {
 const NavigationContext = createContext<StageNavigation | null>(null);
 
 const pathOf = (href: string): string => href.split(/[?#]/)[0] || '/';
+
+const isProject = (key: RouteKey): boolean => (PROJECT_KEYS as readonly string[]).includes(key);
+const pathFor = (key: RouteKey): string =>
+  key === 'home' ? '/' : (isProject(key) ? '/projects/' : '/') + key;
+
+/** Whether this visitor can spare a few hundred kilobytes for pages that may never be opened. */
+function hasRoom(): boolean {
+  const line = (navigator as { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (line?.saveData || /2g|3g/.test(line?.effectiveType ?? '')) return false;
+  return window.matchMedia('(pointer: fine)').matches;
+}
 
 function setPhase(phase: 'departing' | 'arriving' | null): void {
   if (phase) document.documentElement.dataset.phase = phase;
@@ -57,6 +68,31 @@ export function StageNavigationProvider({ children }: { children: ReactNode }) {
     },
     [router],
   );
+
+  /*
+   * When this page has been quiet for a while, the pages behind the dock are fetched one after the other, and the six
+   * projects as soon as somebody looks at the selection. A click then only has to change the metal.
+   */
+  useEffect(() => {
+    if (process.env.NODE_ENV !== 'production' || !hasRoom()) return;
+    let timer = 0;
+    const keys = ROUTE_KEYS.filter(
+      (key) => key !== 'lost' && (!isProject(key) || pathname.startsWith('/projects')),
+    );
+    const next = (): void => {
+      const key = keys.shift();
+      if (!key) return;
+      const path = pathFor(key);
+      if (path !== pathname && !prepared.current.has(path)) {
+        prepared.current.add(path);
+        router.prefetch(path);
+        if (stageState().mode === 'webgl') void loadScene(key)?.catch(() => {});
+      }
+      timer = window.setTimeout(next, 260);
+    };
+    timer = window.setTimeout(next, 4200);
+    return () => window.clearTimeout(timer);
+  }, [pathname, router]);
 
   const navigate = useCallback(
     (href: string) => {

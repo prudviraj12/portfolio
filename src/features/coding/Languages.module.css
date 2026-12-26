@@ -1,0 +1,70 @@
+.languages h2 {
+  max-width: 16em;
+  font-size: var(--text-title);
+}
+.languages ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 1.75rem 0 1.25rem;
+}
+.languages li {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 0.42fr) minmax(0, 1fr) 2ch;
+  align-items: center;
+  gap: 1rem;
+  min-height: 2.35rem;
+}
+.name {
+  font-size: var(--text-lead);
+  font-weight: 520;
+}
+.count {
+  font-size: var(--text-lead);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+/* Lamps behind frosted glass, one for each repository. */
+.lamps {
+  display: flex;
+  height: 1.15rem;
+}
+.lamps i {
+  padding-right: 4px;
+}
+.lamps i::before {
+  content: '';
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(#a9f0fb, #37c3dc 38%, #238ba0);
+  box-shadow: 0 0 1.1rem rgb(55 195 220 / 0.32);
+  transition:
+    opacity 260ms linear,
+    transform 420ms var(--ease-out);
+  transition-delay: calc(var(--line, 0) * 45ms + var(--lamp, 0) * 70ms);
+}
+.languages ul[data-seen='no'] .lamps i::before {
+  opacity: 0.12;
+  transform: scaleX(0.3);
+  transform-origin: left;
+}
+.languages li:hover .lamps i::before {
+  background: linear-gradient(#e6fcff, #7ee6f5 38%, #37b2c9);
+  transition-delay: 0ms;
+}
+.languages p {
+  max-width: 34rem;
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+.languages ul[data-waiting] li {
+  border-radius: 6px;
+  background: rgb(126 230 245 / 0.08);
+}
+
+@media (max-width: 47.99rem) {
+  .languages li {
+    grid-template-columns: 8.5rem minmax(0, 1fr) 2ch;
+    gap: 0.75rem;
+  }
+}

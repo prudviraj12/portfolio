@@ -2,7 +2,8 @@
 
 import { gsap } from 'gsap';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { stageLoop } from '@/stage/hooks';
+import { setProgress, stageLoop } from '@/stage/hooks';
+import { StageMarker } from '@/stage/StageMarker';
 import { useStage } from '@/stage/store';
 import { between, mixedLayout, sortedLayout } from './layout';
 import { Photo } from './Photo';
@@ -49,6 +50,8 @@ export function Roll({ title }: { title: string }) {
       label.style.opacity = String(Math.max(0, (amount - 0.72) / 0.28));
     }
     box.dataset.placed = 'true';
+    /* The photographs in the room behind part together with these ten. */
+    setProgress('gallery-parted', amount);
     stageLoop.poke();
   }, []);
 
@@ -63,6 +66,7 @@ export function Roll({ title }: { title: string }) {
     const target = shown.current;
     return () => {
       gsap.killTweensOf(target);
+      setProgress('gallery-parted', 0);
     };
   }, []);
 
@@ -80,6 +84,7 @@ export function Roll({ title }: { title: string }) {
 
   return (
     <section className={styles.roll} aria-labelledby="problem">
+      <StageMarker id="gallery-glass" className={styles.glass} />
       <h2 id="problem">{title}</h2>
       <div ref={area} className={styles.area}>
         <p ref={archive} className={styles.place} aria-hidden="true">

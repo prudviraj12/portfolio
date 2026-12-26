@@ -1,35 +1,23 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Contact, SiteCopy } from '@/content/schema';
 import type { Stats } from '@/lib/stats';
+import { useScrollProgress } from '@/stage/hooks';
 import { StageAnchor } from '@/stage/StageAnchor';
-import { longDate } from './city';
 import styles from './CodingPage.module.css';
+import { GitHub } from './GitHub';
+import { Languages } from './Languages';
+import { LeetCode } from './LeetCode';
 import { Terminal } from './Terminal';
-import { Year } from './Year';
 
-const times = (count: number, one: string, many = `${one}s`): string =>
-  `${count} ${count === 1 ? one : many}`;
-
-/** Where numbers come from and how old they are. Never left out. */
-function Origin({
-  snapshot,
-  what,
-}: {
-  snapshot: NonNullable<Stats['github'] | Stats['leetcode']>;
-  what: string;
-}) {
-  const { updated, origin, stale } = snapshot;
-  return (
-    <p className={styles.origin}>
-      {what} {origin === 'api' ? 'Read from GitHub’s public API' : 'Entered by me'} on{' '}
-      <time dateTime={updated}>
-        {longDate(updated.slice(0, 10))}, {updated.slice(11, 16)} UTC
-      </time>
-      .{stale ? ' GitHub could not be reached since, so this is the saved copy.' : null}
-    </p>
-  );
+/**
+ * Takes over what a later answer knows better. An answer kept somewhere on the way can be older than the page itself,
+ * and equal numbers must not build the city a second time.
+ */
+function fresher<T extends Stats['github'] | Stats['leetcode']>(shown: T, answer: T, young: boolean): T {
+  if (!answer || answer.updated === shown?.updated) return shown;
+  return young || !shown || answer.updated > shown.updated ? answer : shown;
 }
 
 export function CodingPage({
@@ -44,144 +32,59 @@ export function CodingPage({
   commands: Record<string, string>;
 }) {
   const [data, setData] = useState(stats);
-  const [state, setState] = useState<'asking' | 'done' | 'failed'>('asking');
+  const [asking, setAsking] = useState(true);
   useEffect(() => {
     const controller = new AbortController();
     fetch('/api/stats', { signal: controller.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error(String(response.status));
-        setData((await response.json()) as Stats);
-        setState('done');
+        const answer = (await response.json()) as Stats;
+        setData((shown) => {
+          const young = !answer.at || !shown.at || answer.at >= shown.at;
+          return {
+            at: young ? answer.at : shown.at,
+            github: fresher(shown.github, answer.github, young),
+            leetcode: fresher(shown.leetcode, answer.leetcode, young),
+          };
+        });
+        setAsking(false);
       })
+      /* What is on the page stays there. It says itself from when it is. */
       .catch(() => {
-        if (!controller.signal.aborted) setState('failed');
+        if (!controller.signal.aborted) setAsking(false);
       });
     return () => controller.abort();
   }, []);
 
-  const git = data.github?.data;
-  const leet = data.leetcode?.data;
+  const words = useRef<HTMLDivElement>(null);
+  useScrollProgress('coding-words', words, { start: 'top bottom', end: 'bottom top' });
+
   const link = (id: string): string | undefined => contact.links.find((entry) => entry.id === id)?.url;
-  const languages = Object.entries(git?.languages ?? {}).sort((a, b) => b[1] - a[1]);
-  const most = languages[0]?.[1] ?? 1;
-  const unit = git?.counts === 'commits' ? 'commit' : 'contribution';
+  const git = data.github?.data;
 
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
-        <StageAnchor id="coding" theme="coding" ground={0.3} className={styles.sign} />
+        <StageAnchor id="coding" theme="coding" ground={0} grab className={styles.sign} />
         <h1>{copy.title}</h1>
         <p>{copy.introduction}</p>
       </header>
 
-      <section id="github" className={styles.github} aria-labelledby="github-title">
-        <h2 id="github-title" className="visually-hidden">
-          GitHub
-        </h2>
-        {git?.calendar.length ? (
-          <Year key={git.calendar.at(-1)!.date} days={git.calendar} unit={unit} city />
-        ) : null}
-        {git && data.github ? (
-          <div className={styles.facts}>
-            <p className={styles.numbers}>
-              {times(git.repositories, 'public repository', 'public repositories')}.{' '}
-              {git.commits != null ? `${times(git.commits, 'public commit')} in a year. ` : null}
-              {times(git.stars, 'star')}. {times(git.followers, 'follower')}.
-            </p>
-            <Origin
-              snapshot={data.github}
-              what={
-                git.counts === 'commits'
-                  ? 'Commits on the main branches of public repositories.'
-                  : 'Contributions as GitHub counts them.'
-              }
-            />
-            {git.calendar.length ? null : <p>GitHub did not send the calendar, so there is no city today.</p>}
-          </div>
-        ) : (
-          <p role="status" className={styles.numbers}>
-            {state === 'asking'
-              ? 'Asking GitHub.'
-              : 'GitHub does not answer right now, and there is no saved copy.'}
-          </p>
-        )}
+      <GitHub snapshot={data.github} asking={asking} profile={link('github')} />
 
-        {languages.length ? (
-          <div className={styles.languages}>
-            <h3>What the repositories are written in</h3>
-            <ul role="list">
-              {languages.map(([name, count]) => (
-                <li key={name} style={{ '--share': Math.sqrt(count / most) } as React.CSSProperties}>
-                  {name} <small>{count}</small>
-                </li>
-              ))}
-            </ul>
-            <p>
-              Counted by the main language of each public repository. Repositories without one are left out.
-            </p>
-          </div>
-        ) : null}
-        {link('github') ? (
-          <a href={link('github')} target="_blank" rel="noopener" className={styles.profile}>
-            GitHub profile<span className="visually-hidden"> (opens in a new tab)</span>
-          </a>
-        ) : null}
-      </section>
+      <div ref={words} className={styles.practice}>
+        <Languages languages={git?.languages} asking={asking && !git} />
+        <LeetCode snapshot={data.leetcode} profile={link('leetcode')} />
+      </div>
 
-      <section id="leetcode" className={styles.leetcode} aria-labelledby="leetcode-title">
-        <h2 id="leetcode-title">LeetCode</h2>
-        <div>
-          {leet && data.leetcode ? (
-            <>
-              <p className={styles.numbers}>{leet.total} solved</p>
-              <dl className={styles.levels}>
-                {(
-                  [
-                    ['Easy', leet.easy],
-                    ['Medium', leet.medium],
-                    ['Hard', leet.hard],
-                    ['Longest streak', leet.streak == null ? null : times(leet.streak, 'day')],
-                    ['Contest rating', leet.rating ?? null],
-                    ['Badges', leet.badges?.length ? leet.badges.join(', ') : null],
-                  ] as const
-                ).map(([name, value]) =>
-                  value === null ? null : (
-                    <div key={name}>
-                      <dt>{name}</dt>
-                      <dd>{value}</dd>
-                    </div>
-                  ),
-                )}
-              </dl>
-              <Origin snapshot={data.leetcode} what="" />
-              {leet.calendar?.length ? <Year days={leet.calendar} unit="submission" /> : null}
-            </>
-          ) : (
-            <p className={styles.numbers}>
-              LeetCode has no public interface for this, so my numbers stay on my profile until I enter them
-              here.
-            </p>
-          )}
-          {link('leetcode') ? (
-            <a href={link('leetcode')} target="_blank" rel="noopener" className={styles.profile}>
-              LeetCode profile<span className="visually-hidden"> (opens in a new tab)</span>
-            </a>
-          ) : null}
-        </div>
-      </section>
-
-      <section id="terminal" className={styles.shell} aria-labelledby="terminal-title">
-        <h2 id="terminal-title">Terminal</h2>
-        <p>A simulation with a fixed list of commands. Nothing you type leaves this page.</p>
-        <Terminal
-          answers={{
-            ...commands,
-            contact: contact.email,
-            github: link('github') ?? 'No profile linked.',
-            leetcode: link('leetcode') ?? 'No profile linked.',
-          }}
-        />
-      </section>
+      <Terminal
+        answers={{
+          ...commands,
+          contact: contact.email,
+          github: link('github') ?? 'No profile linked.',
+          leetcode: link('leetcode') ?? 'No profile linked.',
+        }}
+      />
     </div>
   );
 }

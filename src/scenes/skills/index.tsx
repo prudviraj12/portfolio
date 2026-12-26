@@ -8,6 +8,7 @@ import { getProgress, placeOf, readRect, stage, stageLoop, useCompiled, useStage
 import { createChromeMaterial } from '@/stage/materials/chrome';
 import { stageState } from '@/stage/store';
 import { BODIES, createMembranes } from './membranes';
+import { Tissue } from './Tissue';
 
 /** Centres and radii of the outer balls of the metal form, before it is moved and turned. */
 const SATELLITES = [
@@ -121,6 +122,7 @@ export default function SkillsScene() {
 
   return (
     <>
+      <Tissue />
       <primitive object={world.skins} />
       <primitive object={world.balls} />
     </>

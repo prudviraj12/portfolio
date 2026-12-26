@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Project } from '@/content/schema';
 import { playCue } from '@/audio/player';
+import { useScrollProgress } from '@/stage/hooks';
+import { StageMarker } from '@/stage/StageMarker';
 import { useStage } from '@/stage/store';
 import {
   advance,
@@ -18,8 +20,11 @@ import {
   type Desk,
   type Ink,
   type Order,
+  type SampleDocument,
   type Status,
 } from './order';
+import { artSource, resetMachine, setMachine, type Art } from './machine';
+import { Press } from './Press';
 import styles from './PrintDesk.module.css';
 
 const STATIONS: readonly { status: Status; name: string }[] = [
@@ -39,17 +44,15 @@ const STORY: Record<Status, string> = {
 const PACE: Partial<Record<Status, number>> = { pending: 6500, printing: 5200 };
 
 const pages = (count: number): string => `${count} ${count === 1 ? 'page' : 'pages'}`;
-const source = (id: string, ink: Ink): string => `/media/digital-xerox/${id}-${ink}.webp`;
 
-function Page({ id, ink, alt, className }: { id: string; ink: Ink; alt: string; className?: string }) {
+function Page({ art, alt }: { art: Art; alt: string }) {
   return (
     /* eslint-disable-next-line @next/next/no-img-element -- small pre-compressed files, swapped without a round trip */
     <img
-      src={source(id, ink)}
+      src={artSource(art)}
       alt={alt}
       width={840}
       height={1188}
-      className={className}
       draggable={false}
       loading="lazy"
       decoding="async"
@@ -57,7 +60,7 @@ function Page({ id, ink, alt, className }: { id: string; ink: Ink; alt: string; 
   );
 }
 
-/** One choice, written as large words. The chosen one is underlined, so it never depends on colour. */
+/** One choice, as keys of the machine. The chosen one stays down and has its lamp on. */
 function Choice<T extends string>({
   legend,
   name,
@@ -86,8 +89,9 @@ function Choice<T extends string>({
               checked={value === option.value}
               onChange={() => onChange(option.value)}
             />
-            <span>{option.label}</span>
-            <small>{option.detail}</small>
+            <span className={styles.key}>
+              <span>{option.label}</span> <small>{option.detail}</small>
+            </span>
           </label>
         ))}
       </div>
@@ -102,9 +106,11 @@ export function PrintDesk({ demo }: { demo: Project['demo'] }) {
   const [ink, setInk] = useState<Ink>('mono');
   const [copies, setCopies] = useState(2);
   const [order, setOrder] = useState<Order | null>(null);
-  const [shown, setShown] = useState({ now: `${document.id}/${ink}`, before: `${document.id}/${ink}` });
+  const [shown, setShown] = useState<{ now: Art; before: Art }>({ now: 'record-mono', before: 'record-mono' });
   const [said, say] = useState('');
+  const root = useRef<HTMLElement>(null);
   const counter = useRef<HTMLDivElement>(null);
+  const press = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(false);
   const calm = useStage((state) => state.motion === 'reduced');
 
@@ -116,10 +122,14 @@ export function PrintDesk({ demo }: { demo: Project['demo'] }) {
   const price = quote(document, copies, desk.rates[ink]);
   const busy = order !== null;
 
-  const reprint = (id: string, tone: Ink): void => {
-    setShown((current) => ({ now: `${id}/${tone}`, before: current.now }));
+  const reprint = (id: SampleDocument['id'], tone: Ink): void => {
+    setShown((current) => ({ now: `${id}-${tone}`, before: current.now }));
     playCue('tick');
   };
+
+  /* From the beginning of the way to the glass until the sheet lies on it. */
+  useScrollProgress('xerox-flight', root, { start: 'top bottom', end: 'top top' });
+  useScrollProgress('xerox-press', press);
 
   useEffect(() => {
     if (!counter.current) return;
@@ -141,6 +151,11 @@ export function PrintDesk({ demo }: { demo: Project['demo'] }) {
   });
   /* The desk works at its own pace, but only while somebody is watching and wants motion. */
   const status = order?.status;
+  const total = price.pages * price.copies;
+  useLayoutEffect(() => {
+    setMachine({ art: shown.now, pages: price.pages, total, status: status ?? null });
+  }, [shown.now, price.pages, total, status]);
+  useEffect(() => resetMachine, []);
   useEffect(() => {
     const wait = status && PACE[status];
     if (!wait || calm || !inView) return;
@@ -158,11 +173,10 @@ export function PrintDesk({ demo }: { demo: Project['demo'] }) {
   };
 
   const station = STATIONS.findIndex((entry) => entry.status === status);
-  const [nowId, nowInk] = shown.now.split('/') as [string, Ink];
-  const [beforeId, beforeInk] = shown.before.split('/') as [string, Ink];
 
   return (
-    <section id="demo" className={styles.demo} aria-labelledby="demo-title">
+    <section ref={root} id="demo" className={styles.demo} aria-labelledby="demo-title">
+      <StageMarker id="xerox-seam-desk" className={styles.seam} />
       <header className={styles.head}>
         <h2 id="demo-title">{demo.title}</h2>
         <div>
@@ -171,21 +185,41 @@ export function PrintDesk({ demo }: { demo: Project['demo'] }) {
         </div>
       </header>
 
-      <div className={styles.form}>
-        <figure className={styles.preview} data-sheets={Math.min(4, Math.ceil(price.pages / 3))}>
-          <div className={styles.glass}>
-            <Page id={beforeId} ink={beforeInk} alt="" />
-            <div key={shown.now} className={styles.fresh}>
-              <Page id={nowId} ink={nowInk} alt={document.alt} />
+      <div className={styles.desk}>
+        <figure className={styles.glass}>
+          <div className={styles.bed}>
+            <StageMarker id="xerox-glass" className={styles.place} />
+            <div className={styles.original}>
+              <Page art={shown.before} alt="" />
+              <div key={shown.now} className={styles.fresh}>
+                <Page art={shown.now} alt={document.alt} />
+              </div>
+              <i key={`${shown.now}-light`} className={styles.light} aria-hidden="true" />
             </div>
-            <i key={`${shown.now}-light`} className={styles.light} aria-hidden="true" />
           </div>
           <figcaption>
             {document.name}, page 1 of {document.pages}
           </figcaption>
         </figure>
 
-        <div className={styles.fields}>
+        <div className={styles.console} data-busy={busy || undefined}>
+          <p className={styles.sum} aria-live="polite">
+            <span className={styles.factors}>
+              <span>
+                {price.pages} <small>{price.pages === 1 ? 'page' : 'pages'}</small>
+              </span>
+              <i aria-label="times">×</i>
+              <span>
+                {price.copies} <small>{price.copies === 1 ? 'copy' : 'copies'}</small>
+              </span>
+              <i aria-label="times">×</i>
+              <span>
+                ₹{order?.rate ?? price.rate} <small>per page</small>
+              </span>
+              <i aria-label="equals">=</i>
+            </span>
+            <strong>₹{order?.total ?? price.total}</strong>
+          </p>
           <Choice
             legend="Document"
             name="xerox-document"
@@ -225,7 +259,10 @@ export function PrintDesk({ demo }: { demo: Project['demo'] }) {
               label: entry.name,
               detail: `₹${entry.rates.mono} or ₹${entry.rates.colour}`,
             }))}
-            onChange={setDesk}
+            onChange={(id) => {
+              setDesk(id);
+              playCue('tick');
+            }}
           />
           <fieldset className={styles.copies} disabled={busy}>
             <legend>Copies</legend>
@@ -259,28 +296,10 @@ export function PrintDesk({ demo }: { demo: Project['demo'] }) {
               </svg>
             </button>
           </fieldset>
+          <button type="button" className={styles.start} disabled={busy} onClick={place}>
+            {busy ? 'Placed' : 'Place the order'}
+          </button>
         </div>
-      </div>
-
-      <div className={styles.slip} data-torn={busy || undefined}>
-        <p className={styles.sum} aria-live="polite">
-          <span>
-            {price.pages} <small>{price.pages === 1 ? 'page' : 'pages'}</small>
-          </span>
-          <i aria-label="times">×</i>
-          <span>
-            {price.copies} <small>{price.copies === 1 ? 'copy' : 'copies'}</small>
-          </span>
-          <i aria-label="times">×</i>
-          <span>
-            ₹{order?.rate ?? price.rate} <small>per page</small>
-          </span>
-          <i aria-label="equals">=</i>
-          <strong>₹{order?.total ?? price.total}</strong>
-        </p>
-        <button type="button" className={styles.place} disabled={busy} onClick={place}>
-          {busy ? 'Placed' : 'Place the order'}
-        </button>
       </div>
 
       <div ref={counter} className={styles.counter} data-status={status ?? 'none'}>
@@ -295,14 +314,19 @@ export function PrintDesk({ demo }: { demo: Project['demo'] }) {
             </li>
           ))}
         </ol>
-        {order ? (
-          <div className={styles.stub} style={{ '--at': Math.max(station, 0) } as React.CSSProperties}>
-            <small>Sample token</small>
-            <code>{order.token}</code>
-          </div>
-        ) : null}
+        <div ref={press} className={styles.press}>
+          <StageMarker id="xerox-press" className={styles.machine} />
+          <Press art={shown.now} status={status ?? null} />
+        </div>
         <div className={styles.state}>
-          <p>{order ? STORY[order.status] : 'The queue is empty. Place the order to tear off your token.'}</p>
+          {order ? (
+            <div className={styles.stub} style={{ '--at': Math.max(station, 0) } as React.CSSProperties}>
+              <small>Sample token</small>
+              <code>{order.token}</code>
+            </div>
+          ) : null}
+          <div className={styles.story}>
+            <p>{order ? STORY[order.status] : 'The queue is empty. Place the order to tear off your token.'}</p>
           <div className={styles.actions}>
             {order && status !== 'collected' && status !== 'cancelled' ? (
               <button type="button" className={styles.next} onClick={step}>
@@ -350,6 +374,7 @@ export function PrintDesk({ demo }: { demo: Project['demo'] }) {
               was placed at.
             </p>
           ) : null}
+          </div>
         </div>
       </div>
       <p className="visually-hidden" role="status">

@@ -1,37 +1,46 @@
 .demo {
   position: relative;
-  padding: clamp(3rem, 10svh, 7rem) var(--gutter) var(--gap-xl);
+  padding: clamp(3rem, 8svh, 5rem) var(--gutter) clamp(3rem, 9svh, 6rem);
 }
 .head {
   display: grid;
-  justify-items: center;
-  gap: 1.25rem;
-  text-align: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: end;
+  gap: 1rem clamp(2rem, 6vw, 6rem);
+  max-width: 84rem;
+  margin-inline: auto;
 }
 .head h2 {
   font-size: var(--text-display);
   letter-spacing: var(--track-display);
   line-height: 0.96;
 }
-.head p {
-  max-width: 36rem;
-}
 .notice {
-  margin-top: 0.4rem;
+  margin-top: 0.25rem;
   color: var(--quiet);
   font-size: var(--text-small);
 }
 
+/* One instrument: who is asking above, what is remembered in the middle, the keys and the answer in front. */
+.instrument {
+  max-width: 84rem;
+  margin: clamp(1.25rem, 3.5svh, 2.25rem) auto 0;
+}
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+}
 .agencies {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  align-items: baseline;
-  gap: 0 1.75rem;
-  margin-top: var(--gap-m);
+  align-items: center;
+  gap: 0 0.25rem;
 }
 .agencies legend {
   float: left;
+  margin-right: 0.9rem;
   color: var(--quiet);
 }
 .agencies label {
@@ -50,71 +59,179 @@
   cursor: inherit;
 }
 .agencies span {
-  padding-bottom: 0.15rem;
-  border-bottom: 3px solid transparent;
-  color: var(--quiet);
-  font-size: var(--text-lead);
+  padding: 0.4rem 0.9rem;
+  border-radius: 12px;
+  color: #b5aec4;
   font-weight: 560;
+  transition:
+    background-color var(--quick) linear,
+    color var(--quick) linear,
+    transform var(--quick) var(--ease-out);
 }
 .agencies input:checked + span {
-  border-color: #a98bff;
+  background: rgb(169 139 255 / 0.24);
+  box-shadow: inset 0 1px 0 rgb(214 199 255 / 0.5);
   color: var(--paper);
+}
+.agencies input:active + span {
+  transform: scale(0.97);
 }
 .agencies input:focus-visible + span {
   outline: 2px solid var(--paper);
-  outline-offset: 5px;
-  border-radius: 4px;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .agencies input:not(:checked):hover + span {
+    background: rgb(169 139 255 / 0.12);
+    color: var(--paper);
+  }
+}
+.reset {
+  min-height: 44px;
+  padding-inline: 1rem;
+  border-radius: 12px;
+  color: #c9c1da;
+  text-decoration: underline;
+  text-decoration-color: rgb(201 193 218 / 0.45);
+  text-underline-offset: 0.3em;
+}
+.reset:hover {
+  color: var(--paper);
+  text-decoration-color: currentColor;
 }
 
-/* Memories to both sides, the middle between them. No boxes: the light says what belongs together. */
-.space {
+/* Memories stand around the light like seats around a stage, each turned a little towards it. */
+.field {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: 0 clamp(3.5rem, 8vw, 9rem);
-  margin-top: clamp(1rem, 3svh, 2.5rem);
+  grid-template-columns: minmax(0, 1fr) clamp(20rem, 38vw, 36rem) minmax(0, 1fr);
+  align-items: center;
+  min-height: clamp(21rem, 45svh, 30rem);
+  perspective: 1200px;
 }
 .memories {
   display: grid;
-  align-content: space-evenly;
-  gap: 2rem;
-}
-.memories:first-child {
-  text-align: right;
+  align-content: center;
+  gap: clamp(0.8rem, 1.9svh, 1.35rem);
+  transform-style: preserve-3d;
 }
 .memories li {
+  --turn: 13deg;
+  --near: 0px;
   position: relative;
-  outline-offset: 12px;
+  width: min(100%, 21.5rem);
+  padding: 0.85rem 1.1rem 0.95rem;
+  border-radius: 14px;
+  background: linear-gradient(105deg, rgb(19 13 36 / 0.86), rgb(41 29 78 / 0.8));
+  /* A pane with an edge: three thin layers behind the front, then the dark below it. */
+  box-shadow:
+    1px 1px 0 #3d2f6e,
+    2px 2px 0 #2c2152,
+    3px 3px 0 #1c1437,
+    0 28px 40px -22px rgb(0 0 0 / 0.9);
+  outline-offset: 6px;
+  transform: translateZ(var(--near)) rotateY(var(--turn));
+  transform-origin: 100% 50%;
+  transition: transform 520ms var(--ease-out);
   animation: settle 620ms calc(var(--i) * 60ms) var(--ease-out) both;
+}
+.memories:last-child li {
+  --turn: -13deg;
+  justify-self: end;
+  background: linear-gradient(255deg, rgb(19 13 36 / 0.86), rgb(41 29 78 / 0.8));
+  box-shadow:
+    -1px 1px 0 #3d2f6e,
+    -2px 2px 0 #2c2152,
+    -3px 3px 0 #1c1437,
+    0 28px 40px -22px rgb(0 0 0 / 0.9);
+  transform-origin: 0 50%;
+}
+/* The middle seats stand further back. */
+.memories:first-child li:nth-child(odd) {
+  margin-left: clamp(0rem, 2.6vw, 2.6rem);
+}
+.memories:last-child li:nth-child(odd) {
+  margin-right: clamp(0rem, 2.6vw, 2.6rem);
+}
+/* Edge light, brightest on the side of the core. */
+.memories li::before,
+.memories li::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.memories li::before {
+  padding: 1px;
+  background: linear-gradient(95deg, rgb(190 170 255 / 0.1) 30%, rgb(196 176 255 / 0.75));
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.memories:last-child li::before {
+  background: linear-gradient(265deg, rgb(190 170 255 / 0.1) 30%, rgb(196 176 255 / 0.75));
+}
+/* The light that arrives when a memory is recalled. */
+.memories li::after {
+  z-index: -1;
+  background: linear-gradient(100deg, rgb(104 66 240 / 0.42), rgb(140 100 255 / 0.78));
+  opacity: 0;
+  transition: opacity 360ms linear;
+}
+.memories:last-child li::after {
+  background: linear-gradient(260deg, rgb(104 66 240 / 0.42), rgb(140 100 255 / 0.78));
 }
 @keyframes settle {
   from {
     opacity: 0;
-    transform: translateY(1.25rem);
+    translate: 0 1.25rem;
   }
 }
 .memories h4 {
-  margin-bottom: 0.3rem;
-  color: #a79fb8;
-  font-size: 1rem;
+  margin-bottom: 0.15rem;
+  color: #b9aee0;
+  font-size: 0.9375rem;
   font-weight: 520;
   letter-spacing: 0;
   line-height: 1.3;
 }
 .memories p {
-  color: #a79fb8;
-  font-size: var(--text-lead);
-  line-height: 1.36;
-  transition: color 420ms linear;
+  color: #d3cce2;
+  font-size: 1rem;
+  line-height: 1.38;
 }
 .memories mark {
-  background: linear-gradient(#a98bff 0 0) 0 100% / 0 2px no-repeat;
+  background: linear-gradient(#e4d9ff 0 0) 0 100% / 0 2px no-repeat;
   color: inherit;
   transition:
     background-size 620ms var(--ease-out),
     color 420ms linear;
 }
-.memories [data-lit] h4 {
-  color: #cdbdff;
+@media (hover: hover) {
+  .memories li:hover {
+    --turn: 6deg;
+    --near: 18px;
+  }
+  .memories:last-child li:hover {
+    --turn: -6deg;
+  }
+}
+.memories li[data-lit] {
+  --turn: 4deg;
+  --near: 46px;
+}
+.memories:last-child li[data-lit] {
+  --turn: -4deg;
+}
+.memories [data-lit]::after {
+  opacity: 1;
+}
+.memories [data-lit] h4,
+.memories [data-lit] small {
+  color: #f0eaff;
 }
 .memories [data-lit] mark {
   background-size: 100% 2px;
@@ -122,8 +239,7 @@
 }
 .memories small {
   display: block;
-  margin-top: 0.4rem;
-  color: #cdbdff;
+  margin-top: 0.3rem;
   font-size: 0.875rem;
 }
 .memories button {
@@ -134,80 +250,141 @@
   text-underline-offset: 0.25em;
 }
 
-.middle {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-}
 .core {
   position: relative;
-  width: min(100%, 33svh);
+  justify-self: center;
+  width: min(100%, 36svh, 21rem);
   aspect-ratio: 1;
   scroll-margin-top: 4rem;
 }
 .core i {
   position: absolute;
-  inset: 16%;
+  inset: 23%;
 }
 .anchor {
   position: absolute;
   inset: 8%;
 }
-.doing {
-  color: #cdbdff;
-  font-size: var(--text-small);
+
+/* The desk in front. Questions are keys, and the answer is written beside them. */
+.desk {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.42fr);
+  margin-top: clamp(0.5rem, 1.6svh, 1.25rem);
+  border-radius: 26px;
+  background: linear-gradient(180deg, rgb(35 26 62 / 0.9), rgb(15 10 28 / 0.95) 26%, rgb(11 7 21 / 0.96));
+  box-shadow:
+    inset 0 1px 0 rgb(205 190 255 / 0.55),
+    inset 0 2px 14px rgb(139 92 255 / 0.2),
+    inset 0 -1px 0 rgb(255 255 255 / 0.06),
+    0 50px 70px -40px rgb(0 0 0 / 0.95);
 }
 .questions {
   display: grid;
-  gap: 0.25rem;
-  width: 100%;
-  margin-top: 1rem;
+  align-content: center;
+  gap: 0.5rem;
+  padding: 1.1rem;
 }
 .questions button {
-  min-height: 48px;
-  padding: 0.5rem 1.1rem;
-  border-radius: 16px;
-  font-size: var(--text-body);
+  position: relative;
+  min-height: 62px;
+  padding: 0.6rem 1.1rem;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgb(82 64 138 / 0.5), rgb(48 36 86 / 0.5));
+  box-shadow:
+    inset 0 1px 0 rgb(218 205 255 / 0.32),
+    0 3px 0 rgb(6 3 14 / 0.9),
+    0 8px 14px -8px #000;
   font-weight: 520;
   line-height: 1.28;
+  text-align: left;
   text-wrap: balance;
-  transition: background-color var(--quick) linear;
+  transition:
+    background-color var(--quick) linear,
+    color var(--quick) linear,
+    transform 90ms var(--ease-out),
+    box-shadow 90ms linear;
 }
 .questions button[aria-pressed='true'] {
-  background: #f1ecff;
+  background: #ece4ff;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 1px 0 rgb(6 3 14 / 0.9),
+    0 0 34px -4px rgb(150 112 255 / 0.75);
   color: #160a33;
+  transform: translateY(2px);
+}
+.questions button:active {
+  box-shadow:
+    inset 0 1px 0 rgb(218 205 255 / 0.32),
+    0 0 0 rgb(6 3 14 / 0.9);
+  transform: translateY(3px);
 }
 @media (hover: hover) {
   .questions button:not([aria-pressed='true']):hover {
-    background: rgb(169 139 255 / 0.18);
+    background-color: rgb(132 98 240 / 0.42);
+    transform: translateY(-1px);
   }
 }
 
+.paper {
+  position: relative;
+  display: grid;
+  min-height: 15.5rem;
+  padding: 1.25rem 1.75rem 1.4rem 1rem;
+}
+/* How many of the few places in front of a question are taken. */
+.meter {
+  position: absolute;
+  right: 1.75rem;
+  top: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.28rem;
+  color: #c3b6ea;
+  font-size: var(--text-small);
+  opacity: 0;
+  transition: opacity var(--medium) linear;
+}
+.meter[data-on] {
+  opacity: 1;
+}
+.meter i {
+  width: 0.85rem;
+  height: 0.6rem;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px #7f6fb4;
+}
+.meter i:last-of-type {
+  margin-right: 0.4rem;
+}
+.meter i[data-full] {
+  background: #d9caff;
+  box-shadow: 0 0 10px rgb(169 139 255 / 0.9);
+}
 .answer {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: min(100%, 56rem);
-  min-height: 15rem;
-  margin-top: clamp(1rem, 3svh, 2rem);
-  outline-offset: 16px;
-  text-align: center;
+  align-self: start;
+  outline-offset: 8px;
 }
 .answer h3 {
-  color: #cdbdff;
-  font-size: 1rem;
+  margin-bottom: 0.6rem;
+  color: #c3b6ea;
+  font-size: var(--text-small);
   font-weight: 450;
   letter-spacing: 0;
+  line-height: 1.5;
 }
 .said {
-  margin-top: 0.75rem;
-  font-size: clamp(1.5rem, 2.8vw, 2.8rem);
-  font-weight: 520;
-  letter-spacing: -0.032em;
-  line-height: 1.16;
-  text-wrap: balance;
+  max-width: 27em;
+  font-size: var(--text-heading);
+  font-weight: 480;
+  letter-spacing: var(--track-heading);
+  line-height: 1.32;
+  text-wrap: pretty;
 }
 .said > * {
-  animation: speak 520ms calc(var(--i) * 130ms) linear both;
+  animation: speak 420ms calc(var(--i) * 90ms) linear both;
 }
 @keyframes speak {
   from {
@@ -215,18 +392,22 @@
   }
 }
 .said a {
+  position: relative;
   display: inline-grid;
   place-items: center;
-  min-width: 1.6em;
-  height: 1.6em;
-  margin-left: 0.3em;
-  border-radius: 999px;
+  min-width: 1.55em;
+  height: 1.25em;
+  margin-left: 0.32em;
+  border-radius: 0.36em;
   background: #a98bff;
   color: #100626;
-  font-size: 0.5em;
+  font-size: 0.72em;
   font-weight: 680;
   letter-spacing: 0;
-  vertical-align: 0.45em;
+  vertical-align: 0.12em;
+  transition:
+    background-color var(--quick) linear,
+    transform var(--quick) var(--ease-out);
 }
 /* A small mark to look at, a comfortable one to touch. */
 .said a::after {
@@ -235,77 +416,116 @@
   width: 44px;
   height: 44px;
 }
+.said a:hover {
+  background: #d9caff;
+  transform: translateY(-2px);
+}
+.said a:active {
+  transform: scale(0.92);
+}
 .empty {
-  color: var(--quiet);
+  color: #c3bbd4;
   font-size: var(--text-lead);
 }
 .teach {
-  max-width: 40rem;
-  margin: 1.5rem auto 0;
-  color: #cbc3dc;
-  font-size: var(--text-lead);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.9rem;
+  color: #c9c1da;
+}
+.teach p {
+  flex: 1 1 18rem;
 }
 .teach button {
-  display: block;
+  flex: none;
   min-height: 48px;
-  margin: 1rem auto 0;
-  padding-inline: 1.5rem;
-  border-radius: var(--radius-pill);
-  background: #f1ecff;
+  padding-inline: 1.4rem;
+  border-radius: 14px;
+  background: #ece4ff;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 3px 0 rgb(6 3 14 / 0.9);
   color: #160a33;
   font-weight: 560;
+  transition:
+    background-color var(--quick) linear,
+    transform 90ms var(--ease-out);
 }
-.reset {
-  min-height: 44px;
-  margin-top: 1.25rem;
-  padding-inline: 1rem;
-  color: var(--quiet);
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+.teach button:hover {
+  background: #fff;
+}
+.teach button:active {
+  transform: translateY(3px);
 }
 
 @media (max-width: 63.99rem) {
   /* One column. The threads run down the left margin to the memories they need. */
-  .space {
+  .head {
     grid-template-columns: minmax(0, 1fr);
   }
-  .middle {
-    order: -2;
+  .instrument {
+    display: grid;
   }
-  .answer {
-    order: -1;
-    min-height: 13rem;
-    text-align: left;
+  .field {
+    display: contents;
+  }
+  .bar {
+    order: 0;
+    flex-wrap: wrap;
   }
   .core {
-    width: min(64vw, 32svh);
+    order: 1;
+    width: min(58vw, 27svh);
+    margin-block: 0.25rem 0.75rem;
   }
-  .memories,
-  .memories:first-child {
-    gap: 1.5rem;
-    padding-left: 1.5rem;
-    text-align: left;
+  .core i {
+    inset: 20%;
   }
-  .memories + .memories,
-  .memories:nth-of-type(2) {
-    margin-top: 1.5rem;
+  .desk {
+    order: 2;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0;
+    border-radius: 22px;
   }
-  .teach button {
-    margin-left: 0;
+  .questions {
+    padding: 0.9rem 0.9rem 0;
   }
-  .reset {
-    padding-left: 0;
+  .paper {
+    min-height: 14rem;
+    padding: 1.1rem 1.2rem 1.3rem;
+  }
+  .meter {
+    right: 1.2rem;
+    top: 1.1rem;
+  }
+  .memories {
+    order: 3;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding-left: 1.6rem;
+  }
+  .memories:last-child {
+    order: 4;
+    margin-top: 0.75rem;
+  }
+  .memories li,
+  .memories:last-child li,
+  .memories li[data-lit],
+  .memories:last-child li[data-lit] {
+    --turn: 0deg;
+    --near: 0px;
+    justify-self: stretch;
+    width: 100%;
+    margin-inline: 0 !important;
   }
 }
 @media (max-width: 47.99rem) {
-  .head {
-    justify-items: start;
-    text-align: left;
-  }
-  .agencies {
-    justify-content: flex-start;
-  }
   .agencies legend {
     width: 100%;
+  }
+  .agencies label:first-of-type span {
+    margin-left: -0.9rem;
   }
 }

@@ -1,5 +1,6 @@
-import { Mesh, PlaneGeometry, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
+import { Mesh, PlaneGeometry, ShaderMaterial, Vector2, Vector3, Vector4, type DataTexture } from 'three';
 import { DEEPEST, SHAFT, TUNNEL } from '@/features/projects/coaltrack-ai/mine';
+import { NOISE, QUIET, QUIETS } from './noise';
 
 export const AREAS = 7;
 
@@ -16,22 +17,17 @@ uniform vec3 uLamp;          /* place in the window and radius, pixels */
 uniform float uPower;
 uniform vec4 uBeam;          /* where the helmet's lamp is, its size, and how visible the beam is */
 uniform vec4 uZone[${AREAS}];     /* x, depth, heat, selected */
-uniform vec4 uQuiet;         /* centre and half size of a text that must stay readable */
-uniform float uQuietAmount;
+uniform vec3 uTone[${AREAS}];     /* light of the lamps near that sensor */
+uniform float uDusty[${AREAS}];
 uniform float uTime;
 uniform float uCage;
 uniform float uFade;
 uniform float uWall;         /* 1: only rock, for the opening */
 uniform float uFine;
-
-float sat(float x) { return clamp(x, 0.0, 1.0); }
-float h21(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-vec2 h22(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.xx + q.yz) * q.zy); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y);
-}
+uniform float uSteel;        /* the shaft that passes close to the eye during the ride */
+uniform float uInside;       /* 1: the tunnels are open and show what is behind this picture */
+${NOISE}
+${QUIET}
 const mat2 TURN = mat2(1.6, 1.2, -1.2, 1.6);
 float fbm3(vec2 p) { float v = 0.5 * noise(p); p = TURN * p; v += 0.25 * noise(p); p = TURN * p; return v + 0.125 * noise(p); }
 float box(vec2 p, vec2 h) { vec2 d = abs(p) - h; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
@@ -73,11 +69,22 @@ void main() {
   float ground = (noise(vec2(m.x * 0.05, 2.0)) - 0.5) * 3.0 + (noise(vec2(m.x * 0.4, 5.0)) - 0.5) * 0.7;
   float below = m.y - ground;
   vec3 color;
+  float opened = 0.0;
 
   if (below < 0.0 && uWall < 0.5) {
     /* Night above ground, and the steel frame over the shaft. */
     color = mix(vec3(0.020, 0.021, 0.028), vec3(0.006, 0.007, 0.011), sat(-m.y / 60.0));
-    color += vec3(0.030, 0.018, 0.008) * exp(below * 0.16);
+    color += vec3(0.034, 0.020, 0.009) * exp(below * 0.12);
+    /* Two ridges, the nearer one with the few lights of a pit village. They move less than the ground in front. */
+    float far_ = 13.0 + 9.0 * noise(vec2(m.x * 0.022 + 2.0, 1.0)) + 1.6 * noise(vec2(m.x * 0.2, 4.0));
+    float near_ = 3.5 + 8.0 * noise(vec2(m.x * 0.034 + 9.0, 7.0)) + 1.2 * noise(vec2(m.x * 0.31, 2.0));
+    color = mix(color, vec3(0.0135, 0.0125, 0.0150), smoothstep(0.35, -0.35, -m.y - far_));
+    color = mix(color, vec3(0.0060, 0.0055, 0.0062), smoothstep(0.25, -0.25, -m.y - near_));
+    vec2 house = vec2(m.x / 5.5, -m.y - near_ * 0.42);
+    float home = floor(house.x);
+    vec2 at_ = vec2((fract(house.x) - 0.2 - 0.6 * h21(vec2(home, 3.0))) * 5.5, house.y - 1.3 * h21(vec2(home, 5.0)));
+    float lights = step(0.62, h21(vec2(home, 9.0)));
+    color += vec3(1.0, 0.56, 0.22) * lights * (0.55 * smoothstep(0.24, 0.10, length(at_)) + 0.030 / (0.35 + dot(at_, at_)));
     vec2 f = m - vec2(${SHAFT.toFixed(1)}, 0.0);
     float side = abs(f.x);
     float lean = 12.0 * sat(-m.y / 36.0);
@@ -97,6 +104,9 @@ void main() {
     color = mix(color, paint * (0.10 + 1.5 * spot * lampTone), metal);
     float rope = smoothstep(texel, 0.0, abs(f.x) - 0.10) * step(-40.0, m.y);
     color = mix(color, vec3(0.35, 0.33, 0.30) * (0.12 + spot * lampTone), rope * 0.9);
+    /* A lamp under the platform, so that the tower can be seen from the village. */
+    vec2 top = m - vec2(${SHAFT.toFixed(1)}, -34.6);
+    color += vec3(1.0, 0.60, 0.24) * (0.9 * smoothstep(0.55, 0.30, length(top)) + 0.16 / (0.9 + dot(top, top) * 0.55) + metal * 0.9 / (6.0 + dot(top, top)));
   } else {
     float d = uWall > 0.5 ? 9.0 : dug(m);
     float y = bed(m);
@@ -198,13 +208,34 @@ void main() {
         if (abs(ly + 4.45 - sag) < 0.09) color = vec3(0.03) + lit * 0.05;
         vec2 bulb = vec2(mod(at + 16.5, 33.0) - 16.5, ly + 3.9);
         float reach = dot(bulb, bulb);
-        color += vec3(1.0, 0.58, 0.22) * (0.075 / (reach * 0.42 + 0.55) + 0.9 * smoothstep(0.42, 0.24, sqrt(reach))) * hollow;
+        /* It takes the colour of the reading next to it. */
+        vec3 tone = vec3(1.0, 0.58, 0.22);
+        float haze = 0.0;
+        for (int i = 0; i < ${AREAS}; i++) {
+          vec2 off = vec2(m.x - bulb.x - uZone[i].x, (l.z - uZone[i].y) * 9.0);
+          float mine = exp(-dot(off, off) / 700.0);
+          tone = mix(tone, uTone[i], mine);
+          vec2 here = vec2(m.x - uZone[i].x, off.y);
+          haze += uDusty[i] * exp(-dot(here, here) / 900.0);
+        }
+        vec3 bright = tone * (0.075 / (reach * 0.42 + 0.55) + 0.9 * smoothstep(0.42, 0.24, sqrt(reach)));
+        /* What it lights: posts, roof and rails near it, less and less. */
+        bright += tone * (0.10 + color * 3.2) * exp(-reach * 0.020) * 0.62;
+        color = color + bright * hollow;
+        /* Dust hangs lowest where it is thickest, and glows in the lamp. */
+        color = mix(color, tone * (0.055 + 0.22 * exp(-reach * 0.012)), sat(haze) * hollow * (0.30 + 0.35 * noise(vec2(m.x * 0.12 - uTime * 0.25, ly * 0.5))));
       }
       if (inShaft && !(inTunnel && m.x > l.x + 14.0)) {
         float s = m.x - ${SHAFT.toFixed(1)};
         if (abs(abs(s) - 4.7) < 0.17) color = vec3(0.27, 0.25, 0.23) * lit;
         if (abs(s + 5.6) < 0.62 && abs(mod(m.y, 1.3) - 0.65) < 0.10) color = vec3(0.24, 0.22, 0.20) * lit;
         if (abs(s) < 0.12 && m.y < uCage - 4.0) color = vec3(0.30, 0.28, 0.25) * lit;
+        /* What drips into the shaft stands at its foot. */
+        if (m.y > 207.0) {
+          float wave = noise(vec2(m.x * 1.4 + uTime * 0.35, m.y * 4.5 - uTime * 0.2));
+          color = vec3(0.010, 0.012, 0.014) + lampTone * (spot * open + 0.05) * smoothstep(0.66, 0.92, wave) * 1.1;
+          color += lampTone * smoothstep(0.22, 0.0, abs(m.y - 207.1)) * (0.10 + spot * 0.8);
+        }
         /* The cage. */
         vec2 c = vec2(s, m.y - uCage);
         float frame = box(c, vec2(4.0, 4.4));
@@ -216,18 +247,19 @@ void main() {
     }
     if (below < 1.2 && uWall < 0.5 && d > 0.0) color = mix(color, vec3(0.055, 0.060, 0.028) * (0.25 + spot * 2.2 * lampTone), smoothstep(1.2, 0.2, below));
 
-    /* A zone above its limit changes in the drawing itself: colour, hatching, and its own weak light. */
+    /* A zone above its limit changes in the drawing itself: hatching, and the light of its lamps on the rock around. */
     for (int i = 0; i < ${AREAS}; i++) {
       vec4 z = uZone[i];
-      if (z.z < 0.58 && z.w < 0.01) continue;
       vec2 r = (m - z.xy) * vec2(1.0, 1.7);
-      float near = exp(-dot(r, r) / 560.0);
+      float around = dot(r, r);
+      if (around > 3600.0) continue;
+      float near = exp(-around / 560.0);
       float hot = smoothstep(0.58, 0.64, z.z);
-      vec3 alarm = mix(vec3(1.0, 0.52, 0.10), vec3(1.0, 0.17, 0.09), smoothstep(0.78, 0.84, z.z));
       float hatch = smoothstep(0.42, 0.58, abs(fract((m.x + m.y) / 3.4) - 0.5) * 2.0);
-      color += alarm * hot * near * (d < 0.0 ? 0.26 + 0.62 * hatch : 0.13);
-      color += lampTone * z.w * exp(-dot(r, r) / 120.0) * (d < 0.0 ? 0.055 : 0.012);
+      color += uTone[i] * near * (d < 0.0 ? 0.05 * z.z + hot * (0.16 + 0.40 * hatch) : (0.03 * z.z + 0.09 * hot) * (0.5 + 4.0 * dot(stone, vec3(0.5))));
+      color += lampTone * z.w * exp(-around / 120.0) * (d < 0.0 ? 0.055 : 0.012);
     }
+    opened = uInside * smoothstep(0.4, -1.2, d);
   }
 
   /* The beam of the helmet, with the dust that makes it visible. */
@@ -247,17 +279,28 @@ void main() {
   /* A trace of dust in the air around the lamp. */
   color += lampTone * exp(-q * 2.6) * 0.016 * uPower;
 
-  vec2 quiet = abs(px - uQuiet.xy) - uQuiet.zw;
-  color *= mix(1.0, 0.24, uQuietAmount * smoothstep(110.0, -30.0, length(max(quiet, 0.0)) + min(max(quiet.x, quiet.y), 0.0)));
-  color *= uFade;
-  color = (color * (2.51 * color + 0.03)) / (color * (2.43 * color + 0.59) + 0.14);
-  gl_FragColor = vec4(color, 1.0);
+  /* The shaft's own steel passes close to the eye, out of focus and faster than the rock behind it. */
+  if (uSteel > 0.002) {
+    float x = (px.x - uWindow.x * 0.945) * texel;
+    float y_ = (px.y - uWindow.y * 0.5) * texel * 1.35 + uView.y * 2.1;
+    float rung = mod(y_, 96.0) - 48.0;
+    float steel = min(abs(x) - 2.1, abs(rung) - 1.9);
+    steel = min(steel, max(abs(abs(x + 20.0 + rung * 0.55) - 0.0) - 0.9, abs(rung) - 40.0));
+    float cover = smoothstep(0.75, -0.75, steel);
+    float rim = smoothstep(1.3, 0.0, abs(steel + 0.35));
+    vec3 near_ = vec3(0.0065, 0.0055, 0.0045) + lampTone * rim * (0.012 + 0.22 * exp(-q * q * 0.8)) * uPower;
+    color = mix(color, near_, cover * uSteel * 0.94);
+  }
+
+  color *= hush(px) * uFade;
+  color = film(color);
+  gl_FragColor = vec4(color, 1.0 - opened);
   #include <colorspace_fragment>
   gl_FragColor.rgb += (h21(gl_FragCoord.xy) - 0.5) / 255.0;
 }
 `;
 
-export function createRock() {
+export function createRock(noise: DataTexture) {
   const material = new ShaderMaterial({
     name: 'mine',
     vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.999, 1.0); }',
@@ -275,8 +318,13 @@ export function createRock() {
       uPower: { value: 0 },
       uBeam: { value: new Vector4() },
       uZone: { value: Array.from({ length: AREAS }, () => new Vector4()) },
-      uQuiet: { value: new Vector4() },
-      uQuietAmount: { value: 0 },
+      uTone: { value: Array.from({ length: AREAS }, () => new Vector3(1, 0.58, 0.22)) },
+      uDusty: { value: new Array<number>(AREAS).fill(0) },
+      uNoise: { value: noise },
+      uQuiet: { value: Array.from({ length: QUIETS }, () => new Vector4(-1e5, -1e5, 1, 1)) },
+      uSaid: { value: new Array<number>(QUIETS).fill(0) },
+      uSteel: { value: 0 },
+      uInside: { value: 0 },
       uTime: { value: 0 },
       uCage: { value: 20 },
       uFade: { value: 1 },

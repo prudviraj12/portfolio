@@ -1,14 +1,22 @@
 import { CONTENT_SCHEMAS, type ContentKind } from '@/content/schema';
-import { seedMissing, seedTextOf } from '@/server/content/seed';
+import { renewSeedTexts, seedMissing, seedTextOf } from '@/server/content/seed';
 import { databaseName, withDatabase } from './lib/database';
 import { run } from './lib/run';
 
 const nameOf = ({ kind, slug }: { kind: ContentKind; slug: string }) => `${kind} ${slug}`;
 
-/** Adds starting content that has no entry yet. Edited and deleted entries are left alone. */
+/**
+ * Adds starting content that has no entry yet, and brings starting texts up to date that nobody edited. Edited and
+ * deleted entries are left alone.
+ */
 void run(() =>
   withDatabase(async ({ db }) => {
     const added = await seedMissing(db);
+    const renewed = await renewSeedTexts(db);
+    if (renewed.length > 0) {
+      console.log(`Brought starting texts up to date in ${databaseName()}:`);
+      for (const entry of renewed) console.log(`  ${nameOf(entry)}`);
+    }
     if (added.length === 0) {
       console.log(`Nothing to add. Every starting text already has an entry in ${databaseName()}.`);
       return;

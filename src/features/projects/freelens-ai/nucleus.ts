@@ -10,3 +10,6 @@ export function perform(act: Act): void {
   nucleus.act = act;
   nucleus.since = performance.now();
 }
+
+/** The step of the drawing that is shown: question, membership, recall, reflect, answer. */
+export const cut = { step: 0 };

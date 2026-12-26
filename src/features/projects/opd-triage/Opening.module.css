@@ -2,7 +2,7 @@
 .opening {
   --line: 57%;
   position: relative;
-  height: calc(100svh + 250vh);
+  height: calc(100svh + 165vh);
 }
 .pin {
   position: sticky;
@@ -14,7 +14,7 @@
 .words {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   padding-inline: var(--gutter);
   pointer-events: none;
 }
@@ -98,29 +98,38 @@
   display: block;
 }
 
-/* The white page. It opens from the line, upwards and downwards at once. */
-.desk {
+/* The same hall with its lamps on. `--day` is how much of the light has arrived, `--told` how much there is to read. */
+.hall {
   --ink: #0a1424;
-  --quiet: #4a5872;
-  --open: 0;
+  --quiet: #3f4d66;
+  --day: 0;
+  --told: 0;
   position: absolute;
   inset: 0;
-  z-index: 3;
-  background: #fff;
+  z-index: 2;
   color: var(--ink);
-  clip-path: inset(
-    calc(var(--line) * (1 - var(--open)) + 1px * (1 - var(--open))) 0
-      calc((100% - var(--line)) * (1 - var(--open))) 0
-  );
 }
 .problem {
   position: absolute;
   left: var(--gutter);
   top: clamp(4.5rem, 11svh, 7rem);
-  max-width: 8.5em;
-  font-size: clamp(2.4rem, min(6vw, 11.5vh), 6.2rem);
+  max-width: 9em;
+  opacity: var(--told);
+  font-size: var(--text-display);
   letter-spacing: var(--track-display);
   line-height: 0.98;
+}
+.dawn {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 0;
+}
+/* Tells the dock how bright it is underneath, without covering the hall. */
+.ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4.5rem;
+  pointer-events: none;
 }
 
 .queue {
@@ -137,6 +146,7 @@
   top: -1px;
   height: 2px;
   background: #1f5eff;
+  opacity: var(--day);
 }
 .trail {
   position: absolute;
@@ -199,6 +209,7 @@
 }
 /* The same red drop the metal had become. */
 .urgent i {
+  opacity: var(--day);
   width: 44px;
   height: 44px;
   margin-top: -22px;
@@ -229,29 +240,53 @@
   border-radius: 50%;
   border: 2px dashed #e4212f;
   background: #fff;
-  opacity: calc(var(--ghost) * 0.65);
+  opacity: calc(var(--ghost) * 0.75);
 }
 
-.caption {
+.telling {
   position: absolute;
-  left: var(--gutter);
-  top: calc(var(--line) + 8.5rem);
+  inset-inline: var(--gutter);
+  top: calc(var(--line) + 8.25rem);
   display: grid;
+  opacity: var(--told);
+}
+.telling > div {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.44fr) minmax(0, 1fr);
+  gap: 0.35rem var(--gap-l);
+  transition: opacity 280ms linear;
+}
+.telling p {
+  max-width: 36rem;
+  font-size: var(--text-lead);
+  line-height: 1.42;
+}
+.telling .caption {
   font-size: var(--text-heading);
+  line-height: 1.2;
   letter-spacing: var(--track-heading);
   font-weight: 520;
 }
-.caption span {
-  grid-area: 1 / 1;
-  transition: opacity 260ms linear;
+.telling > div:last-child .caption {
+  color: #a81522;
 }
-.caption span:last-child,
-.caption[data-moved] span:first-child {
+.telling > div:last-child,
+.telling[data-moved] > div:first-child {
   opacity: 0;
 }
-.caption[data-moved] span:last-child {
+.telling[data-moved] > div:last-child {
   opacity: 1;
-  color: #b3131f;
+}
+
+/* Live, the hall draws the line and everybody on it, and the metal itself is the person who can not wait. */
+:global([data-opd][data-live]) .queue::before,
+:global([data-opd][data-live]) .person i {
+  opacity: 0;
+}
+:global(html[data-stage='webgl']:not([data-motion='reduced']) [data-opd][data-live]) .trail,
+:global(html[data-stage='webgl']:not([data-motion='reduced']) [data-opd][data-live]) .urgent i {
+  opacity: 0;
 }
 
 @media (max-width: 79.99rem) and (min-width: 48rem) {
@@ -260,8 +295,8 @@
     width: 5.5rem;
     font-size: 0.8125rem;
   }
-  .caption {
-    top: calc(var(--line) + 9.5rem);
+  .telling {
+    top: calc(var(--line) + 9.25rem);
   }
 }
 
@@ -274,7 +309,7 @@
     --above: calc(var(--header-height) + 2.5rem);
     --heart: min(82vw, max(8.5rem, 100svh - var(--above) - var(--dock-space) - 17.25rem));
     --line: calc(var(--above) + var(--heart) / 2);
-    height: calc(100svh + 210vh);
+    height: calc(100svh + 150vh);
   }
   .heart {
     left: calc(50% - var(--heart) / 2);
@@ -316,8 +351,8 @@
     inset-inline: -0.75rem;
   }
   .problem {
-    top: calc(var(--line) + 11rem);
-    font-size: clamp(2.3rem, 12.2vw, 4rem);
+    top: calc(var(--line) + 6.25rem);
+    font-size: clamp(2rem, 9.4vw, 3rem);
   }
   .person i {
     width: 22px;
@@ -353,8 +388,14 @@
   .urgent b {
     margin-top: calc(0.85rem - 6px);
   }
-  .caption {
-    top: calc(var(--line) + 6.25rem);
+  .telling {
+    top: calc(var(--line) + 12.75rem);
+  }
+  .telling > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .telling .caption {
+    font-size: 1.25rem;
   }
 }
 
@@ -381,10 +422,18 @@
 :global(html[data-motion='reduced']) .title {
   bottom: calc(43svh + min(13svh, 124px) - 1rem);
 }
-:global(html[data-motion='reduced']) .desk {
+:global(html[data-motion='reduced']) .hall {
   position: relative;
   height: 100svh;
-  clip-path: none;
+}
+:global(html[data-motion='reduced']) .telling {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap-m) var(--gap-l);
+}
+:global(html[data-motion='reduced']) .telling > div {
+  grid-area: auto;
+  grid-template-columns: minmax(0, 1fr);
+  opacity: 1;
 }
 @media (max-width: 47.99rem) {
   :global(html[data-motion='reduced']) .words,

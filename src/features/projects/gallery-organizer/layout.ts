@@ -75,7 +75,7 @@ const MEMORIES = [
   ['lake', 'rain'],
 ] as const;
 
-/** Two places. Side by side on wide screens, one above the other on phones. */
+/** Two places, memories first, as everywhere on the page. Side by side on wide screens, one above the other on phones. */
 export function sortedLayout(width: number, height: number, gap: number, label: number): Shelves {
   const beside = width > height * 1.15;
   const space = beside ? Math.max(gap * 4, width * 0.06) : gap * 1.5;
@@ -86,9 +86,9 @@ export function sortedLayout(width: number, height: number, gap: number, label: 
     ? { ...first, x: first.width + space }
     : { ...first, y: (height + space) / 2 + label };
   return {
-    boxes: new Map([...rowsOf(DOCUMENTS, first, gap), ...rowsOf(MEMORIES, second, gap)]),
-    archive: { x: first.x, y: first.y - label },
-    memories: { x: second.x, y: second.y - label },
+    boxes: new Map([...rowsOf(MEMORIES, first, gap), ...rowsOf(DOCUMENTS, second, gap)]),
+    archive: { x: second.x, y: second.y - label },
+    memories: { x: first.x, y: first.y - label },
   };
 }
 

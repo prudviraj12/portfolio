@@ -1,0 +1,30 @@
+.still {
+  display: none;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .still {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  pointer-events: none;
+}
+.room {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(42rem 30rem at 88% 78%, rgb(74 34 190 / 0.34), transparent 70%),
+    radial-gradient(34rem 40rem at 6% 18%, rgb(60 28 160 / 0.3), transparent 72%), #050308;
+}
+.far {
+  position: absolute;
+  inset: 0;
+  color: #4a34a8;
+  opacity: 0.55;
+}
+.near {
+  position: absolute;
+  inset: 0;
+  color: #7a5cf0;
+  opacity: 0.32;
+}

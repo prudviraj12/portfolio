@@ -1,0 +1,117 @@
+.leetcode {
+  align-self: start;
+}
+.leetcode h2 {
+  font-size: var(--text-title);
+}
+.distribution {
+  margin-top: 1.75rem;
+}
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+.bar i {
+  flex-basis: 0;
+  min-width: 4px;
+  border-radius: 4px;
+  background: var(--tone);
+  transform-origin: left;
+  transition: transform 700ms var(--ease-out);
+}
+[data-level='easy'].bar i,
+.bar i[data-level='easy'],
+.levels [data-level='easy'] {
+  --tone: #2a7f93;
+}
+.bar i[data-level='medium'],
+.levels [data-level='medium'] {
+  --tone: #39bdd6;
+}
+.bar i[data-level='hard'],
+.levels [data-level='hard'] {
+  --tone: #a9f0fb;
+}
+.bar i:nth-child(2) {
+  transition-delay: 180ms;
+}
+.bar i:nth-child(3) {
+  transition-delay: 360ms;
+}
+.distribution[data-seen='no'] .bar i {
+  transform: scaleX(0);
+}
+.levels {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.9rem;
+}
+.levels dt {
+  color: var(--quiet);
+}
+.levels dt::before {
+  content: '';
+  display: inline-block;
+  width: 0.65rem;
+  height: 0.65rem;
+  margin-right: 0.5rem;
+  border-radius: 3px;
+  background: var(--tone);
+}
+.levels dd {
+  font-size: var(--text-title);
+  font-weight: 560;
+  letter-spacing: var(--track-title);
+  line-height: 1.2;
+}
+.levels small {
+  color: var(--quiet);
+  font-size: var(--text-small);
+  font-weight: 450;
+  letter-spacing: 0;
+}
+/* Nothing is known, so nothing is lit: three empty tubes of equal length. */
+.distribution[data-unknown] i,
+.distribution[data-unknown] dt::before {
+  background: rgb(120 200 215 / 0.1);
+  box-shadow:
+    inset 0 0 0 1px rgb(150 225 238 / 0.28),
+    inset 0 6px 10px rgb(0 0 0 / 0.35);
+}
+.distribution[data-unknown] .levels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+  margin-top: 1.25rem;
+}
+.more dt {
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+.more dd {
+  font-size: var(--text-heading);
+  font-weight: 560;
+}
+.leetcode > p {
+  margin-top: 1.25rem;
+}
+.note {
+  max-width: 27rem;
+}
+.calendar {
+  grid-column: 1 / -1;
+  margin-inline: calc(var(--gutter) * -1);
+}
+
+@media (min-width: 64rem) {
+  .leetcode {
+    margin-top: clamp(2rem, 9svh, 6rem);
+  }
+}

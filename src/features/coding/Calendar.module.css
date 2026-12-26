@@ -1,0 +1,204 @@
+.calendar {
+  --space: 3px;
+  position: relative;
+  color: var(--paper);
+}
+.scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 0 var(--gutter) 0.4rem;
+  scrollbar-width: thin;
+}
+.year {
+  position: relative;
+  min-width: calc(var(--weeks) * 18px);
+}
+.row,
+.months,
+.towers {
+  display: grid;
+  grid-template-columns: repeat(var(--weeks), minmax(0, 1fr));
+  column-gap: var(--space);
+}
+
+/* The skyline of the year: one tower per week, standing on the calendar. */
+.towers {
+  position: relative;
+  align-items: end;
+  height: clamp(2.75rem, 7svh, 4.25rem);
+  border-bottom: 1px solid rgb(126 230 245 / 0.22);
+}
+.towers > i {
+  position: relative;
+  height: 100%;
+}
+.towers > i[data-lit]::before {
+  content: '';
+  position: absolute;
+  inset: auto 12% 0;
+  height: max(4px, calc(var(--high) * 100%));
+  border-radius: 3px 3px 0 0;
+  /* Windows, four to a floor. */
+  background:
+    repeating-linear-gradient(#0b1a1f 0 2px, transparent 2px 6px),
+    repeating-linear-gradient(90deg, #0b1a1f 0 1px, transparent 1px 25%), #2fa3b8;
+  box-shadow: inset 0 1px 0 #a9f0fb;
+}
+.towers > i[data-over]::before {
+  background-color: #a9f0fb;
+}
+.week {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  left: calc(var(--at) * 100%);
+  z-index: 2;
+  padding: 0.3rem 0.65rem;
+  border-radius: 8px;
+  background: rgb(5 13 17 / 0.92);
+  box-shadow: 0 0 0 1px rgb(126 230 245 / 0.4);
+  font-size: var(--text-small);
+  white-space: nowrap;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.week[data-late] {
+  translate: -100% 0;
+}
+
+.months {
+  height: 1.45rem;
+  padding-top: 0.2rem;
+  color: var(--quiet);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+.months span {
+  grid-row: 1;
+  width: 0;
+  white-space: nowrap;
+}
+
+.grid {
+  position: relative;
+}
+.row {
+  grid-template-rows: repeat(7, auto);
+  grid-auto-flow: column;
+  row-gap: var(--space);
+}
+.row button,
+.row > i,
+.scale i {
+  background: color-mix(in oklab, #46e2f7 calc(var(--level, 0) * 100%), #10242a);
+  border-radius: 3px;
+}
+.row button,
+.row > i {
+  position: relative;
+  aspect-ratio: 1;
+}
+/* Unlit squares are glass and let the desk through. */
+.row > i,
+.row button[style*='--level:0.00'],
+.row button[style*='--level: 0.00'] {
+  background: rgb(120 200 215 / 0.12);
+}
+@media (hover: hover) {
+  .row button:hover {
+    outline: 2px solid #dffaff;
+    outline-offset: 1px;
+    z-index: 1;
+  }
+}
+.row button[aria-selected='true'] {
+  background: #ffc266;
+}
+.row button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+  z-index: 2;
+}
+.ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: calc((100% + var(--space)) / var(--weeks) - var(--space));
+  aspect-ratio: 1;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 2px #0b1a1f,
+    0 0 0 4px #ffc266;
+  transform: translate(
+    calc(var(--column) * (100% + var(--space))),
+    calc(var(--line) * (100% + var(--space)))
+  );
+  transition: transform 220ms var(--ease-out);
+  pointer-events: none;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.75rem;
+  min-height: 44px;
+  padding-inline: var(--gutter);
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+.busiest {
+  min-height: 44px;
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-color: #ffc266;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+  transition: text-underline-offset var(--quick) var(--ease-out);
+}
+.busiest:hover {
+  text-underline-offset: 0.22em;
+}
+.busiest:active {
+  color: #ffd08a;
+}
+.scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+.scale > span:first-of-type {
+  display: inline-flex;
+  gap: 3px;
+}
+.scale i {
+  width: 15px;
+  height: 15px;
+}
+
+.calendar[data-waiting] .year {
+  animation: waiting 1.6s ease-in-out infinite alternate;
+}
+@keyframes waiting {
+  from {
+    opacity: 0.55;
+  }
+}
+
+/* Without the city the skyline is what the year looks like. */
+:global(html:is([data-stage='static'], :not([data-stage]))) .towers {
+  height: clamp(8rem, 27svh, 16rem);
+}
+
+@media (max-width: 47.99rem) {
+  .year {
+    min-width: calc(var(--weeks) * 25px);
+  }
+  .legend {
+    padding-block: 0.25rem;
+  }
+  .scale {
+    margin-left: 0;
+  }
+}

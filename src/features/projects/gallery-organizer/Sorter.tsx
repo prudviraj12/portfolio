@@ -4,6 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Pointer
 import type { Project } from '@/content/schema';
 import { playCue } from '@/audio/player';
 import { clamp } from '@/lib/math';
+import { setProgress } from '@/stage/hooks';
+import { StageMarker } from '@/stage/StageMarker';
 import { ArchiveCheck } from './ArchiveCheck';
 import { contents, EMPTY, placeOf, send, undo, waiting, type Library, type Place } from './library';
 import { Photo } from './Photo';
@@ -82,6 +84,19 @@ export function Sorter({ demo }: { demo: Project['demo'] }) {
     observer.observe(table.current);
     return () => observer.disconnect();
   }, [settle]);
+
+  /* The light on either side of the room answers what lies in the trays. */
+  useEffect(() => {
+    setProgress('gallery-kept', contents(library, 'memories').length / 5);
+    setProgress('gallery-archived', contents(library, 'archive').length / 5);
+  }, [library]);
+  useEffect(
+    () => () => {
+      setProgress('gallery-kept', 0);
+      setProgress('gallery-archived', 0);
+    },
+    [],
+  );
 
   const decide = (place: Place): void => {
     if (!current) return;
@@ -164,6 +179,7 @@ export function Sorter({ demo }: { demo: Project['demo'] }) {
       </header>
 
       <div ref={table} className={styles.table} data-lean="" data-done={!current || undefined}>
+        <StageMarker id="gallery-table" className={styles.surface} />
         <div className={styles.side} data-place="memories">
           <div
             ref={(node) => {

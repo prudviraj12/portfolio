@@ -1,7 +1,8 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import type { ShapeId } from './metal/glsl/shapes';
+import { watchGrab } from './grab';
 import { registerAnchor, updateAnchor, type AnchorOptions } from './runtime/anchors';
 import { STAGE_THEMES } from './themes';
 
@@ -30,14 +31,23 @@ export function StageAnchor({ id, className, style, poster, children, ...options
     return registerAnchor(id, ref.current, latest.current);
   }, [id]);
 
-  const { theme, shape, scale, priority, hidden, ground, rotation, steady } = options;
+  const { theme, shape, scale, priority, hidden, ground, rotation, steady, grab, guest } = options;
   useEffect(() => {
     updateAnchor(id, latest.current);
-  }, [id, theme, shape, scale, priority, hidden, ground, rotation, steady]);
+  }, [id, theme, shape, scale, priority, hidden, ground, rotation, steady, grab, guest]);
+
+  useEffect(() => (grab && ref.current ? watchGrab(ref.current) : undefined), [grab]);
 
   const still = poster === false ? null : (poster ?? shape ?? STAGE_THEMES[theme].shape);
   return (
-    <div ref={ref} className={className} style={style} data-stage-anchor={id} aria-hidden="true">
+    <div
+      ref={ref}
+      className={className}
+      style={style}
+      data-stage-anchor={id}
+      data-grab={grab || undefined}
+      aria-hidden="true"
+    >
       {still ? (
         /* eslint-disable-next-line @next/next/no-img-element -- a fixed, pre-compressed file that must work without scripts */
         <img

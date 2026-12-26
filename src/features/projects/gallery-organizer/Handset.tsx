@@ -1,6 +1,8 @@
 import type { Project } from '@/content/schema';
+import { StageMarker } from '@/stage/StageMarker';
 import { Photo } from './Photo';
 import { SAMPLE_PHOTOS } from './photos';
+import { Still } from './Still';
 import styles from './Handset.module.css';
 
 const picture = (id: string) => SAMPLE_PHOTOS.find((photo) => photo.id === id)!;
@@ -50,14 +52,20 @@ export function Handset({ build }: { build: Project['build'] }) {
   return (
     <section className={styles.build} aria-labelledby="build">
       <div className={styles.head}>
-        <h2 id="build">{build.title}</h2>
-        <p className={styles.network} aria-hidden="true">
-          <svg viewBox="0 0 48 36" focusable="false">
-            <path d="M4 13a29 29 0 0 1 40 0M11.500 20.500a18 18 0 0 1 25 0M18.500 27.500a8 8 0 0 1 11 0" />
-            <path d="M8 3 40 34" />
-          </svg>
-          No network needed
-        </p>
+        <div>
+          <h2 id="build">{build.title}</h2>
+          <p className={styles.network} aria-hidden="true">
+            <svg viewBox="0 0 48 36" focusable="false">
+              <path d="M4 13a29 29 0 0 1 40 0M11.500 20.500a18 18 0 0 1 25 0M18.500 27.500a8 8 0 0 1 11 0" />
+              <path d="M8 3 40 34" />
+            </svg>
+            No network needed
+          </p>
+        </div>
+        {/* The notes arrive here in stacks and are taken in by the phone below. */}
+        <div className={styles.stacks} aria-hidden="true">
+          <StageMarker id="gallery-stacks" className={styles.fill} />
+        </div>
       </div>
       <div className={styles.handset}>
         <i className={styles.camera} aria-hidden="true" />
@@ -87,17 +95,22 @@ export function Handset({ build }: { build: Project['build'] }) {
           {build.body.map((text) => (
             <p key={text}>{text}</p>
           ))}
+          {build.stack.length ? (
+            <dl>
+              {build.stack.map((item) => (
+                <div key={item.name}>
+                  <dt>{item.name}</dt>
+                  <dd>{item.purpose}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
         </div>
-        {build.stack.length ? (
-          <dl>
-            {build.stack.map((item) => (
-              <div key={item.name}>
-                <dt>{item.name}</dt>
-                <dd>{item.purpose}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
+        {/* Every note between two sheets of glass. They close while the visitor reads. */}
+        <div className={styles.archive} aria-hidden="true">
+          <StageMarker id="gallery-archive" className={styles.fill} />
+          <Still ids={['notes', 'question-paper', 'textbook']} />
+        </div>
       </div>
     </section>
   );

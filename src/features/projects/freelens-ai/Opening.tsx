@@ -49,7 +49,7 @@ export function Opening({ project }: { project: Project }) {
   useEffect(() => apply(getProgress('freelens-opening')), [apply]);
 
   return (
-    <section ref={root} className={styles.opening} aria-label="Introduction">
+    <section ref={root} className={styles.opening} aria-label="Introduction" data-zone="opening">
       <div className={styles.pin}>
         <StageAnchor id="freelens-core" theme="freelens-ai" ground={0} className={styles.core} />
         <div ref={words} className={styles.words}>
@@ -79,7 +79,7 @@ export function Opening({ project }: { project: Project }) {
               {chat.text}
             </p>
           ))}
-          <div className={styles.text}>
+          <div className={styles.text} data-quiet>
             <h2 id="problem">{project.problem.title}</h2>
             {project.problem.body.map((text) => (
               <p key={text}>{text}</p>

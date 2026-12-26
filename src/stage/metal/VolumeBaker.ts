@@ -15,7 +15,7 @@ import {
   type Texture,
   type WebGLRenderer,
 } from 'three';
-import { FIELD_GLSL } from './glsl/metal';
+import { Freezer } from './Freezer';
 import { SDF_HELPERS, VOLUME_EXTENT } from './glsl/sdf';
 import { SHAPES, type ShapeId } from './glsl/shapes';
 
@@ -46,8 +46,7 @@ interface Slot {
 
 /**
  * Turns silhouettes into small distance volumes on the GPU, and can freeze a half finished morph into
- * a new volume. That freeze is what makes interruption seamless: the next morph starts from exactly
- * what is on screen.
+ * a new volume, so that the next morph starts from exactly what is on screen (see `Freezer`).
  */
 export class VolumeBaker {
   private readonly scene = new Scene();
@@ -56,8 +55,7 @@ export class VolumeBaker {
   private readonly slots = new Map<string, Slot>();
   private readonly pending = new Map<string, Promise<Volume>>();
   private readonly freezes: [WebGL3DRenderTarget, WebGL3DRenderTarget];
-  private freezeMaterial: ShaderMaterial | null = null;
-  private freezeIndex = 0;
+  private readonly freezer: Freezer;
   private clock = 0;
   private disposed = false;
 
@@ -70,6 +68,8 @@ export class VolumeBaker {
     this.quad.frustumCulled = false;
     this.scene.add(this.quad);
     this.freezes = [this.createTarget(), this.createTarget()];
+    this.freezer = new Freezer(renderer, size);
+    this.freezer.prepare(this.freezes);
   }
 
   /** True when the context can render to half-float volumes. Callers fall back to SVG when it cannot. */
@@ -219,46 +219,10 @@ void main() {
     direction: { x: number; y: number; z: number },
     bridge: number,
   ): Volume {
-    this.freezeMaterial ??= new ShaderMaterial({
-      name: 'bake:freeze',
-      glslVersion: GLSL3,
-      vertexShader: QUAD_VERTEX,
-      fragmentShader: `${HEADER}
-${SDF_HELPERS}
-${FIELD_GLSL}
-void main() {
-  vec3 p = (vec3(vUv, uLayer) - 0.5) * ${(VOLUME_EXTENT * 2).toFixed(4)};
-  outColor = vec4(blendField(p, volLinear(uVolA, p), volLinear(uVolB, p)), 0.0, 0.0, 1.0);
-}`,
-      uniforms: {
-        uLayer: { value: 0 },
-        uVolA: { value: null },
-        uVolB: { value: null },
-        uMix: { value: 0 },
-        uMorphDir: { value: { x: 0, y: 1, z: 0 } },
-        uBridge: { value: 0.5 },
-        uTime: { value: 0 },
-        uWobble: { value: 0 },
-        uSwirl: { value: 0 },
-        uPointer: { value: { x: 0, y: 0, z: 0, w: 0 } },
-        uRipple: { value: { x: 0, y: 0, z: 0, w: -1 } },
-        uPulse: { value: 0 },
-      },
-      depthTest: false,
-      depthWrite: false,
-      blending: NoBlending,
-    });
-    const u = this.freezeMaterial.uniforms;
     /* Write to whichever freeze target is not currently being read. */
-    const readsFirst = a === this.freezes[0].texture || b === this.freezes[0].texture;
-    this.freezeIndex = readsFirst ? 1 : 0;
-    const target = this.freezes[this.freezeIndex]!;
-    u.uVolA!.value = a;
-    u.uVolB!.value = b;
-    u.uMix!.value = mix;
-    u.uMorphDir!.value = direction;
-    u.uBridge!.value = bridge;
-    this.renderLayers(target, this.freezeMaterial, 0, this.size);
+    const [first, second] = this.freezes;
+    const target = a === first.texture || b === first.texture ? second : first;
+    this.freezer.run(target, a, b, mix, direction, bridge);
     return { texture: target.texture, id: 'freeze' };
   }
 
@@ -270,7 +234,7 @@ void main() {
     this.disposed = true;
     for (const slot of this.slots.values()) slot.target.dispose();
     for (const target of this.freezes) target.dispose();
-    this.freezeMaterial?.dispose();
+    this.freezer.dispose();
     this.quad.geometry.dispose();
     this.slots.clear();
   }

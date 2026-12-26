@@ -11,6 +11,7 @@ uniform vec3 uFill;       /* quiet second colour, linear */
 uniform vec3 uRoom;       /* colour of the walls, black in the usual dark studio */
 uniform float uKeyGain;   /* strength of the coloured panels */
 uniform vec2 uLightShift; /* slow drift and pointer parallax */
+uniform vec4 uLamp;       /* small light carried by the pointer: direction, and strength */
 `;
 
 export const STUDIO_FUNCTION = /* glsl */ `
@@ -67,11 +68,21 @@ vec3 studio(vec3 d, float rough) {
   float low = studioPanel(d, vec3(-1.4, -2.6, 1.6), vec3(0.0, -1.0, 0.0), vec3(1.0, 0.0, 0.0), vec2(2.8, 0.90), b * 2.4);
   col += low * mix(uFill, uKey, 0.35) * 0.42 * uKeyGain;
 
-  /* Two thin strips behind the subject. At grazing angles they become the rim light. */
+  /*
+   * Two thin strips behind the subject. At grazing angles they become the rim light. They are far brighter than white,
+   * so where one is thinner than a pixel it has to spread further than its size alone would ask for, or the outline
+   * breaks into bright dots.
+   */
   vec3 nb = vec3(0.0, 0.0, -1.0);
-  float rimR = studioPanel(d, vec3(2.9, 0.6, -3.6), nb, vec3(1.0, 0.0, 0.0), vec2(0.22, 3.0), b);
-  float rimL = studioPanel(d, vec3(-2.7, 0.8, -3.6), nb, vec3(1.0, 0.0, 0.0), vec2(0.15, 3.0), b);
+  float br = b + max(b - 0.15, 0.0) * 3.0;
+  float rimR = studioPanel(d, vec3(2.9, 0.6, -3.6), nb, vec3(1.0, 0.0, 0.0), vec2(0.22, 3.0), br);
+  float rimL = studioPanel(d, vec3(-2.7, 0.8, -3.6), nb, vec3(1.0, 0.0, 0.0), vec2(0.15, 3.0), br);
   col += (rimR * mix(vec3(1.0), uKey, 0.70) + rimL * mix(vec3(1.0), uKey, 0.25)) * 3.0;
+
+  /* The pointer carries a small soft light of its own, so every reflection answers to it. */
+  float lamp = max(dot(d, uLamp.xyz), 0.0);
+  lamp *= lamp; lamp *= lamp;
+  col += lamp * lamp * lamp * uLamp.w * mix(vec3(1.0), uKey, 0.4) / (1.0 + rough * 3.0);
 
   /* Floor glow from the pool of light the subject stands in. */
   col += smoothstep(-0.30, -1.0, d.y) * (vec3(0.022) + uKey * 0.030 * uKeyGain);

@@ -17,6 +17,7 @@ import { PEEL_GLSL } from '@/stage/metal/glsl/peel';
 import { SURFACE_GLSL } from '@/stage/metal/glsl/surface';
 import { linear } from '@/stage/metal/studioUniforms';
 import { stageState } from '@/stage/store';
+import { Hall } from './Hall';
 
 const COUNT = { high: 17000, medium: 11000, low: 6000 } as const;
 /** Where the gold is written while the page passes, as a share of the window's height. */
@@ -192,5 +193,10 @@ export default function AchievementsScene() {
     u.uRatio!.value = Math.min(window.devicePixelRatio || 1, 2);
   });
 
-  return <primitive object={dust.points} />;
+  return (
+    <>
+      <Hall />
+      <primitive object={dust.points} />
+    </>
+  );
 }

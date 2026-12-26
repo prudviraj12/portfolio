@@ -1,6 +1,5 @@
 .demo {
   position: relative;
-  margin-top: var(--gap-l);
   padding: clamp(2rem, 6svh, 4rem) var(--gutter) var(--gap-l);
 }
 .head {
@@ -10,7 +9,7 @@
   gap: var(--gap-m) var(--gap-l);
 }
 .head h2 {
-  font-size: clamp(2.2rem, 5vw, 5rem);
+  font-size: var(--text-display);
   letter-spacing: var(--track-display);
   line-height: 0.98;
 }
@@ -29,7 +28,12 @@
   grid-template-columns: minmax(8rem, 1fr) minmax(0, 2.4fr) minmax(8rem, 1fr);
   align-items: end;
   height: min(52svh, 44rem);
-  margin-top: clamp(1.75rem, 5svh, 4rem);
+  margin-top: clamp(1.75rem, 5svh, 3.5rem);
+}
+.surface {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 .middle {
   grid-column: 2;
@@ -60,23 +64,41 @@
   font-weight: 450;
   font-variant-numeric: tabular-nums;
 }
-/* Two shallow trays pressed into the table. The one a picture leans towards comes up to meet it. */
+/* Two shallow trays of glass. The one a picture leans towards comes up to meet it and takes the light of its side. */
 .spot {
+  --light: 236 168 206;
+  position: relative;
   width: min(100%, 14rem);
   aspect-ratio: 1;
-  border-radius: 22px;
-  background: #e2daf5;
+  border-radius: 24px;
+  background: linear-gradient(150deg, rgb(222 210 255 / 0.2), rgb(150 128 226 / 0.07));
   box-shadow:
-    inset 0 2px 6px rgb(27 20 48 / 0.16),
-    inset 0 -1px 0 rgb(255 255 255 / 0.8);
-  transition:
-    background-color 200ms linear,
-    transform 320ms var(--ease-out);
+    inset 1px 1px 0 rgb(236 228 255 / 0.42),
+    inset -1px -1px 0 rgb(236 228 255 / 0.12),
+    inset 0 14px 28px -14px rgb(6 3 18 / 0.55),
+    0 30px 50px -28px rgb(6 3 18 / 0.8);
+  transition: transform 320ms var(--ease-out);
+}
+.side[data-place='archive'] .spot {
+  --light: 158 182 255;
+}
+.spot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at 50% 62%, rgb(var(--light) / 0.55), rgb(var(--light) / 0.12) 74%);
+  box-shadow: inset 0 0 0 1.5px rgb(var(--light) / 0.8);
+  opacity: 0;
+  transition: opacity 200ms linear;
 }
 .table[data-lean='memories'] [data-place='memories'] .spot,
 .table[data-lean='archive'] [data-place='archive'] .spot {
-  background: #cdbff0;
-  transform: scale(1.06);
+  transform: translateY(-6px) scale(1.06);
+}
+.table[data-lean='memories'] [data-place='memories'] .spot::after,
+.table[data-lean='archive'] [data-place='archive'] .spot::after {
+  opacity: 1;
 }
 
 .card {
@@ -89,7 +111,8 @@
     transform 560ms var(--ease-out),
     opacity 240ms linear,
     translate 420ms var(--ease-out),
-    rotate 420ms var(--ease-out);
+    rotate 420ms var(--ease-out),
+    scale 220ms var(--ease-out);
   pointer-events: none;
   will-change: transform;
 }
@@ -102,8 +125,8 @@
   object-fit: cover;
   border-radius: inherit;
   box-shadow:
-    0 0 0 1px rgb(27 20 48 / 0.08),
-    0 22px 44px -18px rgb(27 20 48 / 0.5);
+    0 0 0 1px rgb(236 228 255 / 0.16),
+    0 26px 48px -18px rgb(6 3 18 / 0.85);
   user-select: none;
 }
 .card[data-active] {
@@ -113,7 +136,15 @@
 }
 .card[data-held] {
   cursor: grabbing;
-  transition: transform 560ms var(--ease-out);
+  scale: 1.02;
+  transition:
+    transform 560ms var(--ease-out),
+    scale 160ms var(--ease-out);
+}
+@media (hover: hover) {
+  .card[data-active]:hover:not([data-held]) {
+    scale: 1.012;
+  }
 }
 
 .controls {
@@ -128,7 +159,14 @@
   padding-inline: 1.4rem;
   border-radius: var(--radius-pill);
   font-weight: 560;
-  transition: background-color var(--quick) linear;
+  transition:
+    background-color var(--quick) linear,
+    scale var(--quick) var(--ease-out),
+    translate var(--quick) var(--ease-out);
+}
+.controls button:not(:disabled):active {
+  scale: 0.96;
+  translate: 0 1px;
 }
 .count {
   color: var(--quiet);
@@ -138,12 +176,19 @@
   display: block;
   color: var(--ink);
 }
+.keep,
+.send {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 14px 26px -14px rgb(6 3 18 / 0.9);
+}
 .keep {
-  background: #dcd2f3;
+  background: #4d3f82;
+  color: var(--ink);
 }
 .send {
-  background: #4b2bbf;
-  color: #fff;
+  background: #d3c4ff;
+  color: #1b1430;
 }
 .back {
   grid-column: 4;
@@ -155,18 +200,20 @@
   color: var(--ink);
 }
 .back button:disabled {
-  color: #8e84a8;
+  color: #968bb8;
   cursor: default;
 }
 @media (hover: hover) {
   .keep:hover {
-    background: #cdbff0;
+    background: #5f4f9c;
+    translate: 0 -2px;
   }
   .send:hover {
-    background: #3a1fa0;
+    background: #e6dcff;
+    translate: 0 -2px;
   }
   .back button:not(:disabled):hover {
-    background: #e2daf5;
+    background: rgb(214 200 255 / 0.14);
   }
 }
 

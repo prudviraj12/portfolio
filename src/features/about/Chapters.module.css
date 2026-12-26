@@ -1,6 +1,6 @@
 .notes {
   position: relative;
-  height: 230svh;
+  height: 195svh;
 }
 .pin {
   position: sticky;
@@ -8,7 +8,7 @@
   display: grid;
   place-items: center;
   height: 100svh;
-  overflow: clip;
+  overflow-x: clip;
 }
 .pin img {
   position: absolute;
@@ -39,7 +39,7 @@
   position: absolute;
   inset: -3rem -4rem;
   z-index: -1;
-  background: radial-gradient(closest-side, #080808 62%, transparent);
+  background: radial-gradient(closest-side, rgb(13 10 7 / 0.92) 55%, transparent);
   opacity: calc(1 - var(--sorted, 0));
 }
 .words h3,
@@ -92,7 +92,7 @@
   position: absolute;
   inset: -4rem -7rem -6rem calc(var(--gutter) * -2);
   z-index: -1;
-  background: radial-gradient(closest-side, rgb(8 8 8 / 0.94) 55%, transparent);
+  background: radial-gradient(closest-side, rgb(5 7 14 / 0.86) 48%, transparent);
 }
 .curious h3 {
   max-width: 7em;
@@ -179,6 +179,12 @@
 }
 
 @media (max-width: 47.99rem) {
+  .curious div::before {
+    background: linear-gradient(transparent, rgb(5 7 14 / 0.88) 5rem 82%, transparent);
+  }
+  .football {
+    min-height: 40rem;
+  }
   .pin img {
     width: calc(var(--wide) * 1.75vw);
   }

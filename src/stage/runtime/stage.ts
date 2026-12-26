@@ -8,10 +8,10 @@ import { stageLoop } from './loop';
 
 /** Timings of a route change, in seconds. Tuned by eye; the sum stays between 650 and 950 ms. */
 export const TIMING = {
-  preview: 0.46,
+  preview: 0.32,
   depart: 0.24,
   arrive: 0.58,
-  morphOnTravel: 0.52,
+  morphOnTravel: 0.4,
 } as const;
 
 /** Which silhouette, and whose light it stands in. */
@@ -179,6 +179,22 @@ class Stage {
   press(): void {
     this.director?.press();
     stageLoop.poke();
+  }
+
+  /** Take hold of the metal, turn it, and let go. See `grab` on `StageAnchor`. */
+  hold(on: boolean): void {
+    this.director?.hold(on);
+    stageLoop.touch(2600);
+  }
+
+  turn(dx: number, dy: number, seconds: number): void {
+    this.director?.turn(dx, dy, seconds);
+    stageLoop.touch(2600);
+  }
+
+  split(): void {
+    this.director?.split();
+    stageLoop.touch(2600);
   }
 
   ripple(): void {

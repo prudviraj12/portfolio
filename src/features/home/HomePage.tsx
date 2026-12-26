@@ -31,7 +31,7 @@ export function HomePage({ profile, copy }: { profile: Profile; copy: SiteCopy['
       </div>
 
       <div className={styles.sculpture}>
-        <StageAnchor id="home" theme="home" className={styles.anchor} />
+        <StageAnchor id="home" theme="home" className={styles.anchor} grab />
         <SkipIntro />
       </div>
 

@@ -2,111 +2,19 @@
 
 import { useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
-import {
-  AdditiveBlending,
-  Group,
-  Mesh,
-  PlaneGeometry,
-  ShaderMaterial,
-  Vector2,
-  Vector4,
-  type CanvasTexture,
-  type Texture,
-} from 'three';
-import { damp } from '@/lib/math';
-import { stage, stageLoop, useCompiled, useStageFrame } from '@/stage/hooks';
-import { linear } from '@/stage/metal/studioUniforms';
+import { AdditiveBlending, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
+import { LIMITS, SAMPLES } from '@/features/projects/ledgerly/claims';
+import { desk } from '@/features/projects/ledgerly/desk';
+import { FOCUS, unitsPerScroll, viewAt, VIEWS } from '@/features/projects/ledgerly/journey';
+import { clamp, damp, lerp, progressBetween, smoothstep, Spring } from '@/lib/math';
+import { Backdrop } from '@/stage/Backdrop';
+import { placeOf, pointer, stage, stageLoop, useCompiled, useStageFrame } from '@/stage/hooks';
 import { stageState } from '@/stage/store';
-import { printReceipt } from './paper';
-
-const NOISE = /* glsl */ `
-float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-float grain(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-`;
-
-/** Everything below is measured in CSS pixels from the upper left corner of the window. */
-const PAPER_VERTEX = /* glsl */ `
-uniform vec4 uRect;    /* centre and size */
-uniform vec2 uWindow;
-uniform float uUnit;
-varying vec2 vP;
-varying float vLift;
-void main() {
-  vP = vec2(position.x + 0.5, 0.5 - position.y);
-  float end = min(vP.y, 1.0 - vP.y) * uRect.w;
-  /* Fresh from the roll, both ends still want to curl up. */
-  float lift = exp(-end / 46.0);
-  vLift = lift * (vP.y < 0.5 ? -1.0 : 1.0);
-  vec2 px = uRect.xy + position.xy * vec2(uRect.z, -uRect.w);
-  vec3 w = vec3((px.x - uWindow.x * 0.5) * uUnit, (uWindow.y * 0.5 - px.y) * uUnit, lift * 30.0 * uUnit);
-  gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
-}
-`;
-const PAPER_FRAGMENT = /* glsl */ `
-uniform sampler2D uInk;
-uniform vec4 uRect;
-uniform vec3 uBar;     /* centre and brightness of the light */
-uniform float uShown;
-varying vec2 vP;
-varying float vLift;
-${NOISE}
-void main() {
-  vec2 px = vP * uRect.zw;
-  /* Torn off along the little teeth of the printer. */
-  float tooth = abs(fract(px.x / 13.0) - 0.5) * 13.0;
-  float edge = min(px.y, uRect.w - px.y) - tooth;
-  float alpha = smoothstep(-0.6, 0.6, edge) * uShown;
-  if (alpha < 0.004) discard;
-
-  float fibre = grain(px * vec2(0.55, 0.9)) * 0.5 + grain(px * 2.3) * 0.5;
-  vec3 stock = vec3(0.905, 0.862, 0.760) * (0.965 + 0.055 * fibre);
-  float ink = 1.0 - texture2D(uInk, vec2(vP.x, 1.0 - vP.y)).r;
-  ink *= 0.90 + 0.10 * grain(px * 1.7 + 9.0);
-  vec3 color = mix(stock, vec3(0.020, 0.024, 0.026), ink);
-
-  /* Room light from the upper left, then the scanner's own light, which falls off quickly. */
-  float room = 0.50 + 0.10 * (1.0 - vP.x) - 0.16 * vLift;
-  float d = (uRect.y - uRect.w * 0.5 + px.y - uBar.y);
-  float close = 1.0 / (1.0 + d * d / 1500.0), wide = 1.0 / (1.0 + d * d / 52000.0);
-  vec3 lamp = vec3(0.93, 1.0, 0.95) * close * 1.05 + vec3(0.58, 1.0, 0.78) * wide * 0.34;
-  /* Under the bar itself nothing is seen. */
-  float under = smoothstep(13.0, 3.0, abs(d)) * uBar.z;
-  color *= room + lamp * uBar.z;
-  color *= 1.0 - 0.55 * under;
-  gl_FragColor = vec4(color, alpha);
-  #include <colorspace_fragment>
-}
-`;
-
-const DESK_FRAGMENT = /* glsl */ `
-uniform vec2 uWindow;
-uniform float uRatio;
-uniform vec3 uBar;
-uniform float uReach;  /* half the length of the light */
-uniform float uAt;     /* its middle, across the window */
-uniform vec4 uPaper;
-uniform float uShown;
-uniform vec3 uGround;
-${NOISE}
-float box(vec2 p, vec2 half_) { vec2 d = abs(p) - half_; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0); }
-void main() {
-  vec2 px = vec2(gl_FragCoord.x, uWindow.y * uRatio - gl_FragCoord.y) / uRatio;
-  /* Brushed slate. */
-  float tex = grain(px * vec2(0.03, 1.3)) * 0.6 + grain(px * vec2(0.9, 0.9)) * 0.4;
-  vec3 color = uGround * (0.86 + 0.28 * tex);
-  vec2 q = vec2(max(abs(px.x - uAt) - uReach, 0.0), px.y - uBar.y);
-  float r = dot(q, q);
-  color += vec3(0.055, 0.20, 0.125) * uBar.z * (0.62 / (1.0 + r / 5200.0) + 0.25 / (1.0 + r / 60000.0)) * (0.7 + 0.6 * tex);
-  float shade = box(px - uPaper.xy - vec2(10.0, 18.0), uPaper.zw * 0.5 - 8.0);
-  color *= 1.0 - 0.72 * uShown * smoothstep(46.0, -12.0, shade);
-  gl_FragColor = vec4(color, 1.0);
-  #include <colorspace_fragment>
-}
-`;
+import { createPiles, FRONT, frontAt, HALL, HUSHED, room } from './hall';
+import { createLine } from './line';
+import { createSheets } from './sheets';
+import { createSlips, type Tops } from './slips';
+import { createStacks, STACKS } from './stacks';
 
 /** The line of light under the bar. */
 const LAMP_FRAGMENT = /* glsl */ `
@@ -121,66 +29,32 @@ void main() {
   #include <colorspace_fragment>
 }
 `;
+const GREEN = new Vector3(0.1, 0.55, 0.32);
+const AMBER = new Vector3(0.62, 0.3, 0.07);
 
-interface Sheet {
-  id: string;
-  mesh: Mesh<PlaneGeometry, ShaderMaterial>;
-  element: HTMLElement | null;
-  key: string;
-}
-
-function build(ground: string) {
-  const plane = new PlaneGeometry(1, 1, 1, 64);
-  const flat = { transparent: true, toneMapped: false, depthTest: false, depthWrite: false } as const;
-  const sheet = (id: string): Sheet => {
-    const mesh = new Mesh(
-      plane,
-      new ShaderMaterial({
-        ...flat,
-        name: 'receipt',
-        vertexShader: PAPER_VERTEX,
-        fragmentShader: PAPER_FRAGMENT,
-        uniforms: {
-          uInk: { value: null as Texture | null },
-          uRect: { value: new Vector4() },
-          uWindow: { value: new Vector2() },
-          uUnit: { value: 0.004 },
-          uBar: { value: [0, 0, 0] },
-          uShown: { value: 1 },
-        },
-      }),
-    );
-    mesh.renderOrder = 3;
-    mesh.frustumCulled = false;
-    mesh.visible = false;
-    return { id, mesh, element: null, key: '' };
+function build() {
+  const wave = { uWave: { value: new Vector4(0, 0, 0, 0) }, uWaveTone: { value: GREEN.clone() } };
+  const hall = {
+    ...room,
+    ...wave,
+    uSheets: { value: [new Vector4(0, 0, 1, 1), new Vector4(0, 0, 1, 1)] },
+    uShade: { value: new Vector2(0, 0) },
+    uDpr: room.uRatio,
   };
-  const desk = new Mesh(
-    plane,
-    new ShaderMaterial({
-      ...flat,
-      name: 'desk',
-      vertexShader: 'void main() { gl_Position = vec4(position.xy * 2.0, 0.999, 1.0); }',
-      fragmentShader: DESK_FRAGMENT,
-      uniforms: {
-        uWindow: { value: new Vector2(1, 1) },
-        uRatio: { value: 1 },
-        uBar: { value: [0, 0, 0] },
-        uReach: { value: 200 },
-        uAt: { value: 0 },
-        uPaper: { value: new Vector4() },
-        uShown: { value: 0 },
-        uGround: { value: linear(ground) },
-      },
-    }),
-  );
-  desk.renderOrder = -10;
-  desk.frustumCulled = false;
+  const piles = createPiles(wave);
+  const stacks = createStacks();
+  const slips = createSlips(stacks.uniforms.uUnit);
+  const sheets = createSheets(stacks.uniforms.uUnit);
+  const chart = createLine('chart-line', -30, true);
+  const steps = createLine('steps-line', 1.8, false);
   const lamp = new Mesh(
-    plane,
+    new PlaneGeometry(1, 1),
     new ShaderMaterial({
-      ...flat,
       name: 'lamp',
+      transparent: true,
+      toneMapped: false,
+      depthTest: false,
+      depthWrite: false,
       blending: AdditiveBlending,
       vertexShader:
         'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -190,92 +64,309 @@ function build(ground: string) {
   );
   lamp.renderOrder = 12;
   lamp.frustumCulled = false;
-  const sheets = [sheet('reading'), sheet('claim')];
   const root = new Group();
-  root.add(desk, ...sheets.map((item) => item.mesh), lamp);
+  root.add(
+    piles.mesh,
+    piles.shadows,
+    chart.mesh,
+    slips.far,
+    slips.near,
+    stacks.feet,
+    stacks.mesh,
+    steps.mesh,
+    ...sheets.sheets.map((item) => item.mesh),
+    lamp,
+  );
   root.visible = false;
-  return { root, desk, lamp, sheets, plane };
+  return { root, hall, wave, piles, stacks, slips, sheets, chart, steps, lamp };
 }
 
-/** A desk, two receipts and one light. The metal itself is the lamp's housing. */
+/** What moves with a spring or fades, between one frame and the next. */
+const createMotion = () => ({
+  marks: null as null | (Tops & { end: number }),
+  arrived: 0,
+  aside: 0,
+  aslide: 0,
+  events: 0,
+  ring: 9,
+  settled: 0,
+  review: 0,
+  lights: [1, 0, 0],
+  hands: Array.from({ length: 3 }, () => new Spring(0, 16, 0.5)),
+});
+
+/** A ledger as large as a hall. Papers, piles and light in it follow the page and the claim in the visitor's hands. */
 export default function LedgerlyScene() {
-  const world = useMemo(() => build('#111513'), []);
+  const world = useMemo(() => build(), []);
+  const motion = useMemo(() => createMotion(), []);
   const canvas = useThree((state) => state.gl.domElement);
   const compiled = useCompiled(world.root);
 
   useEffect(() => {
     let live = true;
-    void document.fonts.ready.then(() => {
-      if (live) for (const sheet of world.sheets) sheet.key = '';
+    const measure = (): void => {
+      const top = (selector: string): number => {
+        const element = document.querySelector(selector);
+        return element ? element.getBoundingClientRect().top + window.scrollY : 0;
+      };
+      const article = document.querySelector('[data-project]')?.getBoundingClientRect();
+      const marks = {
+        open: 0,
+        problem: top('[data-place="problem"]'),
+        read: top('[data-receipt="reading"]'),
+        claim: top('[data-place="claim"]'),
+        build: top('[data-place="build"]'),
+        entries: top('[data-place="entries"]'),
+        end: article ? article.bottom + window.scrollY : 0,
+      };
+      motion.marks = marks;
+      world.slips.settle(marks, window.innerHeight);
       stageLoop.poke();
-    });
+    };
+    const print = (): void => {
+      if (!live) return;
+      for (const sheet of world.sheets.sheets) sheet.key = '';
+      const receipt = document.querySelector('[data-receipt]');
+      if (receipt) world.slips.print(getComputedStyle(receipt).fontFamily);
+      measure();
+    };
+    print();
+    void document.fonts.ready.then(print);
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
     return () => {
       live = false;
-      for (const { element, mesh } of world.sheets) {
-        element?.removeAttribute('data-drawn');
-        (mesh.material.uniforms.uInk!.value as CanvasTexture | null)?.dispose();
-        mesh.material.dispose();
-      }
-      world.desk.material.dispose();
-      world.lamp.material.dispose();
-      world.plane.dispose();
+      observer.disconnect();
+      stageLoop.hold('ledgerly', false);
+      world.sheets.dispose();
+      world.slips.uniforms.uInk.value?.dispose();
+      world.root.traverse((node) => {
+        if (!(node instanceof Mesh)) return;
+        node.geometry.dispose();
+        node.material.dispose();
+      });
+      for (let i = 0; i < STACKS; i++) placeOf(`ledgerly-stack-${i}`)?.removeAttribute('data-drawn');
     };
-  }, [world]);
+  }, [world, motion]);
 
-  useStageFrame(({ dt, width, height, unitsPerPixel: unit }) => {
-    const { root, desk, lamp, sheets } = world;
+  useStageFrame(({ time, dt, width, height, unitsPerPixel: unit }) => {
+    const { root, hall, wave, stacks, slips, sheets, chart, steps, lamp } = world;
     const { director } = stage;
-    const { phase, preview } = stageState();
-    root.visible = Boolean(director) && compiled.current && !preview;
-    if (!root.visible || !director) return;
+    const { phase, preview, motion: wanted, tier } = stageState();
+    const { marks } = motion;
+    const calm = wanted === 'reduced';
+    const leaving = phase === 'departing';
+    root.visible = Boolean(director) && compiled.current && !preview && marks !== null;
+    if (!director || !marks) return;
 
-    /* The light belongs to the bar. It is on as soon as the metal has become one. */
+    const scroll = window.scrollY;
+    const narrow = width < 768;
+    motion.arrived = calm ? 1 : damp(motion.arrived, root.visible && !leaving ? 1 : 0, leaving ? 12 : 2.1, dt);
+    if (root.visible && motion.arrived < 0.995) stageLoop.poke();
+    room.uWindow.value.set(width, height);
+    room.uRatio.value = canvas.width / Math.max(width, 1);
+    room.uAspect.value = width / height;
+    room.uClock.value = calm ? 0 : time;
+    stacks.uniforms.uUnit.value = unit;
+
+    /* 1. Where the visitor stands in the hall. */
+    const view = calm ? VIEWS.open : viewAt(scroll, height, marks);
+    const pitch = (view.pitch * Math.PI) / 180;
+    const follows = !calm && pointer.fine && pointer.clientX >= 0;
+    motion.aside = damp(motion.aside, follows ? pointer.x * 0.42 * (1 - view.desk) : 0, 3.2, dt);
+    room.uAside.value = motion.aside;
+    room.uEye.value.set(
+      Math.sin(pitch),
+      Math.cos(pitch),
+      view.height,
+      view.back + (calm ? 0 : scroll * unitsPerScroll(height)),
+    );
+    const beam = view.beam * (calm ? 1 : 0.94 + 0.06 * Math.sin(time * 0.7)) * lerp(0.35, 1, motion.arrived);
+    room.uBeam.value.x = beam;
+    /* On a phone copy lies everywhere, so the hall stays lower. */
+    room.uGrow.value = view.grow * motion.arrived * (narrow ? 0.82 : 1);
+
+    /* 2. The hall is quiet where copy stands. */
+    let hushed = 0;
+    for (const element of document.querySelectorAll<HTMLElement>('[data-hush]')) {
+      if (hushed >= HUSHED) break;
+      const rect = element.getBoundingClientRect();
+      if (rect.bottom < -60 || rect.top > height + 60 || rect.width === 0) continue;
+      const open = Number(getHush(element));
+      const half = rect.height / 2;
+      room.uHush.value[hushed++]!.set(
+        rect.left + rect.width / 2,
+        rect.top + half,
+        rect.width / 2 - open,
+        Math.max(half - open, 4),
+      );
+    }
+    for (; hushed < HUSHED; hushed++) room.uHush.value[hushed]!.set(0, 0, -1e5, -1e5);
+
+    /* 3. The light belongs to the bar. It is on as soon as the metal has become one. */
     const { position, scale } = director.transform;
     const away = 8 / (8 - position.z);
     const at = { x: width / 2 + (position.x * away) / unit, y: height / 2 - (position.y * away) / unit };
-    const wanted = director.shape === 'bar' && !director.morphing && phase === 'idle' ? 1 : 0;
+    const on = director.shape === 'bar' && !director.morphing && phase === 'idle' ? 1 : 0;
     const amount = lamp.material.uniforms.uAmount!;
-    amount.value = damp(amount.value as number, wanted, wanted ? 7 : 14, dt);
-    if (Math.abs(wanted - (amount.value as number)) > 0.01) stageLoop.poke();
-    const half = (1.1 * scale) / unit;
-
-    const u = desk.material.uniforms;
-    (u.uWindow!.value as Vector2).set(width, height);
-    u.uRatio!.value = canvas.width / Math.max(width, 1);
-    u.uBar!.value = [at.x, at.y, amount.value];
-    u.uReach!.value = half;
-    u.uAt!.value = at.x;
-    u.uShown!.value = 0;
-
-    for (const sheet of sheets) {
-      if (!sheet.element?.isConnected)
-        sheet.element = document.querySelector<HTMLElement>(`[data-receipt="${sheet.id}"]`);
-      const { element, mesh } = sheet;
-      if (!element) continue;
-      const rect = element.getBoundingClientRect();
-      mesh.visible = phase !== 'departing' && rect.bottom > -80 && rect.top < height + 80;
-      if (!mesh.visible) continue;
-      const m = mesh.material.uniforms;
-      const key = `${element.dataset.print} ${Math.round(rect.width)} ${Math.round(rect.height)}`;
-      if (key !== sheet.key) {
-        sheet.key = key;
-        (m.uInk!.value as CanvasTexture | null)?.dispose();
-        m.uInk!.value = printReceipt(element, Math.min(window.devicePixelRatio || 1, 2) * 1.25);
-        element.dataset.drawn = 'true';
-      }
-      const place = m.uRect!.value as Vector4;
-      place.set(rect.left + rect.width / 2, rect.top + rect.height / 2, rect.width, rect.height);
-      (m.uWindow!.value as Vector2).set(width, height);
-      m.uUnit!.value = unit;
-      m.uBar!.value = [at.x, at.y, amount.value];
-      (u.uPaper!.value as Vector4).copy(place);
-      u.uShown!.value = 1;
-    }
-
+    amount.value = damp(amount.value as number, on, on ? 7 : 14, dt);
+    if (Math.abs(on - (amount.value as number)) > 0.01) stageLoop.poke();
+    room.uBar.value.set(at.x, at.y, (1.1 * scale) / unit, amount.value as number);
     lamp.position.set(position.x, position.y - 0.07 * scale, position.z + 0.02);
     lamp.scale.set(2.24 * scale, 110 * unit, 1);
     lamp.visible = amount.value > 0.004;
+
+    /* 4. Papers of the page. */
+    let shades = 0;
+    for (const sheet of sheets.sheets) {
+      if (!sheet.element?.isConnected)
+        sheet.element = document.querySelector<HTMLElement>(`[data-receipt="${sheet.id}"]`);
+      if (!sheet.element) continue;
+      const rect = sheet.element.getBoundingClientRect();
+      sheet.mesh.visible = !leaving && rect.bottom > -80 && rect.top < height + 80;
+      if (!sheet.mesh.visible) continue;
+      sheets.follow(sheet, rect);
+      if (shades < 2)
+        hall.uSheets.value[shades++]!.set(at0(rect.left, rect.width), at0(rect.top, rect.height), rect.width, rect.height);
+    }
+    for (; shades < 2; shades++) hall.uSheets.value[shades]!.set(0, -1e4, 1, 1);
+    hall.uShade.value.set(calm ? 0.35 : lerp(0.5, 0.72, view.desk), calm ? 0 : view.desk);
+    const { uDrawn, uWide, uCoin } = sheets.record;
+    uDrawn.value.forEach((_, i) => (uDrawn.value[i] = desk.drawn[i] ?? 0));
+    uWide.value = width < 1024 ? 0 : 1;
+    const coin = director.shape === 'coin' && placeOf('ledgerly-pen') ? 1 : 0;
+    uCoin.value.set(at.x, at.y, (0.92 * scale) / unit, damp(uCoin.value.w, coin, 6, dt));
+
+    /* 5. The claims, as piles that can be chosen, and the piles under what was learned. */
+    const level = damp(motion.settled, desk.level, 4.5, dt);
+    motion.settled = Math.abs(level - desk.level) < 0.002 ? desk.level : level;
+    motion.review = damp(motion.review, desk.review ? 1 : 0, 5, dt);
+    if (motion.settled !== desk.level || Math.abs(motion.review - Number(desk.review)) > 0.01) stageLoop.poke();
+    const { uPiles, uForms, uMoods } = stacks.uniforms;
+    let any = false;
+    for (let i = 0; i < STACKS; i++) {
+      const place = placeOf(`ledgerly-stack-${i}`);
+      const rect = place?.getBoundingClientRect();
+      const pile = uPiles.value[i]!;
+      if (!place || !rect || rect.width === 0 || rect.bottom < -160 || rect.top > height + 40) {
+        pile.set(0, 0, 0, 0);
+        continue;
+      }
+      any = true;
+      if (!place.dataset.drawn) place.dataset.drawn = 'true';
+      const claim = i < SAMPLES.length;
+      const deep = claim ? rect.width * 0.86 : Math.min(rect.width * 0.4, 150);
+      /* The foot of the pile stands where the lower edge of its front is. */
+      pile.set(rect.left + rect.width / 2, rect.bottom - deep * 0.23, rect.width, Math.max(rect.height - deep * 0.46, 3));
+      const mood = uMoods.value[i]!;
+      if (claim) {
+        const sample = SAMPLES[i]!;
+        const chosen = desk.chosen === i;
+        const hand = motion.hands[i]!;
+        const target = desk.pressed === i ? -0.35 : desk.hover === i ? 1 : chosen && desk.reading ? 0.7 : 0;
+        const loose = calm ? 0 : hand.step(target, dt);
+        if (Math.abs(target - loose) > 0.01 || Math.abs(hand.velocity) > 0.05) stageLoop.poke();
+        motion.lights[i] = damp(motion.lights[i]!, chosen ? 1 : desk.hover === i ? 0.62 : 0.16, 9, dt);
+        const limit = (LIMITS[sample.category] / sample.total) * pile.w;
+        const over = sample.total > LIMITS[sample.category] ? 1 : 0.55;
+        uForms.value[i]!.set(deep, 5.4, 0.42 + (i - 1) * 0.12, sample.total > LIMITS[sample.category] ? limit : pile.w * 0.5);
+        mood.set(motion.lights[i]!, chosen ? motion.settled : 0, chosen ? motion.review * over * (1 - motion.settled) : 0, loose);
+      } else {
+        uForms.value[i]!.set(deep, clamp(pile.w / 46, 5.6, 12), 0.05 * (i - 4), 0);
+        mood.set(0.5, 0, 0, 0);
+      }
+    }
+    stacks.mesh.visible = stacks.feet.visible = any && !leaving;
+
+    /* 6. The chart line on the front row, and the one on which the last entries stand. */
+    drawFront(chart, view, motion.arrived, scroll, height, width);
+    chart.uniforms.uPen.value.set(
+      width * lerp(-0.1, 1.3, calm ? 1 : smoothstep(0.35, 1, motion.arrived)),
+      1e5,
+      calm ? -1e4 : ((time * 190) % (width * 2.4)) - 200,
+      motion.arrived * (1 - progressBetween(scroll, height * 0.35, height * 0.75)) * 0.9,
+    );
+    chart.mesh.visible = !leaving && chart.uniforms.uPen.value.w > 0.01;
+    const treads = [3, 4, 5].flatMap((i) => {
+      const pile = uPiles.value[i]!;
+      const deep = uForms.value[i]!.x;
+      return pile.z > 0 ? [[pile.x - pile.z / 2, pile.x + pile.z / 2, pile.y - pile.w + deep * 0.23] as const] : [];
+    });
+    steps.mesh.visible = !leaving && !narrow && treads.length === 3 && treads[0]![2] > treads[2]![2];
+    if (steps.mesh.visible) {
+      const [a, b, c] = treads as [(typeof treads)[0], (typeof treads)[0], (typeof treads)[0]];
+      steps.draw([[-60, b[0], a[2]], [b[0], c[0], b[2]], [c[0], width + 60, c[2]]]);
+      const come = calm ? 1 : progressBetween(scroll, marks.entries - height * 0.75, marks.entries - height * 0.05);
+      steps.uniforms.uPen.value.set(lerp(-60, width * 1.06, come), c[0] + (c[1] - c[0]) * 0.34, calm ? -1e4 : ((time * 230) % (width * 2)) - 200, motion.arrived);
+    }
+
+    /* 7. Everything that happens to a claim runs through the hall as a ring of light. */
+    if (motion.events !== desk.events) {
+      motion.events = desk.events;
+      motion.ring = 0;
+      const from = placeOf(`ledgerly-stack-${desk.chosen}`)?.getBoundingClientRect();
+      wave.uWave.value.set(from ? from.left + from.width / 2 : at.x, from ? from.bottom : at.y, 0, 0);
+      wave.uWaveTone.value.copy(desk.refused || (desk.review && desk.level === 0) ? AMBER : GREEN);
+    }
+    motion.ring = Math.min(motion.ring + dt / 1.5, 9);
+    wave.uWave.value.z = 60 + (1 - (1 - clamp(motion.ring)) ** 2) * Math.max(width, height) * 1.1;
+    wave.uWave.value.w = calm ? 0 : clamp(1 - motion.ring) * clamp(motion.ring * 12);
+    if (motion.ring < 1) stageLoop.poke(200);
+
+    /* 8. Scraps in the air. */
+    const s = slips.uniforms;
+    s.uScrolled.value = scroll;
+    s.uCalm.value = calm ? 1 : 0;
+    s.uSmall.value = narrow ? 0.62 : Math.min(width / 1440, 1.25);
+    s.uHand.value.set(follows ? pointer.clientX : -1e4, follows ? pointer.clientY : -1e4);
+    s.uShown.value = leaving ? 0 : motion.arrived;
+    slips.far.visible = s.uShown.value > 0.02;
+    slips.near.visible = slips.far.visible && tier !== 'low' && !narrow;
+    stageLoop.hold('ledgerly', root.visible && !calm && phase === 'idle' && scroll < marks.end);
   });
 
-  return <primitive object={world.root} />;
+  return (
+    <>
+      <Backdrop name="ledgerly" fragment={HALL} uniforms={world.hall} />
+      <primitive object={world.root} dispose={null} />
+    </>
+  );
+}
+
+const at0 = (start: number, size: number): number => start + size / 2;
+/** Copy asks for more or less room around it with the value of `data-hush`, in pixels. */
+const getHush = (element: HTMLElement): string => element.dataset.hush || '0';
+
+/** Follow the tops of the front row, exactly where the piles are drawn. */
+function drawFront(
+  line: ReturnType<typeof createLine>,
+  view: { desk: number },
+  arrived: number,
+  scroll: number,
+  height: number,
+  width: number,
+): void {
+  if (view.desk > 0.9 || scroll > height * 0.8) return;
+  const [sin, cos, eye, along] = room.uEye.value.toArray() as [number, number, number, number];
+  const { step, z, heights } = FRONT;
+  const project = (x: number, y: number, depth: number): [number, number, number] => {
+    const v = [x - room.uAside.value, y - eye, depth - along] as const;
+    const d = -sin * v[1] - cos * v[2];
+    return [
+      width / 2 + ((v[0] * FOCUS) / d) * (height / 2),
+      height / 2 - (((cos * v[1] - sin * v[2]) * FOCUS) / d) * (height / 2),
+      d,
+    ];
+  };
+  const front = z + 0.6;
+  line.draw(
+    heights.map((tall, i) => {
+      const y = tall * room.uGrow.value + 0.012;
+      const [from] = project(frontAt(i) - step / 2, y, front);
+      const [to, top, d] = project(frontAt(i) + step / 2, y, front);
+      if (i === 0) line.uniforms.uDepth.value = 0.9999 - 0.0139 / d;
+      return [from, to, top] as const;
+    }),
+  );
+  void arrived;
 }

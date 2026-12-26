@@ -48,16 +48,17 @@ function Description({
   );
 }
 
-function List({ clusters, projectNames }: SkillsPageProps) {
+/** On a phone only the first group is open, so all six can be seen at once. */
+function List({ clusters, projectNames, folded = false }: SkillsPageProps & { folded?: boolean }) {
   const skills = clusters.flatMap((group) => group.items);
   return (
     <div className={s.list}>
-      {clusters.map((group) => (
-        <section key={group.slug}>
-          <header>
+      {clusters.map((group, i) => (
+        <details key={group.slug} open={!folded || i === 0}>
+          <summary>
             <h2>{group.name}</h2>
             <p>{group.summary}</p>
-          </header>
+          </summary>
           <ul role="list">
             {group.items.map((skill) => (
               <li key={skill.id}>
@@ -67,7 +68,7 @@ function List({ clusters, projectNames }: SkillsPageProps) {
               </li>
             ))}
           </ul>
-        </section>
+        </details>
       ))}
     </div>
   );
@@ -248,7 +249,7 @@ export function SkillsPage(props: SkillsPageProps) {
               </noscript>
             </>
           ) : (
-            <List {...props} />
+            <List {...props} folded={mobile} />
           )}
         </section>
       ) : null}

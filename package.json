@@ -24,6 +24,7 @@
     "db:generate": "node --conditions=react-server node_modules/drizzle-kit/bin.cjs generate",
     "db:migrate": "tsx --conditions=react-server scripts/db-migrate.ts",
     "db:seed": "tsx --conditions=react-server scripts/db-seed.ts",
+    "stats:snapshot": "tsx --conditions=react-server scripts/stats-snapshot.ts",
     "owner:create": "tsx --conditions=react-server scripts/owner.ts create",
     "owner:password": "tsx --conditions=react-server scripts/owner.ts password",
     "backup": "tsx --conditions=react-server scripts/backup.ts",

@@ -2,15 +2,24 @@
 
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
-import type { Group, Mesh, Object3D, Texture, WebGLRenderer } from 'three';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type {
+  Camera,
+  Group,
+  Material,
+  Mesh,
+  Object3D,
+  Scene,
+  ShaderMaterial,
+  Texture,
+  WebGLRenderer,
+} from 'three';
 import type { ShapeId } from './metal/glsl/shapes';
 import type { VolumeBaker } from './metal/VolumeBaker';
 import { placeOf, readRect } from './runtime/anchors';
 import { frameInfo } from './runtime/frame';
 import { stageLoop } from './runtime/loop';
 import { clearProgress, setProgress } from './runtime/progress';
+import { watchRegion } from './runtime/scroll';
 import { stage } from './runtime/stage';
 
 export { getProgress, setProgress } from './runtime/progress';
@@ -38,18 +47,37 @@ export function useContinuous(reason: string, on = true): void {
   }, [reason, on]);
 }
 
-const retained = new WeakSet<object>();
+const kept = new WeakSet<object>();
 
-/** Hold on to compiled programs when the last material using them goes, so a second visit costs nothing. */
-function retainPrograms(gl: WebGLRenderer, root: Object3D): void {
+/**
+ * Keep compiled programs when the last material that uses them goes, so a second visit costs nothing.
+ *
+ * It is not enough to hold on to the program itself. three.js finds it again by the id of its source, and forgets
+ * that id together with the last material: every visit would compile a new copy while the old ones pile up. So every
+ * program gets a twin of its material that is never drawn, holds no pictures and is never disposed.
+ */
+export function keepPrograms(gl: WebGLRenderer, root: Object3D, camera: Camera, scene: Scene): void {
+  const programOf = (material: Material): object | undefined =>
+    (gl.properties.get(material) as { currentProgram?: object }).currentProgram;
   root.traverse((node) => {
-    const { material } = node as Mesh;
-    if (!material) return;
-    for (const item of Array.isArray(material) ? material : [material]) {
-      const program = (gl.properties.get(item) as { currentProgram?: { usedTimes: number } }).currentProgram;
-      if (!program || retained.has(program)) continue;
-      retained.add(program);
-      program.usedTimes++;
+    const mesh = node as Mesh;
+    const own = mesh.material;
+    if (!own) return;
+    for (const material of Array.isArray(own) ? own : [own]) {
+      const program = programOf(material);
+      if (!program || kept.has(program)) continue;
+      kept.add(program);
+      const twin = material.clone() as ShaderMaterial;
+      if (twin.uniforms) twin.uniforms = {};
+      const only = {
+        traverse: (visit: (object: Object3D) => void) => visit(mesh),
+        traverseVisible: () => {},
+      } as unknown as Object3D;
+      mesh.material = twin;
+      gl.compile(only, camera, scene);
+      mesh.material = own;
+      if (process.env.NODE_ENV !== 'production' && programOf(twin) !== program)
+        console.warn(`The program of "${material.name}" will be compiled again on the next visit.`);
     }
   });
 }
@@ -72,7 +100,7 @@ export function useCompiled(
     let live = true;
     ready.current = false;
     const compiling = gl.compileAsync(object, camera, scene);
-    retainPrograms(gl, object);
+    keepPrograms(gl, object, camera, scene);
     compiling
       .then(() => {
         if (!live) return;
@@ -152,22 +180,12 @@ export function useScrollProgress(
   useEffect(() => {
     const node = element.current;
     if (!node) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const trigger = ScrollTrigger.create({
-      trigger: node,
-      start,
-      end,
-      onUpdate: (self) => {
-        setProgress(name, self.progress);
-        listener.current?.(self.progress);
-      },
-      onRefresh: (self) => {
-        setProgress(name, self.progress);
-        listener.current?.(self.progress);
-      },
+    const release = watchRegion(node, start, end, (progress) => {
+      setProgress(name, progress);
+      listener.current?.(progress);
     });
     return () => {
-      trigger.kill();
+      release();
       clearProgress(name);
     };
   }, [name, element, start, end]);

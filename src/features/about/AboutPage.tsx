@@ -128,7 +128,7 @@ export function AboutPage({ profile, availability }: Props) {
       </h2>
       <p className={s.intro}>{profile.introduction}</p>
       <Chapters story={profile.story} />
-      <blockquote>“{profile.motto}”</blockquote>
+      <blockquote data-part="motto">“{profile.motto}”</blockquote>
     </div>
   );
 }
