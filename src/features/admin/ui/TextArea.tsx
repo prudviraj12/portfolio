@@ -5,7 +5,10 @@ import { cx } from './cx';
 import { useFieldLink } from './Field';
 import styles from './TextArea.module.css';
 
-export interface TextAreaProps extends Omit<ComponentProps<'textarea'>, 'value' | 'defaultValue' | 'children'> {
+export interface TextAreaProps extends Omit<
+  ComponentProps<'textarea'>,
+  'value' | 'defaultValue' | 'children'
+> {
   value: string;
   /** Shorthand for `onChange` when only the text matters. */
   onValue?: (value: string) => void;

@@ -30,4 +30,6 @@ export const ChevronIcon = () => <Sign d="m7 10 5 5 5-5" />;
 export const InfoIcon = () => <Sign d="M12 11v5.5M12 7.6v.2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />;
 export const SuccessIcon = () => <Sign d="m8 12.3 2.7 2.7L16 9.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />;
 export const WarningIcon = () => <Sign d="M12 10v4.5M12 17.3v.1M12 3.8 2.8 19.7h18.4L12 3.8Z" />;
-export const ErrorIcon = () => <Sign d="M12 7.5v5.5M12 16.3v.1M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3L8.3 3Z" />;
+export const ErrorIcon = () => (
+  <Sign d="M12 7.5v5.5M12 16.3v.1M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3L8.3 3Z" />
+);

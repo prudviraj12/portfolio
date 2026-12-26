@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import type { Profile, SiteCopy } from '@/content/schema';
 import { Silhouette } from '@/components/Silhouette';
 import { SECTIONS } from '@/components/shell/sections';
@@ -16,7 +17,17 @@ export function HomePage({ profile, copy }: { profile: Profile; copy: SiteCopy['
           {profile.greeting}
         </h1>
         <p className={styles.fullName}>{profile.fullName}</p>
-        <p className={styles.roles}>{profile.roles.join(' · ')}</p>
+        <p className={styles.roles}>
+          {profile.roles.map((role, i) => (
+            <Fragment key={role}>
+              {i > 0 ? ' ' : null}
+              <span className={styles.role}>
+                {role}
+                {i < profile.roles.length - 1 ? ' ·' : null}
+              </span>
+            </Fragment>
+          ))}
+        </p>
       </div>
 
       <div className={styles.sculpture}>

@@ -1,0 +1,215 @@
+.paper {
+  --ink: #0a1424;
+  --quiet: #4a5872;
+  --ink-line: rgb(10 20 36 / 0.14);
+  --focus: #0b57d0;
+  --danger: #b3131f;
+  color-scheme: light;
+  position: relative;
+  z-index: 1;
+  padding-bottom: var(--gap-l);
+  border-radius: 0 0 var(--radius-l) var(--radius-l);
+  background: #fff;
+  color: var(--ink);
+}
+.paper ::selection {
+  background: #cfe0ff;
+  color: #0a1424;
+}
+
+.problem {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap-m) var(--gap-l);
+  padding: var(--gap-l) var(--gutter) var(--gap-xl);
+}
+.problem p {
+  max-width: 24em;
+  font-size: clamp(1.25rem, 1.95vw, 1.85rem);
+  line-height: 1.36;
+  letter-spacing: -0.014em;
+}
+
+.build {
+  padding: 0 var(--gutter) var(--gap-xl);
+}
+.build h2 {
+  margin-bottom: var(--gap-m);
+  font-size: var(--text-display);
+  letter-spacing: var(--track-display);
+}
+.build h2 span {
+  display: block;
+}
+.explained {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap-l);
+  margin-top: var(--gap-l);
+}
+.prose {
+  display: grid;
+  align-content: start;
+  gap: 1.1rem;
+  max-width: 36rem;
+  font-size: var(--text-lead);
+}
+.stack div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr);
+  gap: 0 1.5rem;
+  padding-block: 0.85rem;
+  border-top: 1px solid var(--ink-line);
+}
+.stack div:last-child {
+  border-bottom: 1px solid var(--ink-line);
+}
+.stack dt {
+  font-weight: 560;
+}
+.stack dd {
+  color: var(--quiet);
+}
+
+.evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+  gap: var(--gap-m) var(--gap-l);
+  padding: 0 var(--gutter) var(--gap-xl);
+}
+.evidence h2 {
+  grid-column: 1 / -1;
+  font-size: var(--text-title);
+}
+.lead {
+  align-self: end;
+}
+.number {
+  margin-left: -0.05em;
+  font-size: clamp(4.25rem, 10.4vw, 11rem);
+  line-height: 0.9;
+  font-weight: 560;
+  letter-spacing: -0.06em;
+}
+.figure {
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
+}
+.lead .figure {
+  margin-top: 1.25rem;
+  max-width: 30rem;
+}
+.figure strong {
+  font-size: 1.25rem;
+  letter-spacing: -0.012em;
+}
+.figure span {
+  color: var(--quiet);
+}
+.figure b {
+  font-size: var(--text-title);
+  line-height: 1.05;
+  font-weight: 560;
+  letter-spacing: var(--track-title);
+}
+.chart {
+  align-self: end;
+}
+.chart > svg {
+  width: 100%;
+  height: auto;
+}
+.rated {
+  fill: #1f5eff;
+}
+.review {
+  fill: none;
+  stroke: #1f5eff;
+  stroke-width: 2.5;
+}
+.missed {
+  fill: none;
+  stroke: #e4212f;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.chart ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.75rem;
+  margin-top: 1.25rem;
+}
+.chart li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.meaning {
+  padding-top: var(--gap-m);
+}
+.meaning p {
+  max-width: 24em;
+  font-size: var(--text-heading);
+  line-height: 1.24;
+  letter-spacing: var(--track-heading);
+  font-weight: 520;
+}
+.rest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap-m) var(--gap-l);
+  padding-top: var(--gap-m);
+}
+.source {
+  color: var(--quiet);
+}
+
+.lessons {
+  display: grid;
+  grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
+  gap: var(--gap-m) var(--gap-l);
+  padding: 0 var(--gutter);
+}
+.lessons h2 {
+  font-size: var(--text-heading);
+}
+.lessons article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem var(--gap-m);
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--ink-line);
+}
+.lessons article:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.lessons h3 {
+  font-size: var(--text-heading);
+  letter-spacing: var(--track-heading);
+}
+
+@media (max-width: 64rem) {
+  .evidence,
+  .lessons,
+  .explained {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .number {
+    font-size: clamp(4.5rem, 21vw, 12rem);
+  }
+}
+@media (max-width: 47.99rem) {
+  .problem {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stack div,
+  .lessons article,
+  .rest {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chart ul {
+    flex-direction: column;
+  }
+}

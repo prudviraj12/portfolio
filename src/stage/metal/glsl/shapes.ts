@@ -249,6 +249,28 @@ float map(vec3 p) {
   return extrude(sdRect(p.xy, vec2(1.02, 0.643), 0.09), p.z, 0.045, 0.03);
 }`,
 
+  /** Ledgerly. The coin seen edge-on, stretched into the bar of a scanner. */
+  bar: /* glsl */ `
+float map(vec3 p) {
+  return sdCapsule(p * vec3(1.0, 1.0, 0.8), vec3(-1.06, 0.0, 0.0), vec3(1.06, 0.0, 0.0), 0.062);
+}`,
+
+  /** Digital Xerox. The flying sheet, settled flat before it becomes paper. */
+  page: /* glsl */ `
+float map(vec3 p) {
+  return extrude(sdRect(p.xy, vec2(0.74, 1.04), 0.035), p.z, 0.042, 0.03);
+}`,
+
+  /** Education. A closed hardcover with a rounded spine on the left and a block of pages. */
+  tome: /* glsl */ `
+float map(vec3 p) {
+  float bow = 0.07 * (1.0 - sat(p.z * p.z / 0.05));
+  float cover = sdBox(p + vec3(bow * step(p.x, -0.5) * 0.6, 0.0, 0.0), vec3(0.76, 1.04, 0.20), 0.05);
+  float pages = sdBox(p - vec3(0.10, 0.0, 0.0), vec3(0.76, 0.985, 0.135), 0.03);
+  float inside = sdBox(p - vec3(0.24, 0.0, 0.0), vec3(0.86, 1.30, 0.142), 0.02);
+  return min(smax(cover, -inside, 0.025), pages);
+}`,
+
   /** Contact, resolved. */
   globe: /* glsl */ `
 float map(vec3 p) { return length(p) - 0.86; }`,

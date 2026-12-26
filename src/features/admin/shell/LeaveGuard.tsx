@@ -8,7 +8,13 @@ import { ConfirmDialog, hasUnsavedChanges } from '../ui';
 function destinationOf(event: MouseEvent): string | null {
   const plain = event.button === 0 && !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
   const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
-  if (!plain || event.defaultPrevented || !link || link.target === '_blank' || link.hasAttribute('download')) {
+  if (
+    !plain ||
+    event.defaultPrevented ||
+    !link ||
+    link.target === '_blank' ||
+    link.hasAttribute('download')
+  ) {
     return null;
   }
   const { origin, pathname, search, hash } = new URL(link.href);

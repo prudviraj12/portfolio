@@ -1,5 +1,7 @@
 .repeater {
   display: grid;
+  /* Not `auto`: a long name inside would make the whole list wider than a phone. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   min-width: 0;
 }
@@ -25,13 +27,10 @@
 
 .list {
   display: grid;
-  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
 }
 .line {
   gap: 0.75rem;
-}
-.entry {
-  min-width: 0;
 }
 .buttons {
   display: flex;
@@ -50,6 +49,7 @@
 /* Several fields per entry: a heading row, then the fields. */
 .block .entry {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   padding-block: 0.75rem 1.5rem;
   border-top: 1px solid var(--line);
@@ -95,5 +95,6 @@
 @media (max-width: 35.99rem) {
   .line .entry {
     grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.25rem;
   }
 }

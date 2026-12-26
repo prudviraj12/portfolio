@@ -14,8 +14,9 @@ import { describeDatabaseError } from '../db/errors';
 import { contentEntry } from '../db/schema';
 import type { Database } from '../db/types';
 import { withoutBrokenReferences } from './references';
+import { seedTextOf } from './seed';
 
-type Row = Pick<typeof contentEntry.$inferSelect, 'kind' | 'slug' | 'draft' | 'published'>;
+type Row = Pick<typeof contentEntry.$inferSelect, 'kind' | 'slug' | 'origin' | 'draft' | 'published'>;
 
 /** Which stored texts may be shown, best one first. */
 type Choose = (row: Row) => unknown[];
@@ -48,17 +49,27 @@ const cache = (store[Symbol.for('portfolio.published-content')] ??= {
 /** Entries already complained about, so that one broken row does not fill the log. */
 const reported = new Set<string>();
 
+function report(row: Row, consequence: string): void {
+  const name = `${row.kind} "${row.slug}"`;
+  if (reported.has(name)) return;
+  reported.add(name);
+  console.warn(`[content] The stored text of ${name} does not fit the current format. ${consequence}`);
+}
+
+/**
+ * The best text of a row that fits its schema. An entry the owner never touched may have been stored by an older
+ * version of the site, so its place is taken by the text this version comes with.
+ */
 function parse<K extends ContentKind>(kind: K, row: Row, choose: Choose): ContentOf<K> | null {
-  for (const candidate of choose(row)) {
-    if (candidate === null || candidate === undefined) continue;
+  const candidates = choose(row).filter((candidate) => candidate !== null);
+  for (const candidate of candidates) {
     const result = CONTENT_SCHEMAS[kind].safeParse(candidate);
     if (result.success) return result.data as ContentOf<K>;
-    const name = `${kind} "${row.slug}"`;
-    if (!reported.has(name))
-      console.warn(`[content] Skipped ${name}: its stored text does not fit the current format.`);
-    reported.add(name);
   }
-  return null;
+  if (candidates.length === 0) return null;
+  const seedText = row.origin === 'seed' ? seedTextOf(kind, row.slug) : null;
+  report(row, seedText === null ? 'It is left out.' : 'The starting text is shown instead.');
+  return seedText as ContentOf<K> | null;
 }
 
 function assemble(rows: Row[], choose: Choose): SiteContent {
@@ -88,6 +99,7 @@ function readRows(db: Database): Promise<Row[]> {
     .select({
       kind: contentEntry.kind,
       slug: contentEntry.slug,
+      origin: contentEntry.origin,
       draft: contentEntry.draft,
       published: contentEntry.published,
     })

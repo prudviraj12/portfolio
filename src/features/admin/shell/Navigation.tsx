@@ -3,8 +3,9 @@
 import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useId } from 'react';
+import { cx } from '../ui';
 import { NewTabIcon } from '../ui/icons';
-import styles from './AdminShell.module.css';
+import styles from './Navigation.module.css';
 import { currentEntry, INBOX_PATH, NAVIGATION } from './places';
 import { SignOutButton } from './SignOutButton';
 
@@ -13,13 +14,19 @@ function Pending() {
   return <span className={styles.pending} data-on={pending || undefined} aria-hidden="true" />;
 }
 
+interface NavigationProps {
+  unreadMessages: number | undefined;
+  /** Side by side instead of one below the other. */
+  columns?: boolean;
+}
+
 /** The list of places. Used in the sidebar and in the menu, of which only one is ever visible. */
-export function Navigation({ unreadMessages }: { unreadMessages: number | undefined }) {
+export function Navigation({ unreadMessages, columns = false }: NavigationProps) {
   const id = useId();
   const pathname = usePathname();
   const current = currentEntry(pathname);
   return (
-    <nav aria-label="Dashboard" className={styles.groups}>
+    <nav aria-label="Dashboard" className={cx(styles.groups, columns && styles.columns)}>
       {NAVIGATION.map((group, index) => (
         <div key={group.label ?? 'start'} className={styles.group}>
           {group.label && (
@@ -59,7 +66,7 @@ export function Navigation({ unreadMessages }: { unreadMessages: number | undefi
 export function Account({ email }: { email: string }) {
   return (
     <div className={styles.account}>
-      <p className={styles.email}>
+      <p className={styles.email} title={email}>
         <span className="visually-hidden">Signed in as </span>
         {email}
       </p>

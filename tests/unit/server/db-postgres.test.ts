@@ -1,5 +1,6 @@
 import { PGlite } from '@electric-sql/pglite';
 import { createPgConfig } from '@electric-sql/pglite/node-postgres';
+import type * as Pg from 'pg';
 import type { ClientConfig, PoolConfig } from 'pg';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { openPostgres } from '@/server/db/drivers';
@@ -13,18 +14,28 @@ import { contentEntry } from '@/server/db/schema';
  */
 let server: PGlite;
 
+/** A connection to the PGlite above, in the form `pg` expects. */
+function localConnection(): object {
+  const config = createPgConfig(server);
+  const { connection } = config;
+  const parse = connection.parse.bind(connection);
+  /* `pg` passes its value parsers here, while the adapter expects a list and stops working. */
+  connection.parse = (query: object) => parse({ ...query, types: undefined });
+  return { ...config, connectionString: undefined };
+}
+
 vi.mock('pg', async (importOriginal) => {
-  const pg = await importOriginal<typeof import('pg')>();
+  const pg = await importOriginal<typeof Pg>();
   return {
     ...pg,
     Pool: class extends pg.Pool {
       constructor(config: PoolConfig) {
-        super({ ...config, connectionString: undefined, ...createPgConfig(server) } as PoolConfig);
+        super({ ...config, ...localConnection() } as PoolConfig);
       }
     },
     Client: class extends pg.Client {
       constructor(config: ClientConfig) {
-        super({ ...config, connectionString: undefined, ...createPgConfig(server) } as ClientConfig);
+        super({ ...config, ...localConnection() } as ClientConfig);
       }
     },
   };

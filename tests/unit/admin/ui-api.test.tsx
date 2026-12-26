@@ -16,7 +16,7 @@ import {
   SESSION_ENDED_EVENT,
   signInPath,
   useUnsavedChanges,
-} from '../../../src/features/admin/ui';
+} from '@/features/admin/ui';
 
 const answer = (body: unknown, init: ResponseInit = {}): Response =>
   new Response(typeof body === 'string' ? body : JSON.stringify(body), {
@@ -57,7 +57,12 @@ describe('adminApi', () => {
     await expect(adminApi.put('/content/project/ledgerly', { version: 3 })).resolves.toEqual({ version: 4 });
     const { url, init, headers } = sent();
     expect(url).toBe('/api/admin/content/project/ledgerly');
-    expect(init).toMatchObject({ method: 'PUT', body: '{"version":3}', credentials: 'same-origin', cache: 'no-store' });
+    expect(init).toMatchObject({
+      method: 'PUT',
+      body: '{"version":3}',
+      credentials: 'same-origin',
+      cache: 'no-store',
+    });
     expect(headers.get('Content-Type')).toBe('application/json');
   });
 
@@ -79,7 +84,13 @@ describe('adminApi', () => {
   it('turns the error format of the server into something a form can use', async () => {
     send.mockResolvedValue(
       answer(
-        { error: { code: 'invalid', message: 'Some fields need attention.', fields: { 'links.0.url': 'Use https.', odd: 3 } } },
+        {
+          error: {
+            code: 'invalid',
+            message: 'Some fields need attention.',
+            fields: { 'links.0.url': 'Use https.', odd: 3 },
+          },
+        },
         { status: 422 },
       ),
     );
@@ -110,7 +121,12 @@ describe('adminApi', () => {
   it('checks the answer when asked to', async () => {
     send.mockResolvedValue(answer({ unread: 'many' }));
     const parse = (data: unknown): number => {
-      if (typeof data !== 'object' || data === null || !('unread' in data) || typeof data.unread !== 'number') {
+      if (
+        typeof data !== 'object' ||
+        data === null ||
+        !('unread' in data) ||
+        typeof data.unread !== 'number'
+      ) {
         throw new TypeError('unread is not a number');
       }
       return data.unread;
@@ -139,11 +155,15 @@ describe('adminApi', () => {
   it('goes to the sign-in page when the session is over, and remembers the way back', async () => {
     send.mockResolvedValue(answer({ error: { code: 'signed-out', message: 'No.' } }, { status: 401 }));
     expect((await failure(adminApi.get('/messages'))).code).toBe('signed-out');
-    expect(assign).toHaveBeenCalledExactlyOnceWith('/admin/sign-in?next=%2Fadmin%2Fmessages%3Fstatus%3Dunread');
+    expect(assign).toHaveBeenCalledExactlyOnceWith(
+      '/admin/sign-in?next=%2Fadmin%2Fmessages%3Fstatus%3Dunread',
+    );
   });
 
   it('takes a refused sign-in for what it is and stays on the page', async () => {
-    const body = { error: { code: 'wrong-sign-in', message: 'The email address or the password is not right.' } };
+    const body = {
+      error: { code: 'wrong-sign-in', message: 'The email address or the password is not right.' },
+    };
     send.mockResolvedValue(answer(body, { status: 401 }));
     const credentials = { email: 'owner@example.test', password: 'not the password' };
     const error = await failure(authApi.post('/sign-in/email', credentials));
@@ -185,18 +205,20 @@ describe('adminApi', () => {
 
 describe('describeError', () => {
   it('shows only sentences that were written for the owner', () => {
-    expect(describeError(new ApiError({ status: 409, code: 'conflict', message: 'Changed elsewhere.' }))).toBe(
-      'Changed elsewhere.',
-    );
+    expect(
+      describeError(new ApiError({ status: 409, code: 'conflict', message: 'Changed elsewhere.' })),
+    ).toBe('Changed elsewhere.');
     expect(describeError(new TypeError('x is undefined'))).not.toContain('undefined');
   });
 });
 
 describe('return path', () => {
-  it.each(['/admin', '/admin/messages', '/admin/content/project/opd-triage', '/admin/messages?status=unread&page=2'])(
-    'accepts %s',
-    (path) => expect(safeReturnPath(path)).toBe(path),
-  );
+  it.each([
+    '/admin',
+    '/admin/messages',
+    '/admin/content/project/opd-triage',
+    '/admin/messages?status=unread&page=2',
+  ])('accepts %s', (path) => expect(safeReturnPath(path)).toBe(path));
 
   it.each([
     'https://example.test/admin',

@@ -3,7 +3,8 @@ import type { OpenStorage } from './types';
 
 export type StorageSlot =
   | { state: 'idle' }
-  | { state: 'opening'; attempt: Promise<OpenStorage | null> }
+  /** `failedBefore` is the reason of the previous failure, or null when this is the first attempt. */
+  | { state: 'opening'; attempt: Promise<OpenStorage | null>; failedBefore: string | null }
   | { state: 'open'; storage: OpenStorage }
   | { state: 'failed'; reason: string; retryAt: number }
   | { state: 'closed' };

@@ -4,8 +4,10 @@ import { useId, type ComponentProps, type ReactNode } from 'react';
 import { cx } from './cx';
 import styles from './Switch.module.css';
 
-export interface SwitchProps
-  extends Omit<ComponentProps<'input'>, 'type' | 'role' | 'size' | 'checked' | 'defaultChecked' | 'children'> {
+export interface SwitchProps extends Omit<
+  ComponentProps<'input'>,
+  'type' | 'role' | 'size' | 'checked' | 'defaultChecked' | 'children'
+> {
   label: ReactNode;
   hint?: ReactNode;
   checked: boolean;

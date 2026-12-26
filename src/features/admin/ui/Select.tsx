@@ -12,8 +12,10 @@ export interface SelectOption<Value extends string = string> {
   disabled?: boolean;
 }
 
-export interface SelectProps<Value extends string>
-  extends Omit<ComponentProps<'select'>, 'value' | 'defaultValue' | 'children' | 'multiple'> {
+export interface SelectProps<Value extends string> extends Omit<
+  ComponentProps<'select'>,
+  'value' | 'defaultValue' | 'children' | 'multiple'
+> {
   value: Value;
   /** For "nothing chosen", add an option with an empty value and a label such as "None". */
   options: readonly SelectOption<Value>[];

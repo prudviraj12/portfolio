@@ -35,6 +35,8 @@ export function Cursor() {
 
     const frame = (): void => {
       const dt = Math.min(gsap.ticker.deltaRatio() / 60, 0.05);
+      /* The control may have been removed by its own click. Look again at what lies under the pointer. */
+      if (hugging && !hugging.isConnected) consider(document.elementFromPoint(targetX, targetY));
       if (hugging) {
         const box = hugging.getBoundingClientRect();
         /* Magnetic: rests on the control, leaning a little towards the pointer. */
@@ -69,11 +71,8 @@ export function Cursor() {
       }
     };
 
-    const move = (event: PointerEvent): void => {
-      if (event.pointerType === 'touch') return;
-      targetX = event.clientX;
-      targetY = event.clientY;
-      const element = event.target instanceof Element ? event.target : null;
+    /** Decides what the ring should be over this element. */
+    const consider = (element: Element | null): void => {
       const control = element?.closest<HTMLElement>(TARGET) ?? null;
       const field = element?.closest('input, textarea, select, [contenteditable], [data-native-cursor]');
       const box = control?.getBoundingClientRect();
@@ -99,7 +98,23 @@ export function Cursor() {
           ? { width: 14, height: 14, radius: 7, opacity: 0 }
           : { width: size, height: size, radius: shape === 'cell' ? 4 : size / 2, opacity: 0.85 };
       }
+    };
+    const move = (event: PointerEvent): void => {
+      if (event.pointerType === 'touch') return;
+      targetX = event.clientX;
+      targetY = event.clientY;
+      consider(event.target instanceof Element ? event.target : null);
       wake();
+    };
+    /* While the page scrolls the pointer rests, but what lies under it changes. */
+    let looking = 0;
+    const scrolled = (): void => {
+      if (looking || targetX < 0) return;
+      looking = requestAnimationFrame(() => {
+        looking = 0;
+        consider(document.elementFromPoint(targetX, targetY));
+        wake();
+      });
     };
     const hide = (): void => {
       hugging = null;
@@ -114,14 +129,15 @@ export function Cursor() {
     window.addEventListener('pointermove', move, { passive: true });
     window.addEventListener('pointerdown', down, { passive: true });
     window.addEventListener('pointerup', move, { passive: true });
-    window.addEventListener('scroll', wake, { passive: true });
+    window.addEventListener('scroll', scrolled, { passive: true });
     document.documentElement.addEventListener('pointerleave', hide);
     return () => {
       gsap.ticker.remove(frame);
+      cancelAnimationFrame(looking);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerdown', down);
       window.removeEventListener('pointerup', move);
-      window.removeEventListener('scroll', wake);
+      window.removeEventListener('scroll', scrolled);
       document.documentElement.removeEventListener('pointerleave', hide);
     };
   }, []);

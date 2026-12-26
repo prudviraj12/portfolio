@@ -114,6 +114,66 @@ One canvas lives in the layout and survives navigation.
 Static mode (no WebGL2, data saver, low memory, or the visitor's own setting) shows rendered stills from
 `public/media/metal` and drawn silhouettes with the same links.
 
+## Building a page
+
+`/projects/opd-triage` is the reference: `src/features/projects/opd-triage` for the page, `src/scenes/opd-triage` for its
+scene, `simulation.ts` for rules that can be tested without a browser. What a page should be is in `ART_DIRECTION.md`.
+
+### Page and canvas
+
+The canvas is fixed behind the page. HTML is always in front of it. The page says where things are, the scene draws there.
+
+| Need | Use |
+| --- | --- |
+| The metal belongs here | `<StageAnchor id theme shape? scale? rotation? ground? priority? hidden? poster? className />`. Changing `shape` morphs it |
+| A scene draws here, without the metal | `<StageMarker id className />` |
+| Read a place in a scene | `placeOf(id)`, `readRect(element)`, `useAnchoredGroup(id, group, { fit, scale })` |
+| Scroll position of a region, 0 to 1 | Page: `useScrollProgress(name, ref, { start, end, onChange })`. Scene: `getProgress(name)` |
+| Code on every rendered frame | `useStageFrame(({ time, dt, width, height, unitsPerPixel }) => …)` |
+| Keep rendering, or render for a moment | `useContinuous(reason, on)`, `stageLoop.poke(ms)` |
+| Compile before drawing | `useCompiled(root, version?)`. Keep the object invisible until the flag is true |
+| A detailed object replaces the metal | `useTakeover({ shape, ready, wanted, how })` in `src/stage/takeover.ts` |
+| The metal dissolves with scrolling | `stage.dissolve = () => 0..1`, and `PEEL_GLSL` to know when each point opens |
+| Particles that start on a form | `useForm(shape)` and `SURFACE_GLSL`. Example: `src/scenes/achievements` |
+| A heartbeat or other swelling | `stage.pulse = (time) => amount`. Clear it when the scene unmounts |
+| Metal for ordinary meshes | `createChromeMaterial({ tint, rough, brushed, dome, mask, glow, doubleSide, transparent })` |
+| Opaque page areas | `data-stage-cover`, or `data-stage-cover="light"` on light ones, so the canvas rests and the dock stays readable |
+
+The plane `z = 0` matches CSS pixels exactly (`unitsPerPixel`). Scenes that mount before the metal exists must not assume
+`stage.director`. Everything a scene creates is disposed when it unmounts, and creating it twice must work, because
+React runs effects twice in development.
+
+When the visitor leaves, `stageState().phase` becomes `departing` and the metal is shown again in the same frame. A scene
+hides its own objects then. `useTakeover` does this for you.
+
+### Shaders
+
+Direct3D compiles slowly: it inlines every call and unrolls loops with constant bounds. Start loops at a runtime zero
+(`for (int i = int(min(uTime, 0.0)); …)`), sample in loops with `textureLod`, call `studio()` once per shader, and always
+compile through `useCompiled`. A shader that takes longer than a second to compile has to be split or simplified.
+
+### CSS
+
+- Every selector in a CSS Module needs a local class. A bare `[data-x]` fails the whole build.
+- Static mode: `:global(html:is([data-stage='static'], :not([data-stage]))) .thing`.
+- Reduced motion: `:global(html[data-motion='reduced']) .thing`. Transitions and animations are already shortened globally.
+- Light areas set `color-scheme: light` and their own `--ink`, `--quiet`, `--ink-line` and `--focus`.
+- Leave `var(--dock-space)` free at the bottom of anything that fills the window, and test 640 pixel high windows.
+
+### React
+
+- Never read `matchMedia`, storage or the window while rendering. Use `useStage((s) => s.motion === 'reduced')` and
+  `useMediaQuery(NARROW)`, which agree with the server first and update afterwards.
+- Scroll handlers write styles and custom properties directly. They do not set state on every frame.
+- Internal links are `StageLink`. Mark widgets that use the arrow keys with `data-keys`, or give them the matching role.
+- Pages and scenes are loaded per route: `VIEWS` in `src/features/projects/registry.tsx` and `SCENES` in
+  `src/stage/scenes.ts`.
+
+### Pictures
+
+`node scripts/posters/render.mjs` renders posters, link preview images and app icons from the live metal. Run it after
+changing a form or a light. Every other picture has its source or generator in `scripts` and an entry on `/credits`.
+
 ## Security headers
 
 `src/proxy.ts` sets a nonce-based Content Security Policy on every document. Inline scripts need the nonce, external

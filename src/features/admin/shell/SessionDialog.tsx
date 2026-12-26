@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { Button, ButtonLink, Dialog, DialogActions, SESSION_ENDED_EVENT, SIGN_IN_PATH } from '../ui';
 
 /**
- * Shown when a save fails because the session is over while the page still holds unsaved text. Going to the
- * sign-in page would throw that text away, so signing in happens in a second tab.
+ * Shown when the session is over while the page still holds unsaved text. Going to the sign-in page would throw
+ * that text away, so signing in happens in a second tab.
  */
 export function SessionDialog() {
   const [open, setOpen] = useState(false);
@@ -17,10 +17,16 @@ export function SessionDialog() {
   }, []);
 
   return (
-    <Dialog open={open} onClose={() => setOpen(false)} title="You have been signed out" alert describedBy="session-ended">
+    <Dialog
+      open={open}
+      onClose={() => setOpen(false)}
+      title="You have been signed out"
+      alert
+      describedBy="session-ended"
+    >
       <p id="session-ended">
-        The last change was not saved, but what you typed is still on this page. Sign in again in a new tab, then
-        come back here and save.
+        What you typed is still on this page, but it is not saved. Sign in again in a new tab, then come back
+        here and save.
       </p>
       <DialogActions>
         <Button onClick={() => setOpen(false)}>Back to the page</Button>

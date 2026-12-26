@@ -3,7 +3,7 @@ import { unstable_rethrow } from 'next/navigation';
 import type { NextRequest } from 'next/server';
 import { checkSession, type Owner } from '../auth/session';
 import { authStatus, describeMissing } from '../auth/status';
-import { describeDatabaseError, isConnectionError } from '../db/errors';
+import { describeFailure, isConnectionError } from '../db/errors';
 import { AppError } from './errors';
 import { assertSameOrigin } from './origin';
 import { problem } from './responses';
@@ -30,21 +30,11 @@ type Route<P> = (request: NextRequest, context: RouteContext<P>) => Promise<Resp
 
 const PRIVATE = 'private, no-store';
 
-/**
- * What the log may say about an unexpected error: its kind and the places in the code it went through. Messages
- * are left out, because they can quote the request or the parameters of a query.
- */
-function describe(error: unknown): string {
-  const stack = error instanceof Error ? (error.stack ?? '') : '';
-  const frames = stack.split('\n').filter((line) => /^\s*at\s/.test(line));
-  return [describeDatabaseError(error), ...frames.slice(0, 5)].join('\n');
-}
-
 function toProblem(error: unknown, request: Request): Response {
   if (error instanceof AppError) {
     return problem(error.status, error.code, error.message, error.fields, error.headers);
   }
-  console.error(`[api] ${request.method} ${new URL(request.url).pathname} failed: ${describe(error)}`);
+  console.error(`[api] ${request.method} ${new URL(request.url).pathname} failed: ${describeFailure(error)}`);
   if (isConnectionError(error)) {
     return problem(503, 'storage-unavailable', 'Storage did not answer. Try again in a moment.');
   }

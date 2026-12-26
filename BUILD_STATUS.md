@@ -6,7 +6,8 @@ Architecture contract: `docs/ARCHITECTURE.md`. Art direction contract: `docs/ART
 Status words used here: **working** (seen working in the running app), **locally tested** (automated or fixture test
 passed on this machine), **untested**, **awaiting configuration** (needs an owner credential or file).
 
-Last updated: 2026-12-26 15:20 IST. Milestone 1 nearly complete, milestone 2 in progress, milestone 4 being built in parallel.
+Last updated: 2026-12-26 16:00 IST. Milestones 1 and 2 done. Milestone 3: OPD Triage done, the other five projects being built.
+Milestone 4 being built in parallel.
 
 ## How to resume
 
@@ -37,23 +38,23 @@ Last updated: 2026-12-26 15:20 IST. Milestone 1 nearly complete, milestone 2 in 
 
 - [x] Routes: `/`, `/about`, `/projects`, `/projects/[slug]` x6, `/skills`, `/achievements`, `/education`, `/coding`, `/contact`
 - [x] Typed seed content (Zod schemas, data-driven copy, themes and animation settings)
-- [ ] Responsive HTML that works before and without the canvas
+- [x] Responsive HTML that works before and without the canvas
 - [x] Design tokens, local fonts with licence, glass controls
 - [x] Dock, full menu, header (PR monogram, availability, audio toggle), skip link, focus handling
-- [ ] No-WebGL and low-power path with original SVG silhouettes and equivalent links
-- [ ] Every direct URL and visible link verified
+- [x] No-WebGL and low-power path: rendered stills, original SVG silhouettes, equivalent links. Try it with `?stage=static`
+- [x] Every direct URL answers 200, unknown ones 404 (link crawl repeats in milestone 6)
 
 ## Milestone 2. Visual prototype
 
 - [x] Metal engine: baked volumes, morph, liquid bridge, interruption, reversal (cold shader compile 0.8 s, off the main thread)
 - [x] First visit intro: droplets, PR, idle sculpture within 2.5 s, skippable, never replayed
 - [x] Hover and focus preview (350 to 550 ms), route transition (650 to 950 ms), touch single tap
-- [ ] Path home, cube, OPD, cube, home, with selection restored on return
-- [ ] Screenshots and motion pass inspected, mobile fit checked
+- [x] Path home, cube, OPD, cube, home, with selection restored on return
+- [x] Screenshots and motion pass inspected, mobile fit checked from 360x640 to 1920x1080 (emulated)
 
 ## Milestone 3. Projects and sections
 
-- [ ] OPD Triage Assistant
+- [x] OPD Triage Assistant (working; unit tests for `simulation.ts` still to write)
 - [ ] Gallery Organizer
 - [ ] Freelens AI / HindsightOps
 - [ ] Ledgerly
@@ -61,7 +62,7 @@ Last updated: 2026-12-26 15:20 IST. Milestone 1 nearly complete, milestone 2 in 
 - [ ] Digital Xerox
 - [ ] About: identity card with Flip, unfold into scroll lines, story, football, motto
 - [ ] Skills: neural graph, six clusters, list view with identical information
-- [ ] Achievements: trophy, particle timeline, exhibition, certificate dialogs
+- [ ] Achievements (gold dust prototype works in `src/scenes/achievements`): trophy, particle timeline, exhibition, certificate dialogs
 - [ ] Education: hardcover book, bending pages, Next and Previous, countdown when dated
 - [ ] Coding: contribution city, legend, focusable calendar, 2D heatmap, LeetCode, terminal
 - [ ] Contact: envelope to Earth, Hyderabad marker, IST clock, form, paper plane
@@ -109,4 +110,21 @@ Last updated: 2026-12-26 15:20 IST. Milestone 1 nearly complete, milestone 2 in 
 
 ## Test results
 
-Nothing recorded yet.
+Development build on an i5-12450HX with an RTX 3050 and Chrome, headless with the GPU. Laboratory numbers, not field data.
+
+| When | What | Result |
+| --- | --- | --- |
+| 26 Dec | Types and lint for public code | pass |
+| 26 Dec | Cold compile of the metal shader | 812 ms, off the main thread |
+| 26 Dec | Frame gaps while travelling home, cube, OPD and back | median 13.8 to 13.9 ms, worst 55 to 194 ms (development build) |
+| 26 Dec | Hydration under reduced motion, `/` and `/projects/opd-triage` | no mismatch |
+
+## Work in flight
+
+Two workflows run in the background of the current session. If the session is gone, their files are on disk: compare each
+folder with the section in `docs/ART_DIRECTION.md` or the brief and finish what is incomplete.
+
+- Services (milestone 4): `src/server`, `src/app/api`, `src/app/admin`, `src/features/{admin,assistant,analytics}`, `drizzle`, `scripts`, `tests`.
+- Projects (milestone 3): `src/features/projects/<slug>` and `src/scenes/<slug>` for the five remaining projects, `scripts/photos`.
+
+Next after them: the six sections, then integration of services into the public pages, then milestone 5.

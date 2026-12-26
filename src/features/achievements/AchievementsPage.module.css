@@ -1,0 +1,59 @@
+.opening {
+  position: relative;
+  height: 230svh;
+}
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+.words {
+  position: absolute;
+  left: var(--gutter);
+  bottom: calc(var(--dock-space) + 1rem);
+  display: grid;
+  gap: 1rem;
+  max-width: min(46vw, 36rem);
+}
+.words h1 {
+  font-size: var(--text-hero);
+  letter-spacing: var(--track-hero);
+  line-height: 0.92;
+}
+.words p {
+  color: var(--quiet);
+  font-size: var(--text-lead);
+}
+.trophy {
+  position: absolute;
+  top: 50%;
+  right: 7vw;
+  width: min(46vw, 72svh);
+  aspect-ratio: 1;
+  transform: translateY(-54%);
+}
+.timeline {
+  position: relative;
+  padding: 0 var(--gutter) var(--gap-xl);
+}
+.line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+}
+.timeline li {
+  display: grid;
+  align-content: center;
+  gap: 0.5rem;
+  min-height: 88svh;
+  width: 40%;
+}
+.timeline li:nth-child(even) {
+  margin-left: auto;
+}
+.timeline h2 {
+  font-size: var(--text-title);
+}

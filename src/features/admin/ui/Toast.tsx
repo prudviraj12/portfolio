@@ -56,7 +56,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Returns a function that shows a short message: `notify({ tone: 'success', message: 'Draft saved' })`. */
+/**
+ * Returns a function that shows a short message: `notify({ tone: 'success', message: 'Draft saved' })`. An open
+ * dialog lies above it, so what goes wrong in there belongs in a `Notice` inside the dialog.
+ */
 export function useToast(): (toast: ToastInput) => void {
   const notify = useContext(ToastContext);
   if (!notify) throw new Error('useToast needs ToastProvider, which the dashboard layout provides');
@@ -73,6 +76,8 @@ function Toast({ toast, onDismiss }: { toast: ToastEntry; onDismiss: (id: number
   const { id, message, action, tone = 'success' } = toast;
   /* Nobody loses a message they are reading or about to use. */
   const [held, setHeld] = useState(false);
+  /* What had the focus before the buttons in here, usually a field somebody was typing in. */
+  const cameFrom = useRef<HTMLElement | null>(null);
   const stays = lifetime(toast);
   const Sign = SIGNS[tone];
 
@@ -82,12 +87,22 @@ function Toast({ toast, onDismiss }: { toast: ToastEntry; onDismiss: (id: number
     return () => window.clearTimeout(timer);
   }, [held, stays, id, onDismiss]);
 
+  const close = (): void => {
+    if (cameFrom.current?.isConnected) cameFrom.current.focus({ preventScroll: true });
+    onDismiss(id);
+  };
+
   return (
     <div
       className={cx(styles.toast, styles[tone])}
       onPointerEnter={() => setHeld(true)}
       onPointerLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
+      onFocus={({ currentTarget, relatedTarget }) => {
+        setHeld(true);
+        if (relatedTarget instanceof HTMLElement && !currentTarget.contains(relatedTarget)) {
+          cameFrom.current = relatedTarget;
+        }
+      }}
       onBlur={() => setHeld(false)}
     >
       <span className={styles.sign}>
@@ -102,14 +117,14 @@ function Toast({ toast, onDismiss }: { toast: ToastEntry; onDismiss: (id: number
           type="button"
           className={styles.action}
           onClick={() => {
-            onDismiss(id);
+            close();
             action.onAction();
           }}
         >
           {action.label}
         </button>
       )}
-      <IconButton label="Dismiss message" icon={<CloseIcon />} onClick={() => onDismiss(id)} />
+      <IconButton label="Dismiss message" icon={<CloseIcon />} onClick={close} />
     </div>
   );
 }

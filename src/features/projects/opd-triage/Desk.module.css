@@ -1,0 +1,604 @@
+.demo {
+  padding: var(--gap-l) var(--gutter) var(--gap-xl);
+  scroll-margin-top: 0;
+}
+.heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0.75rem var(--gap-l);
+  align-items: end;
+  margin-bottom: var(--gap-m);
+}
+.heading h2 {
+  grid-row: span 2;
+  font-size: var(--text-title);
+}
+.heading p {
+  max-width: 34rem;
+  font-size: var(--text-lead);
+}
+.heading .notice {
+  font-size: var(--text-small);
+  color: var(--quiet);
+}
+
+/* The desk: the names and the queue on the left, the open visit beside them. */
+.panel {
+  display: grid;
+  grid-template:
+    'waiting sheet' auto
+    'queue sheet' 1fr / minmax(14.5rem, 0.27fr) minmax(0, 1fr);
+  border: 1.5px solid var(--ink);
+  border-radius: 22px;
+  background: #fff;
+  overflow: clip;
+}
+
+.waiting {
+  grid-area: waiting;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 0.75rem;
+  background: #eef3fb;
+}
+.waiting legend {
+  float: left;
+  width: 100%;
+  padding: 0 0.75rem 0.75rem;
+  font-weight: 560;
+}
+.waiting label {
+  position: relative;
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.8rem 0.75rem;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.waiting label:hover {
+  background: rgb(31 94 255 / 0.08);
+}
+.waiting label:has(:checked) {
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(10 20 36 / 0.14);
+}
+.waiting label:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.waiting input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.who {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+.who strong {
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+}
+.who span,
+.status {
+  font-size: var(--text-small);
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet {
+  grid-area: sheet;
+  min-width: 0;
+  border-left: 1.5px solid var(--ink);
+}
+
+/* Electrocardiogram paper. One small square is 9 pixels, one large square is five of them. */
+.trace {
+  position: relative;
+  padding: 1.1rem 0 1rem;
+  border-bottom: 1.5px solid var(--ink);
+  background-color: #fff6f6;
+  background-image:
+    linear-gradient(#f3c3c7 1px, transparent 1px), linear-gradient(90deg, #f3c3c7 1px, transparent 1px),
+    linear-gradient(#fae1e3 1px, transparent 1px), linear-gradient(90deg, #fae1e3 1px, transparent 1px);
+  background-size:
+    45px 45px,
+    45px 45px,
+    9px 9px,
+    9px 9px;
+  background-position: 0 -1px;
+}
+.trace svg {
+  width: 100%;
+  height: clamp(5.5rem, 13svh, 8rem);
+}
+.trace svg[data-running] {
+  animation: reveal 2s linear both;
+}
+@keyframes reveal {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+  to {
+    clip-path: inset(-10% 0 -10% 0);
+  }
+}
+.trace path {
+  fill: none;
+  stroke: #12306e;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.trace svg[data-by='rules'] path {
+  stroke: #c21c29;
+}
+.trace .skipped {
+  stroke-dasharray: 1 9;
+}
+.trace ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.trace li {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding-inline: 0.25rem;
+  opacity: 0.45;
+  transition: opacity 240ms linear;
+}
+.trace li[data-reached] {
+  opacity: 1;
+}
+.trace li strong {
+  font-size: 1rem;
+}
+.trace li span {
+  font-size: var(--text-small);
+  color: #3f4d66;
+}
+.trace li[data-tone='alert'] span {
+  color: #a81522;
+  font-weight: 560;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+.intake,
+.suggestion {
+  padding: 1.5rem clamp(1.25rem, 2vw, 2rem) 2rem;
+}
+.intake h3 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 1rem;
+  font-size: 1.25rem;
+}
+.intake h3 span {
+  font-size: var(--text-small);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--quiet);
+}
+.intake blockquote {
+  margin-top: 0.75rem;
+  min-height: 2.3em;
+  font-size: clamp(1.5rem, 2.1vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: var(--track-heading);
+  font-weight: 520;
+  text-wrap: balance;
+}
+.intake mark {
+  background: linear-gradient(#e4212f, #e4212f) 0 100% / 0 3px no-repeat;
+  color: inherit;
+  transition:
+    background-size 420ms var(--ease-out),
+    color 420ms linear;
+}
+.intake mark[data-on] {
+  background-size: 100% 3px;
+  color: #a81522;
+}
+
+.vitals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
+  margin-top: 1.25rem;
+}
+.vitals > div {
+  padding: 0.75rem 0 0.85rem;
+  border-top: 1px solid var(--ink-line);
+}
+.vitals dt {
+  font-size: var(--text-small);
+  color: var(--quiet);
+}
+.vitals dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.35rem;
+}
+.vitals b {
+  font-size: clamp(1.75rem, 2.3vw, 2.35rem);
+  line-height: 1.15;
+  font-weight: 520;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  transition: color 240ms linear;
+}
+.vitals small {
+  font-size: var(--text-small);
+  color: var(--quiet);
+}
+.vitals dd > span {
+  flex-basis: 100%;
+  font-size: var(--text-small);
+  color: var(--quiet);
+}
+.vitals [data-state='alert'] b,
+.vitals [data-state='alert'] dd > span {
+  color: #a81522;
+}
+.vitals [data-state='alert'] dd > span {
+  font-weight: 560;
+}
+.vitals [data-state='missing'] b {
+  color: var(--quiet);
+}
+
+.suggestion {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.75rem;
+  min-height: 25rem;
+  background: #eef3fb;
+}
+.suggestion h3 {
+  font-size: 1.25rem;
+}
+.suggestion[data-ready] > * {
+  animation: settle 320ms var(--ease-out);
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.working {
+  color: var(--quiet);
+}
+.where {
+  font-size: 1.25rem;
+  font-weight: 520;
+  letter-spacing: -0.012em;
+}
+.signs {
+  display: grid;
+  gap: 0.15rem;
+  padding-left: 1.15rem;
+}
+.signs li::marker {
+  color: #c21c29;
+}
+.closing {
+  font-weight: 560;
+}
+
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: clamp(1.4rem, 2vw, 1.9rem);
+  font-weight: 560;
+  letter-spacing: -0.02em;
+}
+.level b {
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 0.5em;
+  background: var(--tone);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+/* Every tone carries white text at 4.5:1 or better, and always stands next to its name. */
+.panel [data-level='1'] {
+  --tone: #a3121e;
+}
+.panel [data-level='2'] {
+  --tone: #b8470c;
+}
+.panel [data-level='3'] {
+  --tone: #7d5a00;
+}
+.panel [data-level='4'] {
+  --tone: #1a7350;
+}
+.panel [data-level='5'] {
+  --tone: #3355ad;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+.primary,
+.secondary {
+  min-height: 48px;
+  padding-inline: 1.35rem;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition:
+    background-color var(--quick) linear,
+    transform var(--quick) var(--ease-out);
+}
+.primary {
+  background: #1549c9;
+  color: #fff;
+}
+.primary:hover {
+  background: #0f3799;
+}
+.secondary {
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.secondary:hover {
+  background: #fff;
+}
+.primary:active,
+.secondary:active {
+  transform: scale(0.97);
+}
+
+.change {
+  display: grid;
+  gap: 1rem;
+  width: 100%;
+}
+.change legend,
+.department > span {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 560;
+}
+.levels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.levels label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 58px;
+  padding: 0.35rem 0.1rem;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px rgb(10 20 36 / 0.22);
+  text-align: center;
+  cursor: pointer;
+}
+.levels label span {
+  font-size: 0.6875rem;
+  line-height: 1.15;
+  hyphens: auto;
+}
+.levels b {
+  font-size: 1.125rem;
+}
+.levels label:has(:checked) {
+  background: var(--tone);
+  color: #fff;
+  box-shadow: none;
+}
+.levels label:has(:focus-visible),
+.reasons label:has(:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.levels input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.department select {
+  width: 100%;
+  min-height: 48px;
+  padding-inline: 0.85rem;
+  border: 1.5px solid rgb(10 20 36 / 0.35);
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+}
+.reasons label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.reasons input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: #1549c9;
+}
+.missing {
+  color: #a81522;
+  font-weight: 560;
+}
+.missing:empty {
+  display: none;
+}
+
+/* The same line as in the opening, upright. People stand on it, most urgent at the top. */
+.queue {
+  grid-area: queue;
+  padding: 1.1rem 1.5rem 1.5rem;
+  border-top: 1.5px solid var(--ink);
+  background: #eef3fb;
+}
+.queue h3 {
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+.queue ol {
+  --row: 4.75rem;
+  position: relative;
+  height: calc(var(--count) * var(--row));
+  margin-top: 0.85rem;
+  list-style: none;
+  transition: height 420ms var(--ease-out);
+}
+.queue ol::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 0;
+  bottom: 2.75rem;
+  width: 2px;
+  background: #1f5eff;
+}
+.queue ol:empty::before {
+  display: none;
+}
+.queue li {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  column-gap: 0.75rem;
+  height: var(--row);
+  align-content: start;
+  transform: translateY(calc(var(--place) * 100%));
+  transition: transform 700ms var(--ease-in-out);
+  animation: join 420ms var(--ease-out);
+}
+@keyframes join {
+  from {
+    opacity: 0;
+  }
+}
+.queue li i {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--tone);
+  color: #fff;
+  font-style: normal;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.queue li strong {
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.queue li > span {
+  font-size: var(--text-small);
+  line-height: 1.3;
+  color: var(--quiet);
+}
+.empty {
+  margin-top: 0.35rem;
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+
+@media (max-width: 70rem) {
+  .panel {
+    grid-template: 'waiting' 'sheet' 'queue' / minmax(0, 1fr);
+  }
+  .sheet {
+    border-left: 0;
+    border-top: 1.5px solid var(--ink);
+  }
+  .waiting {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .waiting label {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel {
+    margin-inline: calc(var(--gutter) * -0.6);
+    border-radius: 18px;
+  }
+  .waiting {
+    padding: 0.9rem 0.5rem 0.6rem;
+  }
+  .waiting legend {
+    padding-inline: 0.5rem;
+    padding-bottom: 0.4rem;
+  }
+  .waiting label {
+    padding: 0.6rem 0.5rem;
+  }
+  .who {
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+  }
+  .who strong {
+    font-size: 1rem;
+  }
+  .who span,
+  .status {
+    font-size: 0.8125rem;
+  }
+  .trace li strong {
+    font-size: 0.875rem;
+  }
+  .trace li span {
+    font-size: 0.8125rem;
+    line-height: 1.25;
+  }
+  .trace svg {
+    height: 5rem;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .intake {
+    padding-bottom: 1.25rem;
+  }
+  .suggestion {
+    min-height: 22rem;
+  }
+  .levels label span {
+    font-size: 0.625rem;
+  }
+  .queue {
+    padding-inline: 1.25rem;
+  }
+}

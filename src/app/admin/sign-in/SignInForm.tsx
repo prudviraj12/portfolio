@@ -147,9 +147,6 @@ export function SignInForm({ returnTo, github, initialProblem }: SignInFormProps
           </Button>
         </>
       )}
-      <noscript>
-        <p>Signing in needs JavaScript. Turn it on for this site and reload the page.</p>
-      </noscript>
     </>
   );
 }

@@ -3,13 +3,20 @@ import { act, useState, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  AdminPage,
   Button,
+  ButtonLink,
   Checkbox,
   ConfirmDialog,
+  DataList,
+  DataRow,
+  DateTime,
   Field,
   FieldGroup,
   focusFirstError,
+  IconButton,
   Notice,
+  PageSection,
   PasswordInput,
   publishState,
   Repeater,
@@ -19,9 +26,10 @@ import {
   TextArea,
   TextInput,
   ToastProvider,
+  Toolbar,
   useToast,
   type PublishState,
-} from '../../../src/features/admin/ui';
+} from '@/features/admin/ui';
 
 let root: Root;
 let page: HTMLElement;
@@ -75,7 +83,8 @@ function button(name: string): HTMLButtonElement {
 const press = (element: HTMLElement): void => act(() => element.click());
 
 function type(element: HTMLInputElement | HTMLTextAreaElement, text: string): void {
-  const prototype = element instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
+  const prototype =
+    element instanceof HTMLInputElement ? HTMLInputElement.prototype : HTMLTextAreaElement.prototype;
   act(() => {
     Object.getOwnPropertyDescriptor(prototype, 'value')?.set?.call(element, text);
     element.dispatchEvent(new Event('input', { bubbles: true }));
@@ -386,6 +395,70 @@ describe('Repeater', () => {
   });
 });
 
+describe('lists and pages', () => {
+  it('opens a row through one link and keeps its buttons apart from it', () => {
+    show(
+      <DataList label="Projects">
+        <DataRow
+          title="Ledgerly"
+          href="/admin/content/project/ledgerly"
+          status={<StatusBadge status="draft" />}
+          meta={<DateTime value="2026-12-26T08:35:00Z" />}
+          actions={<IconButton label="Move Ledgerly up" icon="up" />}
+        />
+        <DataRow title="Something without a page" />
+      </DataList>,
+    );
+    expect(find('ul').getAttribute('aria-label')).toBe('Projects');
+    expect(page.querySelectorAll('li')).toHaveLength(2);
+    const [link, ...others] = page.querySelectorAll('a');
+    expect(others).toHaveLength(0);
+    expect(link?.textContent).toBe('Ledgerly');
+    expect(link?.getAttribute('href')).toBe('/admin/content/project/ledgerly');
+    expect(link?.contains(button('Move Ledgerly up'))).toBe(false);
+    expect(find('li').textContent).toContain('Draft');
+  });
+
+  it('writes a moment for people and for software, and admits when there is none', () => {
+    show(<DateTime value="2026-12-26T08:35:00Z" />);
+    expect(find('time').textContent).toBe('26 Dec 2026, 14:05');
+    expect(find('time').getAttribute('datetime')).toBe('2026-12-26T08:35:00.000Z');
+    show(<DateTime value="never" />);
+    expect(page.querySelector('time')).toBeNull();
+    expect(page.textContent).toBe('Unknown time');
+  });
+
+  it('has one heading, a way back and a named group of actions', () => {
+    show(
+      <AdminPage title="Ledgerly" back={{ href: '/admin/content/project', label: 'Projects' }}>
+        <PageSection title="Basics">Fields</PageSection>
+        <Toolbar label="Project actions" status="Saved at 14:05">
+          <Button>Save draft</Button>
+        </Toolbar>
+      </AdminPage>,
+    );
+    expect([...page.querySelectorAll('h1, h2')].map((heading) => heading.textContent)).toEqual([
+      'Ledgerly',
+      'Basics',
+    ]);
+    expect(find('a').textContent).toBe('Projects');
+    const actions = find('[role=group]');
+    expect(actions.getAttribute('aria-label')).toBe('Project actions');
+    expect(actions.contains(button('Save draft'))).toBe(true);
+  });
+
+  it('says when a link opens beside the dashboard', () => {
+    show(
+      <ButtonLink href="/projects/ledgerly" newTab>
+        View page
+      </ButtonLink>,
+    );
+    expect(find('a').textContent).toBe('View page (opens in a new tab)');
+    expect(find('a').getAttribute('target')).toBe('_blank');
+    expect(find('a').getAttribute('rel')).toBe('noopener');
+  });
+});
+
 describe('ConfirmDialog', () => {
   function Deleting({ onConfirm }: { onConfirm: () => Promise<void> }) {
     const [open, setOpen] = useState(false);
@@ -520,6 +593,15 @@ describe('Toast', () => {
     expect(messages('alert')).toContain('Not saved');
     press(button('Dismiss message'));
     expect(messages('alert')).toBe('');
+  });
+
+  it('gives the focus back to where it was when a message is dismissed', () => {
+    press(button('Save'));
+    act(() => button('Save').focus());
+    act(() => button('Dismiss message').focus());
+    press(button('Dismiss message'));
+    expect(messages('status')).toBe('');
+    expect(document.activeElement).toBe(button('Save'));
   });
 
   it('waits while somebody is reading', () => {

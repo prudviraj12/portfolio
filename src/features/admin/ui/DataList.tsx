@@ -43,7 +43,12 @@ export function DataRow({ title, href, detail, media, status, meta, actions, str
       {media && <div className={styles.media}>{media}</div>}
       <div className={styles.main}>
         {href ? (
-          <Link href={href} prefetch={false} className={cx(styles.title, styles.link)} data-strong={strong || undefined}>
+          <Link
+            href={href}
+            prefetch={false}
+            className={cx(styles.title, styles.link)}
+            data-strong={strong || undefined}
+          >
             {title}
           </Link>
         ) : (
@@ -53,8 +58,12 @@ export function DataRow({ title, href, detail, media, status, meta, actions, str
         )}
         {detail && <div className={styles.detail}>{detail}</div>}
       </div>
-      {status && <div className={styles.status}>{status}</div>}
-      {meta && <div className={styles.meta}>{meta}</div>}
+      {(status || meta) && (
+        <div className={styles.facts}>
+          {status && <div className={styles.status}>{status}</div>}
+          {meta && <div className={styles.meta}>{meta}</div>}
+        </div>
+      )}
       {actions && <div className={styles.actions}>{actions}</div>}
     </li>
   );

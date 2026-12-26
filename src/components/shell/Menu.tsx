@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import type { Contact } from '@/content/schema';
 import { useSound } from '@/audio/useSound';
-import { prefersReducedMotion, setPreference, usePreferences } from '@/lib/preferences';
+import { setPreference, usePreferences } from '@/lib/preferences';
 import { StageLink } from '@/stage/navigation';
 import { stage } from '@/stage/runtime/stage';
 import { setStage, useStage } from '@/stage/store';
@@ -35,6 +35,7 @@ export function Menu({ open, onClose, contact }: { open: boolean; onClose: () =>
   const preferences = usePreferences();
   const sound = useSound();
   const staticReason = useStage((state) => state.staticReason);
+  const reduced = useStage((state) => state.motion === 'reduced');
 
   useEffect(() => {
     const node = dialog.current;
@@ -52,7 +53,6 @@ export function Menu({ open, onClose, contact }: { open: boolean; onClose: () =>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
-  const reduced = prefersReducedMotion(preferences);
   return (
     <dialog
       ref={dialog}

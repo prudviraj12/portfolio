@@ -20,7 +20,7 @@ import {
   type Texture,
   type WebGLRenderer,
 } from 'three';
-import { clamp, damp, Spring, TAU } from '@/lib/math';
+import { clamp, damp, smoothstep, Spring, TAU } from '@/lib/math';
 import type { ActiveAnchor } from '../runtime/anchors';
 import { pointer } from '../runtime/pointer';
 import type { QualityTier } from '../store';
@@ -60,6 +60,10 @@ const wrapAngle = (angle: number): number => {
   const a = (angle + Math.PI) % TAU;
   return (a < 0 ? a + TAU : a) - Math.PI;
 };
+
+/** How much the metal grows while the visitor passes through it, and how far the camera moves in. */
+const SWELL = 0.62;
+export const DOLLY = 0.3;
 
 /** Two-part heartbeat at a resting rate. */
 export const heartbeat = (time: number, bpm = 68): number => {
@@ -130,8 +134,9 @@ export class MetalDirector {
   private readonly scratch = new Vector3();
   private detail: Detail;
 
-  /** Set by scenes. Adds to the uniform swell, for example a heartbeat. */
+  /** Copied from the stage every frame. See `stage.pulse` and `stage.dissolve`. */
   pulse: ((time: number) => number) | null = null;
+  dissolve: (() => number) | null = null;
   /** 0 to 1 while passing through the metal between routes. */
   travel = 0;
   calm = false;
@@ -355,6 +360,23 @@ export class MetalDirector {
     return { position: this.position, scale: this.metal.scale.x, rotation: this.scratch.set(x, y, z).clone() };
   }
 
+  /**
+   * Passing through, the metal grows towards the visitor. A large form may leave the window on all sides,
+   * but a small one close to an edge would only look cut off, so it is led inwards.
+   */
+  private guide(view: ViewMetrics): void {
+    if (this.travel <= 0) return;
+    const halfWidth = (view.width * view.unitsPerPixel) / 2;
+    const halfHeight = (view.height * view.unitsPerPixel) / 2;
+    /* Forms reach a little beyond their unit size, more so while they are being twisted. */
+    const reach = (this.size.value * 1.3 * (1 + SWELL * this.travel)) / (1 - DOLLY * this.travel);
+    const amount = 1 - smoothstep(0.85, 1.25, reach / Math.min(halfWidth, halfHeight));
+    const limitX = Math.max(0, halfWidth - reach);
+    const limitY = Math.max(0, halfHeight - reach);
+    this.position.x += (clamp(this.position.x, -limitX, limitX) - this.position.x) * amount;
+    this.position.y += (clamp(this.position.y, -limitY, limitY) - this.position.y) * amount;
+  }
+
   update(time: number, dt: number, active: ActiveAnchor | null, view: ViewMetrics, camera: PerspectiveCamera): void {
     const material = this.metal.material;
     const u = material.uniforms;
@@ -394,6 +416,7 @@ export class MetalDirector {
       const x = targetX + this.offsetX.step(0, dt);
       const y = targetY + this.offsetY.step(0, dt);
       this.position.set(x, y, 0);
+      this.guide(view);
       if (this.calm) this.size.snap(targetSize);
       else this.size.step(targetSize, dt);
     }
@@ -444,7 +467,7 @@ export class MetalDirector {
     const swirlTarget = this.calm ? 0 : clamp(this.offsetX.velocity * 0.05, -0.7, 0.7) + this.travel * 0.9;
     this.swirl = damp(this.swirl, swirlTarget, 9, dt);
     const press = this.press_.value;
-    const scale = Math.max(this.size.value, 0.0001) * (1 + press * 0.55 + this.travel * 0.62);
+    const scale = Math.max(this.size.value, 0.0001) * (1 + press * 0.55 + this.travel * SWELL);
 
     this.metal.position.copy(this.position);
     this.metal.rotation.set(this.tiltX.value, this.tiltY.value + idleY, this.tiltZ.value);
@@ -453,7 +476,7 @@ export class MetalDirector {
 
     /* Visibility. */
     this.presence = damp(this.presence, this.presenceTarget, 11, dt);
-    this.peel = damp(this.peel, this.peelTarget, 4.2, dt);
+    this.peel = this.dissolve ? clamp(this.dissolve()) : damp(this.peel, this.peelTarget, 4.2, dt);
     const hidden = active?.anchor.hidden?.() ?? false;
     this.housed = damp(this.housed, active ? 1 : 0, 8, dt);
     const opacity = hidden ? 0 : this.presence * this.housed;

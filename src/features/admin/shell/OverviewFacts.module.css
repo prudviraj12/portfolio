@@ -1,0 +1,77 @@
+.facts {
+  border-top: 1px solid var(--line);
+}
+.fact {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.sign {
+  margin-top: 1px;
+  color: var(--quiet);
+}
+.good .sign {
+  color: var(--positive);
+}
+.waiting .sign {
+  color: var(--warning);
+}
+.broken .sign {
+  color: var(--danger);
+}
+.title {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.4;
+}
+.answer {
+  grid-column: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.links {
+  margin-top: 0.25rem;
+}
+.place {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.75rem;
+  min-height: var(--control);
+  padding-block: 0.5rem;
+}
+.link {
+  font-weight: 540;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.3);
+  text-underline-offset: 0.25em;
+}
+.link:hover {
+  text-decoration-color: currentColor;
+}
+/* The whole line opens the entry. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.detail {
+  color: var(--quiet);
+}
+
+@media (min-width: 48rem) {
+  .fact {
+    grid-template-columns: auto 8rem minmax(0, 1fr);
+  }
+  .answer {
+    grid-column: 3;
+  }
+  .status {
+    margin-left: auto;
+  }
+}

@@ -1,0 +1,113 @@
+.groups {
+  display: grid;
+  gap: 1rem;
+}
+.groupLabel {
+  padding-inline: 0.75rem;
+  color: var(--quiet);
+  line-height: 2rem;
+}
+
+/* Two columns. The first and the last group are short and share the full width. */
+.columns {
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 0.5rem;
+}
+.columns .group:first-child,
+.columns .group:last-child {
+  grid-column: 1 / -1;
+}
+.columns .group:first-child ul,
+.columns .group:last-child ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.5rem;
+}
+
+.entry,
+.accountAction {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--control);
+  padding-inline: 0.75rem;
+  border-radius: var(--control-radius);
+  color: #d4d4d8;
+  transition:
+    background-color var(--quick) linear,
+    color var(--quick) linear;
+}
+.entry:hover,
+.accountAction:hover {
+  background: var(--surface-strong);
+  color: var(--paper);
+}
+.entry:focus-visible,
+.accountAction:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--control-radius);
+}
+
+.entry {
+  position: relative;
+  justify-content: space-between;
+}
+.entry[aria-current] {
+  background: rgb(168 199 250 / 0.13);
+  color: var(--paper);
+  font-weight: 600;
+}
+.entry[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset: 0.75rem auto 0.75rem 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--ice);
+}
+.count {
+  color: var(--paper);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Appears only when a page takes long enough for the click to feel lost. */
+.pending {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--quiet);
+  opacity: 0;
+}
+.pending[data-on] {
+  animation: wait 900ms 200ms ease-in-out infinite alternate;
+}
+@keyframes wait {
+  to {
+    opacity: 0.9;
+  }
+}
+
+.account {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.accountActions {
+  display: flex;
+}
+.accountAction {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+.email {
+  padding-inline: 0.75rem;
+  color: var(--quiet);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

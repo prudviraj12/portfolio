@@ -29,6 +29,16 @@ export function describeDatabaseError(error: unknown): string {
   return code === null ? name : `${name} (${code})`;
 }
 
+/**
+ * The same line, followed by the places in the code the error went through. For unexpected errors, where the
+ * message would help but cannot be trusted to hold no personal data.
+ */
+export function describeFailure(error: unknown): string {
+  const stack = error instanceof Error ? (error.stack ?? '') : '';
+  const places = stack.split('\n').filter((line) => /^\s*at\s/.test(line));
+  return [describeDatabaseError(error), ...places.slice(0, 5)].join('\n');
+}
+
 const CONNECTION_CODES = new Set(['ECONNREFUSED', 'ECONNRESET', 'ENOTFOUND', 'EPIPE', 'ETIMEDOUT']);
 
 /**

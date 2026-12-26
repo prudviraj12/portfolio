@@ -1,0 +1,396 @@
+/* `--line` is the height of the trace, the waiting line and the seam the page opens along. */
+.opening {
+  --line: 57%;
+  position: relative;
+  height: calc(100svh + 250vh);
+}
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+
+.words {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding-inline: var(--gutter);
+  pointer-events: none;
+}
+.words a {
+  pointer-events: auto;
+}
+.title {
+  position: absolute;
+  left: var(--gutter);
+  bottom: calc(100% - var(--line) + min(13svh, 124px) - 1rem);
+}
+.title h1 {
+  max-width: 6.5em;
+  font-size: var(--text-display);
+  letter-spacing: var(--track-display);
+  line-height: 0.95;
+  margin-left: -0.04em;
+}
+.kicker {
+  margin-bottom: 1.1rem;
+  color: var(--quiet);
+}
+.about {
+  position: absolute;
+  left: var(--gutter);
+  top: calc(var(--line) + 3rem);
+  display: grid;
+  gap: 0.5rem;
+}
+.headline {
+  font-size: var(--text-heading);
+  letter-spacing: var(--track-heading);
+  font-weight: 520;
+}
+.role {
+  color: var(--quiet);
+}
+.about > :last-child {
+  margin-top: 0.75rem;
+}
+
+.heart {
+  position: absolute;
+  left: 54%;
+  top: calc(var(--line) - min(37svh, 21vw));
+  width: min(74svh, 42vw);
+  height: min(74svh, 42vw);
+  pointer-events: none;
+}
+.fill {
+  position: absolute;
+  inset: 0;
+}
+.line {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--line);
+  height: 0;
+}
+
+/* `--flat` follows the scroll position, like the live trace. */
+.still {
+  --height: min(13svh, 124px);
+  display: none;
+  position: absolute;
+  left: 0;
+  top: calc(var(--line) - var(--height));
+  width: 100%;
+  height: calc(var(--height) * 1.4);
+  transform: scaleY(calc(1 - var(--flat, 0)));
+  transform-origin: 0 71.43%;
+}
+.still path {
+  fill: none;
+  stroke: #ff2f3c;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .still {
+  display: block;
+}
+
+/* The white page. It opens from the line, upwards and downwards at once. */
+.desk {
+  --ink: #0a1424;
+  --quiet: #4a5872;
+  --open: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: #fff;
+  color: var(--ink);
+  clip-path: inset(calc(var(--line) * (1 - var(--open)) + 1px * (1 - var(--open))) 0 calc((100% - var(--line)) * (1 - var(--open))) 0);
+}
+.problem {
+  position: absolute;
+  left: var(--gutter);
+  top: clamp(4.5rem, 11svh, 7rem);
+  max-width: 8.5em;
+  font-size: clamp(2.4rem, min(6vw, 11.5vh), 6.2rem);
+  letter-spacing: var(--track-display);
+  line-height: 0.98;
+}
+
+.queue {
+  position: absolute;
+  inset-inline: var(--gutter);
+  top: var(--line);
+  height: 0;
+  --ghost: 0;
+}
+.queue::before {
+  content: '';
+  position: absolute;
+  inset-inline: calc(var(--gutter) * -1);
+  top: -1px;
+  height: 2px;
+  background: #1f5eff;
+}
+.trail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 1px;
+  overflow: visible;
+}
+.trail path {
+  fill: none;
+  stroke: #e4212f;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.person,
+.urgent {
+  position: absolute;
+  top: 0;
+  width: 0;
+  display: grid;
+  justify-content: center;
+  justify-items: center;
+  opacity: var(--shown, 0);
+  white-space: nowrap;
+}
+.person i,
+.urgent i {
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #1f5eff;
+}
+.person b,
+.urgent b {
+  margin-top: 0.85rem;
+  font-size: 0.9375rem;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+}
+.person small,
+.urgent small {
+  width: 8.5rem;
+  margin-top: 0.15rem;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: var(--quiet);
+  text-align: center;
+  white-space: normal;
+}
+.urgent {
+  z-index: 1;
+  opacity: 1;
+  transform: translate3d(var(--x, 0), 0, 0);
+}
+/* The same red drop the metal had become. */
+.urgent i {
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  border: 0;
+  transform: translate3d(0, var(--y, 0), 0);
+  background:
+    radial-gradient(58% 34% at 50% 17%, rgb(255 214 214 / 0.95), transparent 72%),
+    radial-gradient(70% 26% at 50% 92%, rgb(255 92 98 / 0.75), transparent 80%),
+    radial-gradient(circle at 50% 38%, #d3121f 0 30%, #7d0610 78%, #b3131f 100%);
+}
+.urgent b,
+.urgent small {
+  color: #b3131f;
+  opacity: var(--label, 1);
+}
+.urgent b {
+  margin-top: calc(0.85rem - 7px);
+}
+.urgent small {
+  font-weight: 560;
+}
+.ghost {
+  position: absolute;
+  top: -15px;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  border-radius: 50%;
+  border: 2px dashed #e4212f;
+  background: #fff;
+  opacity: calc(var(--ghost) * 0.65);
+}
+
+.caption {
+  position: absolute;
+  left: var(--gutter);
+  top: calc(var(--line) + 8.5rem);
+  display: grid;
+  font-size: var(--text-heading);
+  letter-spacing: var(--track-heading);
+  font-weight: 520;
+}
+.caption span {
+  grid-area: 1 / 1;
+  transition: opacity 260ms linear;
+}
+.caption span:last-child,
+.caption[data-moved] span:first-child {
+  opacity: 0;
+}
+.caption[data-moved] span:last-child {
+  opacity: 1;
+  color: #b3131f;
+}
+
+@media (max-width: 79.99rem) and (min-width: 48rem) {
+  .person small,
+  .urgent small {
+    width: 5.5rem;
+    font-size: 0.8125rem;
+  }
+  .caption {
+    top: calc(var(--line) + 9.5rem);
+  }
+}
+
+/*
+ * On phones the text keeps its size and the heart takes what is left between the bar and the title,
+ * so nothing collides on short screens.
+ */
+@media (max-width: 47.99rem) {
+  .opening {
+    --above: calc(var(--header-height) + 2.5rem);
+    --heart: min(82vw, max(8.5rem, 100svh - var(--above) - var(--dock-space) - 17.25rem));
+    --line: calc(var(--above) + var(--heart) / 2);
+    height: calc(100svh + 210vh);
+  }
+  .heart {
+    left: calc(50% - var(--heart) / 2);
+    top: var(--above);
+    width: var(--heart);
+    height: var(--heart);
+  }
+  .title {
+    bottom: auto;
+    top: calc(var(--above) + var(--heart) + 0.75rem);
+    right: var(--gutter);
+  }
+  .title h1 {
+    font-size: clamp(2.5rem, 12.6vw, 3.4rem);
+  }
+  .kicker {
+    margin-bottom: 0.4rem;
+    font-size: var(--text-small);
+  }
+  .about {
+    top: auto;
+    bottom: calc(var(--dock-space) + 0.25rem);
+    gap: 0.2rem;
+  }
+  .headline {
+    font-size: 1.25rem;
+  }
+  .role {
+    font-size: var(--text-small);
+  }
+  .about > :last-child {
+    margin-top: 0.6rem;
+  }
+
+  .queue {
+    inset-inline: 0.75rem;
+  }
+  .queue::before {
+    inset-inline: -0.75rem;
+  }
+  .problem {
+    top: calc(var(--line) + 11rem);
+    font-size: clamp(2.3rem, 12.2vw, 4rem);
+  }
+  .person i {
+    width: 22px;
+    height: 22px;
+    margin-top: -11px;
+  }
+  .ghost {
+    top: -11px;
+    width: 22px;
+    height: 22px;
+    margin-left: -11px;
+  }
+  .urgent i {
+    width: 34px;
+    height: 34px;
+    margin-top: -17px;
+  }
+  .person b,
+  .urgent b {
+    font-size: 0.8125rem;
+  }
+  .person small {
+    display: none;
+  }
+  /* Only the urgent reason fits, on a line of its own. At the front it lines up with the text margin. */
+  .urgent small {
+    width: auto;
+    margin-top: 0.35rem;
+    font-size: 1rem;
+    white-space: nowrap;
+    transform: translate3d(calc(var(--jump, 0) * 3.9rem), 0, 0);
+  }
+  .urgent b {
+    margin-top: calc(0.85rem - 6px);
+  }
+  .caption {
+    top: calc(var(--line) + 6.25rem);
+  }
+}
+
+/* Without motion both states are simply shown one after the other: the title, then the finished line. */
+:global(html[data-motion='reduced']) .opening {
+  height: auto;
+}
+:global(html[data-motion='reduced']) .pin {
+  position: relative;
+  height: auto;
+  overflow: visible;
+}
+:global(html[data-motion='reduced']) .words,
+:global(html[data-motion='reduced']) .heart,
+:global(html[data-motion='reduced']) .still,
+:global(html[data-motion='reduced']) .line {
+  --line: 57svh;
+}
+:global(html[data-motion='reduced']) .words {
+  position: relative;
+  inset: auto;
+  height: 100svh;
+}
+:global(html[data-motion='reduced']) .title {
+  bottom: calc(43svh + min(13svh, 124px) - 1rem);
+}
+:global(html[data-motion='reduced']) .desk {
+  position: relative;
+  height: 100svh;
+  clip-path: none;
+}
+@media (max-width: 47.99rem) {
+  :global(html[data-motion='reduced']) .words,
+  :global(html[data-motion='reduced']) .heart,
+  :global(html[data-motion='reduced']) .still,
+  :global(html[data-motion='reduced']) .line {
+    --line: calc(var(--above) + var(--heart) / 2);
+  }
+  :global(html[data-motion='reduced']) .title {
+    bottom: auto;
+  }
+}

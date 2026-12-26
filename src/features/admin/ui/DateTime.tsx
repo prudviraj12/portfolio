@@ -4,5 +4,9 @@ import { formatDate, formatDateTime, type Moment } from './format';
 export function DateTime({ value, dayOnly = false }: { value: Moment; dayOnly?: boolean }) {
   const moment = new Date(value);
   const text = dayOnly ? formatDate(value) : formatDateTime(value);
-  return Number.isNaN(moment.getTime()) ? <span>{text}</span> : <time dateTime={moment.toISOString()}>{text}</time>;
+  return Number.isNaN(moment.getTime()) ? (
+    <span>{text}</span>
+  ) : (
+    <time dateTime={moment.toISOString()}>{text}</time>
+  );
 }

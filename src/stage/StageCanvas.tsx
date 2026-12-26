@@ -13,7 +13,7 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { damp } from '@/lib/math';
-import { MetalDirector } from './metal/MetalDirector';
+import { DOLLY, MetalDirector } from './metal/MetalDirector';
 import { SHAPE_IDS, type ShapeId } from './metal/glsl/shapes';
 import { studioUniforms } from './metal/studioUniforms';
 import { VolumeBaker } from './metal/VolumeBaker';
@@ -155,6 +155,9 @@ function StageRuntime() {
         const active = activeAnchor(width, height);
         const travel = stage.travel.value;
         director.travel = travel;
+        director.pulse = stage.pulse;
+        /* Whatever is leaving travels as whole metal. */
+        director.dissolve = stageState().phase === 'departing' ? null : stage.dissolve;
         stage.follow(active?.anchor ?? null);
 
         /* Window parallax: depth shifts with the pointer while the anchored plane stays put. */
@@ -162,7 +165,7 @@ function StageRuntime() {
         parallaxX = damp(parallaxX, calm ? 0 : pointer.x * 0.34, 3.4, dt);
         parallaxY = damp(parallaxY, calm ? 0 : pointer.y * 0.2, 3.4, dt);
         const at = director.transform.position;
-        const dolly = travel * 0.3;
+        const dolly = travel * DOLLY;
         camera.position.set(
           parallaxX * (1 - dolly) + at.x * dolly,
           parallaxY * (1 - dolly) + at.y * dolly,

@@ -1,6 +1,6 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
-import { rmSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import { mkdir, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { hostname } from 'node:os';
 import path from 'node:path';
@@ -41,14 +41,19 @@ const heldHere: Set<string> = ((globalThis as Record<symbol, unknown>)[
 export const lockFileFor = (folder: string): string =>
   `${path.resolve(/* turbopackIgnore: true */ folder)}.lock`;
 
+/** Null when the text is not a lock written by this module. Throws when it is not JSON at all. */
+function parseHolder(text: string): Holder | null {
+  const value: unknown = JSON.parse(text);
+  if (typeof value !== 'object' || value === null) return null;
+  const { id, pid, host } = value as Partial<Holder>;
+  return typeof id === 'string' && typeof pid === 'number' && typeof host === 'string'
+    ? { id, pid, host }
+    : null;
+}
+
 async function readHolder(file: string): Promise<Holder | null> {
   try {
-    const value: unknown = JSON.parse(await readFile(file, 'utf8'));
-    if (typeof value !== 'object' || value === null) return null;
-    const { id, pid, host } = value as Partial<Holder>;
-    return typeof id === 'string' && typeof pid === 'number' && typeof host === 'string'
-      ? { id, pid, host }
-      : null;
+    return parseHolder(await readFile(file, 'utf8'));
   } catch {
     return null;
   }
@@ -102,7 +107,14 @@ function hold(file: string, id: string): FolderLock {
   }, BEAT_MS);
   beat.unref();
 
-  const removeOnExit = () => rmSync(file, { force: true });
+  /* The process is ending, so this can neither wait nor fail. */
+  const removeOnExit = () => {
+    try {
+      if (parseHolder(readFileSync(file, 'utf8'))?.id === id) rmSync(file, { force: true });
+    } catch {
+      /* The file is gone already, or the next process will recognise it as abandoned. */
+    }
+  };
   process.once('exit', removeOnExit);
 
   return {

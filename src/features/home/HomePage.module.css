@@ -89,6 +89,10 @@
   }
 }
 
+.role {
+  white-space: nowrap;
+}
+
 .skip {
   position: absolute;
   right: 0;
@@ -103,18 +107,25 @@
   color: var(--paper);
 }
 
-/* Drawings of every form, only when live 3D is not available. */
+/* Drawings of every form, only when live 3D is not available. They get a row of their own under the sculpture. */
 .forms {
   display: none;
 }
-:global(html[data-stage='static']) .forms,
-:global(html:not([data-stage])) .forms {
+:global(html:is([data-stage='static'], :not([data-stage]))) .home {
+  grid-template:
+    'intro sculpture' minmax(0, 1.18fr)
+    'action sculpture' minmax(0, 0.62fr)
+    'action forms' auto / minmax(0, 0.62fr) minmax(0, 1fr);
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .sculpture {
+  margin-bottom: 0;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .forms {
   display: block;
-  grid-area: sculpture;
-  align-self: end;
+  grid-area: forms;
   justify-self: end;
-  z-index: 1;
-  margin-bottom: calc(var(--dock-space) + 0.5rem);
+  padding-top: 0.75rem;
+  margin-bottom: calc(var(--dock-space) + 0.25rem);
 }
 .forms ul {
   display: flex;
@@ -172,17 +183,29 @@
     justify-content: space-between;
     max-width: 26rem;
   }
-  :global(html[data-stage='static']) .forms,
-  :global(html:not([data-stage])) .forms {
+  :global(html:is([data-stage='static'], :not([data-stage]))) .home {
+    grid-template:
+      'intro' auto
+      'sculpture' minmax(9rem, 1fr)
+      'action' auto
+      'forms' auto / minmax(0, 1fr);
+    height: auto;
+    min-height: 100svh;
+  }
+  :global(html:is([data-stage='static'], :not([data-stage]))) .forms {
     justify-self: stretch;
-    margin-bottom: 0;
+    padding-top: 0;
+    margin-bottom: 0.25rem;
+    /* The row can be swiped. The fade shows that it goes on. */
+    margin-right: calc(var(--gutter) * -1);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 4.5rem), transparent);
   }
   .forms ul {
     justify-content: flex-start;
     flex-wrap: nowrap;
     overflow-x: auto;
-    margin-inline: calc(var(--gutter) * -1);
-    padding-inline: var(--gutter);
+    margin-left: calc(var(--gutter) * -1);
+    padding-inline: calc(var(--gutter) - 0.75rem) 4.5rem;
     scrollbar-width: none;
   }
 }

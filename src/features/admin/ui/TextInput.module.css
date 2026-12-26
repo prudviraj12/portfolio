@@ -3,7 +3,6 @@
 }
 .mono {
   font-family: var(--font-mono);
-  font-size: 0.9375rem;
   letter-spacing: 0;
 }
 /* Room for the button inside the field. */

@@ -198,8 +198,11 @@ export default function ProjectsScene() {
       cubePosition.copy(position);
       cubeRotation.setFromEuler(euler.set(rotation.x, rotation.y, rotation.z));
       cubeScale.current = scale;
+      group.visible = open.current > 0;
       stageLoop.poke();
     }
+    /* On the way out the metal is already becoming something else, so the plates melt into it. */
+    const melt = phase === 'closing' ? smoothstep(0, 0.42, open.current) : 1;
 
     const calm = stageState().motion === 'reduced';
     const origin = from ? plates.find((plate) => plate.key === from) : null;
@@ -260,7 +263,7 @@ export default function ProjectsScene() {
         plate.mesh.position.lerpVectors(startPosition, restPosition, amount);
         plate.mesh.position.z += Math.sin(amount * Math.PI) * 0.9;
         plate.mesh.quaternion.slerpQuaternions(startRotation, restRotation, amount);
-        plate.mesh.scale.setScalar(lerp(cubeScale.current, restScale, amount));
+        plate.mesh.scale.setScalar(Math.max(lerp(cubeScale.current, restScale, amount) * melt, 0.0001));
       }
 
       const uniforms = plate.mesh.material.uniforms;

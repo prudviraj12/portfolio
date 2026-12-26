@@ -54,6 +54,13 @@
   }
 }
 
+/* How much of what lies behind a control its glass lets through. Animated, so it needs a type. */
+@property --glass-density {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.62;
+}
+
 @layer tokens {
   :root {
     color-scheme: dark;
@@ -198,6 +205,8 @@
 
   main {
     position: relative;
+    /* Clipped here as well as on the body: phones widen the page for anything that sticks out of it. */
+    overflow-x: clip;
     z-index: var(--z-page);
   }
 
@@ -225,14 +234,13 @@
   }
 
   /* Still images of the metal, shown only when live 3D is not running. */
+  /* The form fills 80% of its picture, so nothing is cut off. This brings it back to the size of the live one. */
   .stage-poster {
     position: absolute;
-    inset: 0;
-    margin: auto;
-    width: auto;
-    height: auto;
-    max-width: 100%;
-    max-height: 100%;
+    inset: -12.5%;
+    width: 125%;
+    height: 125%;
+    max-width: none;
     object-fit: contain;
     pointer-events: none;
     user-select: none;
@@ -293,7 +301,7 @@
 
   /* Glass is reserved for controls. */
   .glass {
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.035)), rgb(20 20 23 / 0.62);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.035)), rgb(20 20 23 / var(--glass-density));
     -webkit-backdrop-filter: blur(22px) saturate(165%);
     backdrop-filter: blur(22px) saturate(165%);
     border: 1px solid rgb(255 255 255 / 0.1);

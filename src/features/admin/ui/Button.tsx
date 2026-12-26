@@ -87,6 +87,7 @@ export function IconButton({ label, icon, type = 'button', className, onClick, .
       className={cx(styles.button, styles.icon, className)}
       aria-label={label}
       title={label}
+      data-icon-button=""
       onClick={(event) => {
         if (blocked) event.preventDefault();
         else onClick?.(event);

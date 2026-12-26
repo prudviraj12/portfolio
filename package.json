@@ -13,7 +13,15 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --cache --cache-location node_modules/.cache/eslint/ --max-warnings 0",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "db:generate": "node --conditions=react-server node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrate": "tsx --conditions=react-server scripts/db-migrate.ts",
+    "db:seed": "tsx --conditions=react-server scripts/db-seed.ts",
+    "owner:create": "tsx --conditions=react-server scripts/owner.ts create",
+    "owner:password": "tsx --conditions=react-server scripts/owner.ts password",
+    "backup": "tsx --conditions=react-server scripts/backup.ts",
+    "restore": "tsx --conditions=react-server scripts/restore.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",

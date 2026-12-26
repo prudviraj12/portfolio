@@ -1,7 +1,6 @@
 import 'server-only';
 import {
   COLLECTIONS,
-  CONTENT_SCHEMAS,
   SINGLETONS,
   type CollectionKind,
   type ContentKind,
@@ -48,9 +47,15 @@ function seedEntries(): SeedEntry[] {
   return [...singletons, ...collections];
 }
 
+/** The approved text of one entry, or null when the seed has none with that slug. */
+export function seedTextOf(kind: ContentKind, slug: string): unknown {
+  return seedEntries().find((entry) => entry.kind === kind && entry.slug === slug)?.data ?? null;
+}
+
 /**
  * Adds seed entries that have no row yet, published straight away. A row that exists is never touched, whether
- * the owner edited it or deleted it, so this can run any number of times.
+ * the owner edited it or deleted it, so this can run any number of times. The text is stored as it is: an entry
+ * that does not fit its schema must not keep all the others out, and readers check every row anyway.
  */
 export async function seedMissing(db: Database, kinds?: readonly ContentKind[]): Promise<SeedReport[]> {
   const wanted = seedEntries().filter((entry) => kinds === undefined || kinds.includes(entry.kind));
@@ -63,7 +68,7 @@ export async function seedMissing(db: Database, kinds?: readonly ContentKind[]):
         kind,
         slug,
         position,
-        published: CONTENT_SCHEMAS[kind].parse(data),
+        published: data,
         origin: 'seed' as const,
         createdAt: now,
         updatedAt: now,

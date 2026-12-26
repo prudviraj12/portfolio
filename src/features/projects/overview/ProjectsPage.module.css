@@ -375,7 +375,7 @@
 /* Phones: one plate at a time, moved by a native swipe, by buttons, or skipped for the list below. */
 @media (max-width: 47.99rem) {
   .overview {
-    --cell: min(74vw, 42svh);
+    --cell: min(74vw, max(9rem, 100svh - 29.5rem));
     display: flex;
     flex-direction: column;
     min-height: 100svh;

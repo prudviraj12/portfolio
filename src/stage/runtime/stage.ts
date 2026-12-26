@@ -34,6 +34,12 @@ class Stage {
   director: MetalDirector | null = null;
   /** 0 at rest, 1 in the middle of passing through the metal. */
   readonly travel = { value: 0 };
+  /**
+   * Set by scenes, which may mount before the metal exists. `pulse` adds to the swell, for example a heartbeat.
+   * `dissolve` says how much of the skin is gone, 0 to 1, when that follows scrolling.
+   */
+  pulse: ((time: number) => number) | null = null;
+  dissolve: (() => number) | null = null;
   /** What the part of the page that owns the metal asked for. */
   private anchored: Form | null = null;
 

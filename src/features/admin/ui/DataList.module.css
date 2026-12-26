@@ -14,7 +14,7 @@
   grid-template-columns: subgrid;
   align-items: center;
   min-height: 3.5rem;
-  padding-block: 0.625rem;
+  padding-block: 0.5rem;
   border-bottom: 1px solid var(--line);
 }
 @media (hover: hover) {
@@ -30,6 +30,10 @@
 .main {
   grid-column: 2;
   min-width: 0;
+}
+/* On a wide screen both parts are columns of the list itself. */
+.facts {
+  display: contents;
 }
 .status,
 .meta,
@@ -83,9 +87,10 @@
 /* On a phone the state and the date share a line below the title, and the buttons get one of their own. */
 @media (max-width: 47.99rem) {
   .list {
-    grid-template-columns: auto auto minmax(0, 1fr);
+    display: block;
   }
   .row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
     row-gap: 0.25rem;
     padding-block: 0.75rem;
   }
@@ -94,15 +99,18 @@
     align-self: start;
   }
   .main,
+  .facts,
   .actions {
     grid-column: 2 / -1;
   }
-  .status {
-    grid-column: 2;
-    padding: 0 1.25rem 0 0;
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1rem;
   }
-  .meta {
-    grid-column: 3;
+  .status,
+  .meta,
+  .actions {
     padding-left: 0;
   }
   .actions {
@@ -110,6 +118,19 @@
     justify-content: flex-start;
     gap: 0.5rem;
     margin-top: 0.25rem;
-    padding-left: 0;
+  }
+
+  /* Arrows alone are small enough to stay beside the title. */
+  .row:has(> .actions):not(:has(> .actions > :not([data-icon-button]))) {
+    & > .main {
+      grid-column: 2;
+    }
+    & > .actions {
+      grid-column: 3;
+      grid-row: 1;
+      flex-wrap: nowrap;
+      gap: 0;
+      margin: -0.25rem -0.75rem -0.25rem 0.5rem;
+    }
   }
 }

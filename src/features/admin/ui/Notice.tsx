@@ -32,7 +32,10 @@ export interface NoticeProps {
 export function Notice({ tone = 'info', title, children, action, role, className }: NoticeProps) {
   const Sign = SIGNS[tone];
   return (
-    <div role={role ?? (tone === 'error' ? 'alert' : 'status')} className={cx(styles.notice, styles[tone], className)}>
+    <div
+      role={role ?? (tone === 'error' ? 'alert' : 'status')}
+      className={cx(styles.notice, styles[tone], className)}
+    >
       <span className={styles.sign}>
         <Sign />
       </span>

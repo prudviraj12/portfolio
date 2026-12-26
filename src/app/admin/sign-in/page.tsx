@@ -16,26 +16,31 @@ const EXPLAINED: Record<AuthRequirement, string> = {
   storage: 'the database, which holds the owner account.',
 };
 
-export default async function SignInPage({ searchParams }: PageProps<'/admin/sign-in'>) {
+interface SignInPageProps {
+  searchParams: Promise<{ next?: string | string[]; error?: string | string[] }>;
+}
+
+export default async function SignInPage({ searchParams }: SignInPageProps) {
   const [{ next, error }, status, owner] = await Promise.all([searchParams, authStatus(), getOwner()]);
   const returnTo = safeReturnPath(next);
   if (owner) redirect(returnTo);
+  const noStorage = status.missing.includes('storage') ? (await storageStatus()).reason : null;
 
   return (
-    <div className={styles.page}>
-      <div className={styles.column}>
-        <header>
-          <span className={styles.mark}>
-            <Silhouette shape="pr" size={44} />
-          </span>
-          <h1 className={styles.title}>{status.ready ? 'Sign in' : 'The dashboard is closed'}</h1>
-          <p className={styles.lead}>
-            {status.ready
-              ? 'The dashboard is for the owner of this site.'
-              : 'Nobody can sign in until its setup is complete.'}
-          </p>
-        </header>
-        {status.ready ? (
+    <div className={styles.column}>
+      <header>
+        <span className={styles.mark}>
+          <Silhouette shape="pr" size={44} />
+        </span>
+        <h1 className={styles.title}>{status.ready ? 'Sign in' : 'The dashboard is closed'}</h1>
+        <p className={styles.lead}>
+          {status.ready
+            ? 'The dashboard is for the owner of this site.'
+            : 'Nobody can sign in until its setup is complete.'}
+        </p>
+      </header>
+      {status.ready ? (
+        <>
           <SignInForm
             returnTo={returnTo}
             github={status.githubSignIn}
@@ -45,28 +50,36 @@ export default async function SignInPage({ searchParams }: PageProps<'/admin/sig
                 : 'Signing in with GitHub did not work. Only the GitHub account of the owner is let in.'
             }
           />
-        ) : (
-          <MissingSetup missing={status.missing} />
-        )}
-        {/* A plain link: the public pages belong to a different shell. */}
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a href="/" className={styles.home}>
-          Back to the site
-        </a>
-      </div>
+          <p className={styles.hint}>
+            No password yet, or lost it? Set one from the project folder. README.md says how.
+          </p>
+        </>
+      ) : (
+        <MissingSetup missing={status.missing} noStorage={noStorage} />
+      )}
+      {/* A plain link: the public pages belong to a different shell. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a href="/" className={styles.home}>
+        Back to the site
+      </a>
     </div>
   );
 }
 
-async function MissingSetup({ missing }: { missing: readonly AuthRequirement[] }) {
-  const { reason } = missing.includes('storage') ? await storageStatus() : { reason: null };
+interface MissingSetupProps {
+  missing: readonly AuthRequirement[];
+  /** Why there is no storage, when that is part of the problem. */
+  noStorage: string | null;
+}
+
+function MissingSetup({ missing, noStorage }: MissingSetupProps) {
   return (
     <Notice tone="warning" role="note" title="Still missing">
       <ul className={styles.missing}>
         {missing.map((name) => (
           <li key={name}>
             {name === 'storage' ? 'Storage' : <code>{name}</code>}: {EXPLAINED[name]}
-            {name === 'storage' && reason && ` ${reason}`}
+            {name === 'storage' && noStorage && ` ${noStorage}`}
           </li>
         ))}
       </ul>

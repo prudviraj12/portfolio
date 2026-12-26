@@ -16,6 +16,10 @@
   padding: 5px;
   border-radius: 24px;
   pointer-events: auto;
+  transition: --glass-density var(--medium) linear;
+}
+:global(html[data-over-light]) .glass {
+  --glass-density: 0.88;
 }
 
 .items {

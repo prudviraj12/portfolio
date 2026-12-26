@@ -60,6 +60,23 @@ export function getAnchor(id: string): Anchor | undefined {
   return anchors.get(id);
 }
 
+/** Places a scene draws at without claiming the metal. */
+const markers = new Map<string, HTMLElement>();
+
+export function registerMarker(id: string, element: HTMLElement): () => void {
+  markers.set(id, element);
+  stageLoop.poke();
+  return () => {
+    if (markers.get(id) === element) markers.delete(id);
+    stageLoop.poke();
+  };
+}
+
+/** The element behind a marker or an anchor. */
+export function placeOf(id: string): HTMLElement | undefined {
+  return markers.get(id) ?? anchors.get(id)?.element;
+}
+
 export function readRect(element: HTMLElement): AnchorRect {
   const rect = element.getBoundingClientRect();
   return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, width: rect.width, height: rect.height };

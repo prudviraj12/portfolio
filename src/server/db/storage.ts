@@ -15,10 +15,13 @@ export interface StorageStatus {
   reason: string | null;
 }
 
-/** Requests do not wait for a dead database one after another. They try again after this long. */
+/** How long a failure is believed before the next request tries again. */
 const RETRY_AFTER_MS = 10_000;
 
 const chosenDriver = (): StorageDriver => (env.databaseUrl === null ? 'pglite' : 'postgresql');
+
+/** EEXIST and ENOTDIR mean that a file is where the folder should be. */
+const FOLDER_CODES = new Set(['EACCES', 'EEXIST', 'ENOENT', 'ENOSPC', 'ENOTDIR', 'EPERM', 'EROFS']);
 
 /** Turns an error into a sentence without host names, user names or paths. */
 function explain(error: unknown): string {
@@ -28,7 +31,7 @@ function explain(error: unknown): string {
   }
   const code = errorCode(error);
   if (chosenDriver() === 'pglite') {
-    return code !== null && ['EACCES', 'EPERM', 'EROFS', 'ENOSPC', 'ENOENT', 'ENOTDIR'].includes(code)
+    return code !== null && FOLDER_CODES.has(code)
       ? 'The folder in DATA_DIR cannot be written.'
       : 'The local database could not be opened.';
   }
@@ -62,9 +65,16 @@ async function openAndSeed(): Promise<OpenStorage> {
   return storage;
 }
 
-function startOpening(holder: { slot: StorageSlot }): Promise<OpenStorage | null> {
+function startOpening(
+  holder: { slot: StorageSlot },
+  failedBefore: string | null,
+): Promise<OpenStorage | null> {
   const attempt = openAndSeed().then(
-    (storage) => {
+    async (storage) => {
+      if (holder.slot.state === 'closed') {
+        await storage.close();
+        return null;
+      }
       holder.slot = { state: 'open', storage };
       closeOnExit(storage);
       return storage;
@@ -76,10 +86,14 @@ function startOpening(holder: { slot: StorageSlot }): Promise<OpenStorage | null
       return null;
     },
   );
-  holder.slot = { state: 'opening', attempt };
+  holder.slot = { state: 'opening', attempt, failedBefore };
   return attempt;
 }
 
+/**
+ * Everybody waits for the first attempt, because what it finds decides what visitors may see. After a failure
+ * nobody waits any more: the next attempts run in the background while storage counts as absent.
+ */
 async function currentStorage(): Promise<OpenStorage | null> {
   if (env.isBuilding) return null;
   const holder = storageHolder();
@@ -88,14 +102,21 @@ async function currentStorage(): Promise<OpenStorage | null> {
     case 'open':
       return slot.storage;
     case 'opening':
-      return slot.attempt;
+      return slot.failedBefore === null ? slot.attempt : null;
     case 'closed':
       return null;
     case 'failed':
-      return Date.now() < slot.retryAt ? null : startOpening(holder);
+      if (Date.now() >= slot.retryAt) void startOpening(holder, slot.reason);
+      return null;
     case 'idle':
-      return startOpening(holder);
+      return startOpening(holder, null);
   }
+}
+
+function whyAbsent({ slot }: { slot: StorageSlot }): string {
+  if (slot.state === 'failed') return slot.reason;
+  if (slot.state === 'opening') return slot.failedBefore ?? 'Storage is still opening.';
+  return 'The site is shutting down.';
 }
 
 /**
@@ -109,17 +130,11 @@ export async function getDb(): Promise<Database | null> {
 /** Whether storage works right now. Asks the database instead of trusting an earlier success. */
 export async function storageStatus(): Promise<StorageStatus> {
   const driver = chosenDriver();
-  if (env.isBuilding)
+  if (env.isBuilding) {
     return { available: false, driver, reason: 'Storage is not used while the site is built.' };
-  const storage = await currentStorage();
-  if (storage === null) {
-    const { slot } = storageHolder();
-    return {
-      available: false,
-      driver,
-      reason: slot.state === 'failed' ? slot.reason : 'The site is shutting down.',
-    };
   }
+  const storage = await currentStorage();
+  if (storage === null) return { available: false, driver, reason: whyAbsent(storageHolder()) };
   try {
     await storage.db.execute(sql`select 1`);
     return { available: true, driver: storage.driver, reason: null };

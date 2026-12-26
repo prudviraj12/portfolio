@@ -23,3 +23,17 @@
   font-size: var(--text);
   line-height: 1.5;
 }
+
+/*
+ * The bar at the top of phones and tablets, which the sidebar replaces on wide windows. Set on the page itself,
+ * so that whatever the keyboard reaches is scrolled clear of it.
+ */
+:root:has(.theme) {
+  --topbar: 3.5rem;
+  scroll-padding-top: calc(var(--topbar) + 1rem + env(safe-area-inset-top, 0px));
+}
+@media (min-width: 60rem) {
+  :root:has(.theme) {
+    --topbar: 0px;
+  }
+}

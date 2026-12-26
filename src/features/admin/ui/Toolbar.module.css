@@ -1,3 +1,8 @@
+/* The field with the focus, and the line being written, stay above it. */
+:root:has(.toolbar) {
+  scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
 .toolbar {
   position: sticky;
   bottom: 0;
@@ -10,8 +15,14 @@
   /* Reaches to the edges of the page column, so that text never shows beside it. */
   margin: 0 calc(var(--page-gutter, 1rem) * -1) calc(var(--page-end, 0px) * -1);
   padding: 0.75rem var(--page-gutter, 1rem) calc(0.75rem + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--line);
   background: var(--ink);
+}
+.toolbar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
 }
 .status {
   min-width: 0;
@@ -24,7 +35,18 @@
   margin-left: auto;
 }
 
+/* Beside the sidebar the line ends with the page column, like every other line there. */
+@media (min-width: 60rem) {
+  .toolbar::before {
+    inset-inline: var(--page-gutter, 1rem);
+  }
+}
+
 @media (max-width: 35.99rem) {
+  /* Two lines high. */
+  :root:has(.toolbar) {
+    scroll-padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px));
+  }
   .status {
     flex-basis: 100%;
   }

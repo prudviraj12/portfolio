@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
+import { watchSound } from '@/audio/player';
 import type { Availability, Contact } from '@/content/schema';
 import { StageNavigationProvider } from '@/stage/navigation';
 import { StageHost } from '@/stage/StageHost';
@@ -24,6 +25,8 @@ export function SiteShell({ children, availability, contact }: { children: React
   useEffect(() => {
     document.documentElement.style.setProperty('--page-background', background);
   }, [background]);
+
+  useEffect(watchSound, []);
 
   return (
     <StageNavigationProvider>

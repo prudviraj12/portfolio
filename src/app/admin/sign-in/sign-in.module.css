@@ -1,10 +1,3 @@
-.page {
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  padding: 1.5rem max(1rem, env(safe-area-inset-right, 0px)) calc(1.5rem + env(safe-area-inset-bottom, 0px))
-    max(1rem, env(safe-area-inset-left, 0px));
-}
 .column {
   display: grid;
   gap: 1.5rem;
@@ -51,6 +44,10 @@
   content: '';
   height: 1px;
   background: var(--line);
+}
+
+.hint {
+  color: var(--quiet);
 }
 
 .missing {

@@ -46,7 +46,9 @@ export class ApiError extends Error {
 
 /** One sentence for a notice or toast, whatever was thrown. */
 export function describeError(error: unknown): string {
-  return error instanceof ApiError ? error.message : 'Something went wrong in this page. Reload it and try again.';
+  return error instanceof ApiError
+    ? error.message
+    : 'Something went wrong in this page. Reload it and try again.';
 }
 
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -165,9 +167,12 @@ function createApi(base: Path, { lostChange, onSignedOut }: ApiRules) {
 
   return {
     get: <Result>(path: Path, options?: ApiOptions<Result>) => request('GET', path, undefined, options),
-    post: <Result>(path: Path, body?: unknown, options?: ApiOptions<Result>) => request('POST', path, body, options),
-    put: <Result>(path: Path, body?: unknown, options?: ApiOptions<Result>) => request('PUT', path, body, options),
-    patch: <Result>(path: Path, body?: unknown, options?: ApiOptions<Result>) => request('PATCH', path, body, options),
+    post: <Result>(path: Path, body?: unknown, options?: ApiOptions<Result>) =>
+      request('POST', path, body, options),
+    put: <Result>(path: Path, body?: unknown, options?: ApiOptions<Result>) =>
+      request('PUT', path, body, options),
+    patch: <Result>(path: Path, body?: unknown, options?: ApiOptions<Result>) =>
+      request('PATCH', path, body, options),
     delete: <Result>(path: Path, body?: unknown, options?: ApiOptions<Result>) =>
       request('DELETE', path, body, options),
   };

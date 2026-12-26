@@ -5,14 +5,7 @@
  * Works only inside the dashboard layout, which provides the colours, sizes and the toast region.
  */
 export { AdminPage, PageSection, type AdminPageProps, type PageSectionProps } from './AdminPage';
-export {
-  adminApi,
-  ApiError,
-  authApi,
-  describeError,
-  SESSION_ENDED_EVENT,
-  type ApiOptions,
-} from './api';
+export { adminApi, ApiError, authApi, describeError, SESSION_ENDED_EVENT, type ApiOptions } from './api';
 export {
   Button,
   ButtonLink,
@@ -29,7 +22,14 @@ export { DataList, DataRow, type DataListProps, type DataRowProps } from './Data
 export { DateTime } from './DateTime';
 export { Dialog, DialogActions, type DialogProps } from './Dialog';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
-export { Field, FieldGroup, focusFirstError, useFieldLink, type FieldGroupProps, type FieldProps } from './Field';
+export {
+  Field,
+  FieldGroup,
+  focusFirstError,
+  useFieldLink,
+  type FieldGroupProps,
+  type FieldProps,
+} from './Field';
 export { formatDate, formatDateTime, plural, type Moment } from './format';
 export { Notice, type NoticeProps, type Tone } from './Notice';
 export { ADMIN_HOME, safeReturnPath, SIGN_IN_PATH, signInPath } from './paths';

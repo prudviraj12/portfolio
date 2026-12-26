@@ -1,3 +1,4 @@
+import { PEEL_GLSL } from './peel';
 import { SDF_HELPERS, VOLUME_EXTENT } from './sdf';
 import { STUDIO_FUNCTION, STUDIO_UNIFORMS } from './studio';
 
@@ -162,12 +163,7 @@ float hash13(vec3 p) {
   return fract((p.x + p.y) * p.z);
 }
 
-/* Smooth pseudo noise for smudges and for the peel pattern. */
-float weave(vec3 p) {
-  float n = sin(p.x * 3.1 + sin(p.y * 2.3 + p.z)) * sin(p.y * 3.7 + sin(p.z * 2.9 - p.x));
-  return 0.5 + 0.5 * n * sin(p.z * 3.3 + sin(p.x * 2.1 + p.y * 1.7));
-}
-
+${PEEL_GLSL}
 vec2 boxHit(vec3 ro, vec3 rd, vec3 h) {
   vec3 m = 1.0 / rd;
   vec3 n = m * ro;
@@ -241,10 +237,7 @@ vec3 shadeMetal(vec3 p, vec3 rd, float glow) {
 }
 
 /* Peeling skin: matter dissolves along a woven front and leaves a hot edge. Negative means gone. */
-float peelEdge(vec3 p) {
-  float cut = weave(p * 2.4 + 3.0) * 0.72 + (0.5 - 0.5 * p.y) * 0.28;
-  return cut - uPeel * 1.08;
-}
+float peelEdge(vec3 p) { return (peelAt(p) - uPeel) * 1.08; }
 
 void main() {
   vec3 ro = uCamLocal;

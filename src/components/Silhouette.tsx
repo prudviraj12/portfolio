@@ -105,6 +105,21 @@ export const SILHOUETTES: Record<ShapeId, ReactNode> = {
   card: (
     <path fill="currentColor" fillRule="evenodd" d="M7.500 10h33A3.500 3.500 0 0 1 44 13.500v21a3.500 3.500 0 0 1-3.500 3.500h-33A3.500 3.500 0 0 1 4 34.500v-21A3.500 3.500 0 0 1 7.500 10Zm3.700 15.300a1.600 1.600 0 0 0 0 3.200h15.600a1.600 1.600 0 0 0 0-3.200H11.200Zm0 5.200a1.600 1.600 0 0 0 0 3.200h9.600a1.600 1.600 0 0 0 0-3.200h-9.600Z" />
   ),
+  bar: (
+    <g {...line}>
+      <path strokeWidth="5.400" d="M6 20.500h36" />
+      <path strokeWidth="2.200" opacity=".55" d="M10.500 29h27M15 36h18" />
+    </g>
+  ),
+  page: (
+    <path fill="currentColor" d="M13.500 4.500h21a3.500 3.500 0 0 1 3.500 3.500v32a3.500 3.500 0 0 1-3.500 3.500h-21A3.500 3.500 0 0 1 10 40V8a3.500 3.500 0 0 1 3.500-3.500Z" />
+  ),
+  tome: (
+    <g fill="currentColor">
+      <path d="M14 4.500h21.500A2.500 2.500 0 0 1 38 7v27.500H14.800c-1.400 0-2.700.4-3.800 1V7.500a3 3 0 0 1 3-3Z" />
+      <path opacity=".6" d="M14.800 37H38v6.500H14.800a3.250 3.250 0 0 1 0-6.500Z" />
+    </g>
+  ),
   globe: (
     <g>
       <circle cx="24" cy="24" r="18.500" {...line} strokeWidth="3.200" />
