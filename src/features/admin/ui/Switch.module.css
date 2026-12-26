@@ -1,0 +1,85 @@
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: 0.75rem;
+}
+.label {
+  display: flex;
+  align-items: center;
+  min-height: var(--control);
+  font-weight: 540;
+  cursor: pointer;
+}
+.state {
+  color: var(--quiet);
+}
+.hint {
+  grid-column: 1 / -1;
+  max-width: 40rem;
+  margin-top: -0.5rem;
+  padding-bottom: 0.5rem;
+  color: var(--quiet);
+}
+
+/* The control is 44px tall for a finger; the track inside it is drawn smaller. */
+.switch {
+  appearance: none;
+  position: relative;
+  width: 2.75rem;
+  height: var(--control);
+  border-radius: 12px;
+  cursor: pointer;
+}
+.switch::before,
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  border-radius: 12px;
+}
+.switch::before {
+  inset-inline: 0;
+  height: 1.5rem;
+  margin-top: -0.75rem;
+  border: 1px solid var(--field-line);
+  background: var(--field);
+}
+.switch::after {
+  left: 0.25rem;
+  width: 1rem;
+  height: 1rem;
+  margin-top: -0.5rem;
+  background: var(--quiet);
+  transition: transform var(--quick) var(--ease-out);
+}
+.switch:checked::before {
+  border-color: var(--paper);
+  background: var(--paper);
+}
+.switch:checked::after {
+  background: var(--ink);
+  transform: translateX(1.25rem);
+}
+.switch:focus-visible {
+  outline: none;
+}
+.switch:focus-visible::before {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .switch::after {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+  .switch:checked::before {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

@@ -1,0 +1,38 @@
+/* What every text-like control shares. Components add to it with `composes`. */
+.control {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control);
+  padding: 0.5625rem 0.75rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--control-radius);
+  background: var(--field);
+  color: var(--paper);
+  font-size: var(--text-input);
+  line-height: 1.5;
+  transition: border-color var(--quick) linear;
+}
+.control::placeholder {
+  color: #85858c;
+  opacity: 1;
+}
+.control:hover {
+  border-color: #85858c;
+}
+.control:focus-visible {
+  outline-offset: -1px;
+  border-color: var(--focus);
+  border-radius: var(--control-radius);
+}
+.control[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.control:disabled,
+.control:read-only:not(select) {
+  background: transparent;
+  color: var(--quiet);
+}
+.control:disabled {
+  cursor: not-allowed;
+}

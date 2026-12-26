@@ -1,0 +1,120 @@
+/* Sits in the header line, between the monogram and the availability. */
+.bar {
+  position: absolute;
+  top: calc((var(--header-height) - 44px) / 2);
+  left: 50%;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  transform: translateX(-50%);
+  color: var(--header-ink, var(--paper));
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+.overview,
+.step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: var(--radius-pill);
+  transition: background-color var(--quick) linear;
+}
+.overview {
+  padding-inline: 1rem;
+  font-weight: 520;
+}
+.step {
+  width: 44px;
+}
+.count {
+  min-width: 2.75rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--header-quiet, var(--quiet));
+}
+@media (hover: hover) {
+  .overview:hover,
+  .step:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+}
+
+.end {
+  position: relative;
+  padding: var(--gap-xl) var(--gutter) calc(var(--dock-space) + var(--gap-m));
+}
+.next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(7rem, 20vw, 17rem);
+  align-items: center;
+  gap: var(--gap-m);
+  padding-block: 1rem;
+}
+.nextText {
+  display: grid;
+  gap: 0.5rem;
+}
+.nextLabel {
+  color: var(--quiet);
+  font-size: var(--text-lead);
+}
+.nextName {
+  font-size: var(--text-display);
+  line-height: 0.96;
+  letter-spacing: var(--track-display);
+  font-weight: 580;
+  text-wrap: balance;
+}
+.nextHeadline {
+  color: var(--quiet);
+  font-size: var(--text-lead);
+}
+.nextShape {
+  color: var(--light);
+  height: auto;
+  transition: transform var(--slow) var(--ease-out);
+}
+@media (hover: hover) {
+  .next:hover .nextShape {
+    transform: translateX(-4%) scale(1.05);
+  }
+}
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+  margin-top: var(--gap-m);
+}
+.others a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--quiet);
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.25);
+  text-underline-offset: 0.3em;
+}
+.others a:hover {
+  color: var(--paper);
+}
+
+@media (max-width: 47.99rem) {
+  /* The header line is taken by the monogram and availability, so the bar gets its own line. */
+  .bar {
+    top: calc(var(--header-height) - 0.25rem);
+    left: calc(var(--gutter) - 1rem);
+    right: calc(var(--gutter) - 12px);
+    transform: none;
+  }
+  .count {
+    margin-left: auto;
+  }
+  .next {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nextShape {
+    width: 7rem;
+    grid-row: 1;
+  }
+}

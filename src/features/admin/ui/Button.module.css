@@ -1,0 +1,113 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--control);
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--control-radius);
+  font-size: var(--text);
+  font-weight: 540;
+  line-height: 1.25;
+  text-align: center;
+  transition:
+    background-color var(--quick) linear,
+    border-color var(--quick) linear,
+    color var(--quick) linear;
+}
+.button:focus-visible {
+  outline-offset: 2px;
+  border-radius: var(--control-radius);
+}
+.wide {
+  width: 100%;
+}
+
+.primary {
+  background: var(--ice);
+  color: var(--ink);
+  font-weight: 600;
+}
+.quiet {
+  background: var(--surface-strong);
+  border-color: var(--line);
+  color: var(--paper);
+}
+.danger {
+  background: transparent;
+  border-color: rgb(255 138 143 / 0.55);
+  color: var(--danger);
+}
+@media (hover: hover) {
+  .primary:hover {
+    background: #c2d7fc;
+  }
+  .quiet:hover {
+    background: var(--surface-hover);
+  }
+  .danger:hover {
+    background: rgb(255 138 143 / 0.14);
+  }
+}
+
+.button:disabled,
+.button[aria-disabled='true']:not([data-busy]) {
+  background: transparent;
+  border-color: var(--line);
+  color: #85858c;
+  cursor: not-allowed;
+}
+.button[data-busy] {
+  cursor: progress;
+}
+
+.icon {
+  flex: none;
+  width: var(--control);
+  padding: 0;
+  background: transparent;
+  border-color: transparent;
+  color: var(--quiet);
+}
+.icon:disabled,
+.icon[aria-disabled='true']:not([data-busy]) {
+  border-color: transparent;
+  color: #56565c;
+}
+@media (hover: hover) {
+  .icon:not(:disabled, [aria-disabled='true']):hover {
+    background: var(--surface-hover);
+    color: var(--paper);
+  }
+}
+
+/* Both labels share one cell, so the button keeps its width when work starts. */
+.labels {
+  display: grid;
+}
+.labels > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.waiting {
+  visibility: hidden;
+}
+
+.spinner {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: turn 800ms linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}

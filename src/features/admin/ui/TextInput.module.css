@@ -1,0 +1,32 @@
+.input {
+  composes: control from './control.module.css';
+}
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+}
+/* Room for the button inside the field. */
+.withAction {
+  padding-right: 4.75rem;
+}
+
+.frame {
+  position: relative;
+}
+.action {
+  position: absolute;
+  inset: 0 0 0 auto;
+  min-width: 4.25rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--control-radius);
+  color: var(--quiet);
+  font-weight: 540;
+}
+.action:hover {
+  color: var(--paper);
+}
+.action:focus-visible {
+  outline-offset: -4px;
+  border-radius: var(--control-radius);
+}

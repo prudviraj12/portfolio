@@ -1,0 +1,291 @@
+/* Sign-in and other pages without the frame. */
+.bare {
+  display: grid;
+  min-height: 100svh;
+}
+
+.frame {
+  --topbar: 3.5rem;
+  --page-gutter: 1rem;
+  min-height: 100svh;
+}
+.main {
+  min-width: 0;
+  padding: 1.25rem max(var(--page-gutter), env(safe-area-inset-right, 0px)) 0
+    max(var(--page-gutter), env(safe-area-inset-left, 0px));
+}
+/* Phone and tablet: one bar with the way to everything else. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--topbar);
+  padding: env(safe-area-inset-top, 0px) max(var(--page-gutter), env(safe-area-inset-right, 0px)) 0
+    max(var(--page-gutter), env(safe-area-inset-left, 0px));
+  border-bottom: 1px solid var(--line);
+  background: var(--ink);
+}
+.menuButton {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--control);
+  margin-left: -0.5rem;
+  padding-inline: 0.5rem 0.75rem;
+  border-radius: var(--control-radius);
+  font-weight: 540;
+}
+.menuButton:hover {
+  background: var(--surface-strong);
+}
+.place {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--quiet);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unread {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: var(--control);
+  font-weight: 540;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.sidebar {
+  display: none;
+}
+
+/* The same list as the sidebar, in two columns so that a phone shows all of it at once. */
+.menu {
+  width: min(100%, 26rem);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 auto 0 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--text);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.menu[open] {
+  animation: slide var(--quick) var(--ease-out);
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+.menu::backdrop {
+  background: rgb(0 0 0 / 0.66);
+}
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 100%;
+  padding: env(safe-area-inset-top, 0px) 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px))
+    max(1rem, env(safe-area-inset-left, 0px));
+}
+.sheetTop {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--control);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.groups {
+  display: grid;
+  gap: 1rem;
+}
+.groupLabel {
+  padding-inline: 0.75rem;
+  color: var(--quiet);
+  line-height: 2rem;
+}
+.entry {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: var(--control);
+  padding-inline: 0.75rem;
+  border-radius: var(--control-radius);
+  color: #d4d4d8;
+  transition:
+    background-color var(--quick) linear,
+    color var(--quick) linear;
+}
+.entry:hover {
+  background: var(--surface-strong);
+  color: var(--paper);
+}
+.entry:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--control-radius);
+}
+.entry[aria-current] {
+  background: rgb(168 199 250 / 0.13);
+  color: var(--paper);
+  font-weight: 600;
+}
+.entry[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset: 0.75rem auto 0.75rem 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--ice);
+}
+.count {
+  color: var(--paper);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Appears only when a page takes long enough for the click to feel lost. */
+.pending {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--quiet);
+  opacity: 0;
+}
+.pending[data-on] {
+  animation: wait 900ms 200ms ease-in-out infinite alternate;
+}
+@keyframes wait {
+  to {
+    opacity: 0.9;
+  }
+}
+
+.account {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.accountActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+}
+.email {
+  padding-inline: 0.75rem;
+  color: var(--quiet);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.accountAction {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--control);
+  padding-inline: 0.75rem;
+  border-radius: var(--control-radius);
+  color: #d4d4d8;
+  text-align: left;
+}
+.accountAction:hover {
+  background: var(--surface-strong);
+  color: var(--paper);
+}
+.accountAction:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--control-radius);
+}
+
+.menu .groups {
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem 0.5rem;
+}
+.menu .group:first-child,
+.menu .group:last-child {
+  grid-column: 1 / -1;
+}
+.menu .group:first-child ul,
+.menu .group:last-child ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.5rem;
+}
+
+@media (min-width: 40rem) {
+  .frame {
+    --page-gutter: 2rem;
+  }
+  .main {
+    padding-top: 2rem;
+  }
+}
+
+@media (min-width: 60rem) {
+  .frame {
+    --topbar: 0px;
+    --page-gutter: 3rem;
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+  .main {
+    padding-top: 2.5rem;
+  }
+  .topbar {
+    display: none;
+  }
+  .sidebar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    height: 100svh;
+    padding: 0.75rem;
+    border-right: 1px solid var(--line);
+    overflow-y: auto;
+  }
+  .sidebar .brand {
+    padding-inline: 0.75rem;
+  }
+}
+/* A mouse on a low laptop screen: a little tighter, so that the whole list fits without scrolling. */
+@media (min-width: 60rem) and (max-height: 52rem) and (pointer: fine) {
+  .sidebar {
+    --control: 2.25rem;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+  }
+  .sidebar .groups {
+    gap: 0.5rem;
+  }
+  .sidebar .groupLabel {
+    line-height: 1.75rem;
+  }
+}

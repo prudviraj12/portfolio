@@ -1,0 +1,21 @@
+.ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-cursor);
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--accent);
+  border-radius: 15px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, width, height;
+}
+@media (hover: none), (pointer: coarse) {
+  .ring {
+    display: none;
+  }
+}
+:global(html[data-motion='reduced']) .ring {
+  display: none;
+}

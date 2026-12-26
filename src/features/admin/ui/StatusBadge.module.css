@@ -1,0 +1,32 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+/* Four different shapes, so the state is readable without colour as well as without reading. */
+.sign {
+  flex: none;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.published .sign {
+  color: var(--positive);
+  background: currentColor;
+}
+.changed .sign {
+  color: var(--warning);
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+.draft .sign {
+  color: var(--silver);
+}
+.unpublished .sign {
+  height: 0;
+  color: var(--quiet);
+  border-width: 1.5px 0 0;
+  border-radius: 0;
+}

@@ -1,0 +1,25 @@
+/*
+ * Working tokens for the private dashboard. The palette is the public site's; only density and the
+ * contrast of controls differ. Applied once, on the element that wraps every dashboard page.
+ */
+.theme {
+  --focus: var(--ice);
+  --surface: var(--ink-raised);
+  --surface-strong: #1b1b1f;
+  --surface-hover: #27272c;
+  --line: rgb(255 255 255 / 0.12);
+  --field: #141417;
+  /* 3.2:1 against the field and 3.5:1 against the page, so a control is visible without its label. */
+  --field-line: #66666e;
+  /* The same amber that marks limited availability on the public site. */
+  --warning: #ffcf7a;
+
+  --control: 2.75rem;
+  --control-radius: 8px;
+  --text: 0.9375rem;
+  /* 16px, because iOS zooms into a focused field with smaller text. */
+  --text-input: 1rem;
+
+  font-size: var(--text);
+  line-height: 1.5;
+}

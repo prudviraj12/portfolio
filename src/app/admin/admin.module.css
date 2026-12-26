@@ -1,0 +1,44 @@
+/* Pages of the dashboard itself. The frame around them lives in src/features/admin/shell. */
+.root {
+  min-height: 100svh;
+}
+
+.loading {
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+  /* Quick pages never show it. */
+  animation: appear 200ms 180ms linear both;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+.loadingText {
+  color: var(--quiet);
+}
+.bar {
+  height: 1rem;
+  border-radius: 4px;
+  background: var(--surface-strong);
+}
+.bar:nth-child(2) {
+  width: 12rem;
+  height: 1.75rem;
+}
+.bar:nth-child(4) {
+  width: 82%;
+}
+.bar:nth-child(5) {
+  width: 64%;
+}
+
+.reference {
+  color: var(--quiet);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

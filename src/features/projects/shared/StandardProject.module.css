@@ -1,0 +1,86 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: var(--gap-m);
+  align-items: center;
+  min-height: 100svh;
+  padding: var(--header-height) var(--gutter) var(--dock-space);
+}
+.title {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+.title h1 {
+  font-size: var(--text-display);
+  letter-spacing: var(--track-display);
+}
+.kicker,
+.role {
+  color: var(--quiet);
+}
+.headline {
+  font-size: var(--text-heading);
+  letter-spacing: var(--track-heading);
+}
+.form {
+  position: relative;
+  height: min(64svh, 46vw);
+}
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: var(--gap-m) var(--gap-l);
+  padding: var(--gap-l) var(--gutter);
+}
+.section h2 {
+  font-size: var(--text-title);
+}
+.prose {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 40rem;
+  font-size: var(--text-lead);
+}
+.prose h3 {
+  margin-top: 1rem;
+  font-size: var(--text-heading);
+}
+.flow {
+  display: grid;
+  gap: 0.75rem;
+  padding-left: 1.25rem;
+}
+.flow span {
+  display: block;
+  color: var(--quiet);
+}
+.stack div {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--ink-line);
+  font-size: var(--text-body);
+}
+.stack dd,
+.source {
+  color: var(--quiet);
+}
+.source {
+  font-size: var(--text-body);
+}
+@media (max-width: 47.99rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(12rem, 1fr) auto;
+    padding-top: calc(var(--header-height) + 2.75rem);
+  }
+  .form {
+    order: -1;
+    height: 100%;
+  }
+  .section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

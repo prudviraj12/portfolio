@@ -1,0 +1,85 @@
+/* Shared frame for plain reading pages. Sections with their own composition do not use it. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  gap: var(--gap-m);
+  align-items: center;
+  min-height: 100svh;
+  padding: var(--header-height) var(--gutter) var(--dock-space);
+}
+.hero h1 {
+  font-size: var(--text-display);
+  letter-spacing: var(--track-display);
+}
+.hero p {
+  margin-top: 1.25rem;
+  max-width: 32rem;
+  color: var(--quiet);
+  font-size: var(--text-lead);
+}
+.form {
+  position: relative;
+  height: min(66svh, 46vw);
+}
+.page {
+  max-width: 46rem;
+  padding: calc(var(--header-height) + var(--gap-m)) var(--gutter) calc(var(--dock-space) + var(--gap-l));
+}
+.page h1 {
+  font-size: var(--text-title);
+}
+.page h2 {
+  margin-top: var(--gap-m);
+  font-size: var(--text-heading);
+}
+.page h3 {
+  margin-top: 1.5rem;
+  font-size: 1.125rem;
+  letter-spacing: 0;
+}
+.page p,
+.page ul,
+.page dl {
+  margin-top: 0.9rem;
+  color: #cfcfd4;
+}
+.page li {
+  margin-left: 1.25rem;
+  padding-block: 0.2rem;
+}
+.page a {
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.35);
+  text-underline-offset: 0.25em;
+}
+.page a:hover {
+  text-decoration-color: currentColor;
+}
+.body {
+  padding: 0 var(--gutter) calc(var(--dock-space) + var(--gap-l));
+  display: grid;
+  gap: var(--gap-l);
+}
+.body h2 {
+  font-size: var(--text-title);
+}
+.body h3 {
+  font-size: var(--text-heading);
+}
+.body li {
+  padding-block: 0.75rem;
+}
+.body a {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+@media (max-width: 47.99rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(12rem, 1fr);
+    align-items: start;
+  }
+  .form {
+    height: 100%;
+  }
+}

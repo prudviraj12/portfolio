@@ -1,0 +1,99 @@
+.repeater {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.legend {
+  /* A floated legend takes part in the grid like any other row. */
+  float: left;
+  font-weight: 540;
+}
+.hint {
+  max-width: 40rem;
+  margin-top: -0.75rem;
+  color: var(--quiet);
+}
+.error {
+  display: flex;
+  gap: 0.5rem;
+  color: var(--danger);
+}
+.error svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.list {
+  display: grid;
+  min-width: 0;
+}
+.line {
+  gap: 0.75rem;
+}
+.entry {
+  min-width: 0;
+}
+.buttons {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* One control per entry: the buttons sit beside it, or below it when there is no room. */
+.line .entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.25rem;
+  align-items: start;
+}
+
+/* Several fields per entry: a heading row, then the fields. */
+.block .entry {
+  display: grid;
+  gap: 1rem;
+  padding-block: 0.75rem 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.block .buttons {
+  justify-content: space-between;
+}
+.name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.name[data-empty] {
+  color: var(--quiet);
+  font-weight: 480;
+}
+
+.removed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-height: var(--control);
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+.block .removed {
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  color: var(--quiet);
+}
+
+@media (max-width: 35.99rem) {
+  .line .entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

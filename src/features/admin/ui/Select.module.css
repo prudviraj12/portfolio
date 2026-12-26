@@ -1,0 +1,21 @@
+.frame {
+  position: relative;
+}
+.select {
+  composes: control from './control.module.css';
+  appearance: none;
+  padding-right: 2.75rem;
+  text-overflow: ellipsis;
+}
+.select option {
+  background: var(--field);
+  color: var(--paper);
+}
+.sign {
+  position: absolute;
+  inset: 0 0.75rem 0 auto;
+  display: grid;
+  place-items: center;
+  color: var(--quiet);
+  pointer-events: none;
+}

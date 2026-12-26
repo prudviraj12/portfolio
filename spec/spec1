@@ -1,0 +1,23 @@
+Read Prudvi-Portfolio-Claude.md completely.
+
+This is the master specification for my portfolio website.
+Every creative decision in it has been approved.
+
+Build the complete functioning website following the exact
+creative direction and implementation milestones.
+
+Use maximum available reasoning effort. Prioritize exceptional
+visual quality, realistic 3D interactions, cinematic transitions
+and production-quality engineering.
+
+Inspect the website visually after every major milestone.
+Fix issues before progressing.
+
+Maintain BUILD_STATUS.md so development can continue across
+context resets without losing requirements.
+
+Do not stop after planning, scaffolding or creating the landing
+page. Continue until every specified section is implemented,
+integrated and tested.
+
+Begin development now.

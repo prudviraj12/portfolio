@@ -1,0 +1,115 @@
+/*
+ * One grid for all rows, so states, dates and buttons line up from row to row. Every part brings its own
+ * space on the left: a part that no row uses then takes no room at all.
+ */
+.list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  border-top: 1px solid var(--line);
+}
+.row {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 3.5rem;
+  padding-block: 0.625rem;
+  border-bottom: 1px solid var(--line);
+}
+@media (hover: hover) {
+  .row:has(.link):hover {
+    background: rgb(255 255 255 / 0.035);
+  }
+}
+
+.media {
+  grid-column: 1;
+  padding-right: 1rem;
+}
+.main {
+  grid-column: 2;
+  min-width: 0;
+}
+.status,
+.meta,
+.actions {
+  padding-left: 1.5rem;
+}
+.status {
+  grid-column: 3;
+}
+.meta {
+  grid-column: 4;
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+.actions {
+  grid-column: 5;
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.title {
+  display: block;
+  font-size: 1rem;
+  font-weight: 540;
+  overflow-wrap: anywhere;
+}
+.title[data-strong] {
+  font-weight: 680;
+}
+/* The whole row opens the entry. The buttons at its end stay above this layer. */
+.link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.link:focus-visible {
+  outline: none;
+}
+.link:focus-visible::after {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+.detail {
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+
+/* On a phone the state and the date share a line below the title, and the buttons get one of their own. */
+@media (max-width: 47.99rem) {
+  .list {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+  .row {
+    row-gap: 0.25rem;
+    padding-block: 0.75rem;
+  }
+  .media {
+    grid-row: 1 / span 3;
+    align-self: start;
+  }
+  .main,
+  .actions {
+    grid-column: 2 / -1;
+  }
+  .status {
+    grid-column: 2;
+    padding: 0 1.25rem 0 0;
+  }
+  .meta {
+    grid-column: 3;
+    padding-left: 0;
+  }
+  .actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    padding-left: 0;
+  }
+}

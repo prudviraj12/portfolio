@@ -1,0 +1,27 @@
+.text {
+  composes: control from './control.module.css';
+  grid-area: 1 / 1;
+  overflow: hidden;
+  resize: none;
+}
+
+/*
+ * The text is repeated in a hidden box in the same grid cell. The box grows with the text and the
+ * control stretches to match, so the height is right in the first paint and needs no measuring.
+ */
+.grow {
+  display: grid;
+  min-width: 0;
+}
+.grow::after {
+  content: attr(data-text) ' ';
+  grid-area: 1 / 1;
+  visibility: hidden;
+  min-width: 0;
+  padding: 0.5625rem 0.75rem;
+  border: 1px solid transparent;
+  font-size: var(--text-input);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}

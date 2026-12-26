@@ -1,0 +1,50 @@
+.page {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100svh;
+  min-height: 30rem;
+  padding: var(--header-height) var(--gutter) var(--dock-space);
+  text-align: center;
+}
+.form {
+  position: relative;
+  width: min(100%, 60rem);
+  justify-self: center;
+}
+.text {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  padding-block: 1rem 1.5rem;
+}
+.text h1 {
+  font-size: var(--text-display);
+  letter-spacing: var(--track-display);
+}
+.text p {
+  color: var(--quiet);
+  font-size: var(--text-lead);
+}
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+.actions a,
+.actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 1.5rem;
+  border-radius: var(--radius-pill);
+  color: var(--paper);
+  font-size: 1rem;
+  font-weight: 540;
+}
+.actions a:not(.primary):hover {
+  background: rgb(255 255 255 / 0.1);
+}
+.actions .primary {
+  background: var(--paper);
+  color: var(--ink);
+}

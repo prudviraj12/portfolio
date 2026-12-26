@@ -1,0 +1,13 @@
+node_modules
+.next
+out
+data
+backups
+drizzle
+public
+test-results
+playwright-report
+package-lock.json
+next-env.d.ts
+Prudvi-Portfolio-Claude.md
+spec

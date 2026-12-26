@@ -1,0 +1,39 @@
+.toolbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  /* Reaches to the edges of the page column, so that text never shows beside it. */
+  margin: 0 calc(var(--page-gutter, 1rem) * -1) calc(var(--page-end, 0px) * -1);
+  padding: 0.75rem var(--page-gutter, 1rem) calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: var(--ink);
+}
+.status {
+  min-width: 0;
+  color: var(--quiet);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+@media (max-width: 35.99rem) {
+  .status {
+    flex-basis: 100%;
+  }
+  .actions {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+  .actions > * {
+    flex: 1 1 auto;
+    padding-inline: 0.75rem;
+  }
+}

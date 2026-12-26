@@ -1,0 +1,485 @@
+.page {
+  padding-bottom: calc(var(--dock-space) + var(--gap-l));
+}
+
+/* The formation is the net of an unfolded cube. Words sit in the cells that a net leaves empty. */
+.overview {
+  --cell: min(calc((100svh - var(--header-height) - var(--dock-space) - 8.25rem) / 3), calc((100vw - var(--gutter) * 2 - 3.75rem) / 4.75));
+  --name: 2.25rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) repeat(4, var(--cell));
+  grid-template-rows: repeat(3, calc(var(--cell) + var(--name)));
+  column-gap: 1.125rem;
+  row-gap: 0.5rem;
+  align-content: start;
+  min-height: 100svh;
+  padding: calc(var(--header-height) + 0.5rem) var(--gutter) var(--dock-space);
+}
+
+.heading {
+  grid-area: 1 / 1 / 2 / 4;
+  align-self: start;
+  padding-top: clamp(0.25rem, 2vh, 1.5rem);
+  max-width: 34rem;
+  position: relative;
+  z-index: 1;
+}
+.heading h1 {
+  font-size: var(--text-display);
+  letter-spacing: var(--track-display);
+  line-height: 0.95;
+  margin-left: -0.04em;
+}
+.heading p {
+  margin-top: 0.9rem;
+  max-width: 24rem;
+  color: var(--quiet);
+  font-size: var(--text-lead);
+  line-height: 1.4;
+}
+
+/* Where the closed cube rests before it opens. Centred on the middle face of the net. */
+.cube {
+  grid-area: 2 / 4 / 3 / 5;
+  position: relative;
+  pointer-events: none;
+}
+.fill {
+  position: absolute;
+  inset: -52% -56% -36%;
+}
+
+.net {
+  display: contents;
+}
+.cell {
+  position: relative;
+}
+.cell[data-position='0'] {
+  grid-area: 1 / 4;
+}
+.cell[data-position='1'] {
+  grid-area: 2 / 2;
+}
+.cell[data-position='2'] {
+  grid-area: 2 / 3;
+}
+.cell[data-position='3'] {
+  grid-area: 2 / 4;
+}
+.cell[data-position='4'] {
+  grid-area: 2 / 5;
+}
+.cell[data-position='5'] {
+  grid-area: 3 / 4;
+}
+
+.plate {
+  display: block;
+  border-radius: 16px;
+}
+.plate:focus-visible {
+  outline-color: var(--light);
+  outline-offset: 6px;
+  border-radius: 18px;
+}
+.face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 14%;
+}
+.form {
+  position: absolute;
+  inset: 9%;
+}
+.symbol {
+  color: var(--light);
+}
+.name {
+  display: block;
+  padding-top: 0.45rem;
+  font-size: 1rem;
+  line-height: 1.25;
+  font-weight: 520;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  color: #d6d6da;
+  transition: color var(--quick) linear;
+}
+.plate[data-selected] .name,
+.plate:hover .name {
+  color: var(--paper);
+}
+.plate[data-selected] .name {
+  text-decoration: underline;
+  text-decoration-color: var(--light);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+/* While the cube is still closed the names wait. Each one arrives together with its plate. */
+.net .name {
+  transition:
+    opacity 300ms linear,
+    color var(--quick) linear;
+}
+.net[data-phase='cube'] .name {
+  opacity: 0;
+}
+.net[data-phase='opening'] .name {
+  transition-delay: calc(480ms + var(--turn, 0) * 62ms), 0ms;
+}
+.cell[data-position='2'] {
+  --turn: 1;
+}
+.cell[data-position='4'] {
+  --turn: 2;
+}
+.cell[data-position='5'] {
+  --turn: 3;
+}
+.cell[data-position='0'] {
+  --turn: 4;
+}
+.cell[data-position='1'] {
+  --turn: 5;
+}
+
+/* Drawn plates stand in whenever the live ones are not running. */
+.symbol {
+  display: none;
+}
+:global(html[data-stage='pending'][data-stage-slow]) .symbol,
+:global(html[data-stage='static']) .symbol,
+:global(html:not([data-stage])) .symbol,
+:global(html[data-scene-failed]) .symbol {
+  display: block;
+}
+:global(html[data-stage='pending'][data-stage-slow]) .face,
+:global(html[data-stage='static']) .face,
+:global(html:not([data-stage])) .face,
+:global(html[data-scene-failed]) .face {
+  background: linear-gradient(158deg, #4a4b50 0%, #232428 34%, #17181a 58%, #34353a 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 18px 40px -18px #000;
+}
+:global(html[data-stage='pending'][data-stage-slow]) .plate[data-selected] .face,
+:global(html[data-stage='static']) .plate[data-selected] .face,
+:global(html:not([data-stage])) .plate[data-selected] .face,
+:global(html[data-scene-failed]) .plate[data-selected] .face {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    inset 0 0 0 2px var(--light),
+    0 18px 40px -18px #000;
+}
+:global(html[data-stage='pending'][data-stage-slow]) .net .name,
+:global(html[data-stage='static']) .net .name,
+:global(html:not([data-stage])) .net .name {
+  opacity: 1;
+}
+
+.panel {
+  grid-area: 3 / 1 / 4 / 4;
+  align-self: end;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.25rem 2rem;
+  align-items: end;
+  max-width: 41rem;
+  padding: 0 2rem calc(var(--name) - 0.5rem) 0;
+  position: relative;
+  z-index: 1;
+}
+.detail {
+  grid-column: 1 / -1;
+  animation: detail-in 320ms var(--ease-out);
+}
+@keyframes detail-in {
+  from {
+    opacity: 0;
+  }
+}
+.detail h2 {
+  font-size: var(--text-heading);
+  letter-spacing: var(--track-heading);
+}
+.detail p {
+  margin-top: 0.5rem;
+  color: var(--quiet);
+  max-width: 33rem;
+}
+.open {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 52px;
+  padding-inline: 1.6rem 1.3rem;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  transition:
+    background-color var(--medium) var(--ease-out),
+    transform var(--quick) var(--ease-out);
+}
+.open svg {
+  transition: transform var(--medium) var(--ease-out);
+}
+.open:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .open:hover {
+    background: var(--light);
+  }
+  .open:hover svg {
+    transform: translateX(4px);
+  }
+}
+.pager {
+  display: none;
+}
+
+/* The text index. Complete on its own. */
+.index {
+  margin-top: var(--gap-l);
+  padding-inline: var(--gutter);
+}
+.index h2 {
+  font-size: var(--text-title);
+}
+.index ol {
+  margin-top: var(--gap-m);
+}
+.index li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1.5fr) minmax(0, 1fr) 8.5rem;
+  gap: 0 clamp(1rem, 2.5vw, 2.5rem);
+  align-items: baseline;
+  padding-block: 1.35rem;
+  border-top: 1px solid var(--ink-line);
+}
+.number {
+  font-size: 1.25rem;
+  color: var(--light);
+  font-variant-numeric: tabular-nums;
+}
+.entry h3 {
+  font-size: 1.5rem;
+  letter-spacing: var(--track-heading);
+}
+.entry h3 a {
+  display: inline-block;
+  padding-block: 0.35rem;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 2px;
+  transition: text-decoration-color var(--quick) linear;
+}
+.entry h3 a:hover {
+  text-decoration-color: var(--light);
+}
+.alias {
+  color: var(--quiet);
+}
+.entry p {
+  margin-top: 0.2rem;
+  color: var(--quiet);
+  max-width: 38rem;
+}
+.stack {
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+.source,
+.closed {
+  font-size: var(--text-small);
+}
+.source {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.3);
+  text-underline-offset: 0.3em;
+}
+.source:hover {
+  text-decoration-color: currentColor;
+}
+.closed {
+  color: var(--quiet);
+}
+
+@media (max-width: 80rem) and (min-width: 48rem) {
+  .name {
+    font-size: 0.9rem;
+  }
+}
+
+/* Portrait tablets: words above and below, the net keeps its shape. */
+@media (max-width: 63.99rem) and (min-width: 48rem) {
+  .overview {
+    --cell: calc((100vw - var(--gutter) * 2 - 3.375rem) / 4);
+    grid-template-columns: repeat(4, var(--cell));
+    grid-template-rows: auto repeat(3, calc(var(--cell) + var(--name))) auto;
+    min-height: 0;
+  }
+  .heading {
+    grid-area: 1 / 1 / 2 / 5;
+    padding-bottom: 1.5rem;
+  }
+  .cube {
+    grid-area: 3 / 3 / 4 / 4;
+  }
+  .cell[data-position='0'] {
+    grid-area: 2 / 3;
+  }
+  .cell[data-position='1'] {
+    grid-area: 3 / 1;
+  }
+  .cell[data-position='2'] {
+    grid-area: 3 / 2;
+  }
+  .cell[data-position='3'] {
+    grid-area: 3 / 3;
+  }
+  .cell[data-position='4'] {
+    grid-area: 3 / 4;
+  }
+  .cell[data-position='5'] {
+    grid-area: 4 / 3;
+  }
+  .panel {
+    grid-area: 5 / 1 / 6 / 5;
+    padding-block: 1.5rem 0;
+  }
+  .index li {
+    grid-template-columns: 2.5rem minmax(0, 1fr) 8rem;
+  }
+  .stack {
+    grid-column: 2 / 3;
+    grid-row: 2;
+    margin-top: 0.5rem;
+  }
+}
+
+/* Phones: one plate at a time, moved by a native swipe, by buttons, or skipped for the list below. */
+@media (max-width: 47.99rem) {
+  .overview {
+    --cell: min(74vw, 42svh);
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding-bottom: calc(var(--dock-space) + 0.5rem);
+  }
+  .heading {
+    padding-top: 0;
+  }
+  .heading p {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+  }
+  .heading h1 {
+    font-size: clamp(2.5rem, 12.5vw, 4rem);
+  }
+  .cube {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1px;
+    height: 1px;
+  }
+  .fill {
+    inset: calc(var(--cell) * -0.72) calc(var(--cell) * -0.62) calc(var(--cell) * -0.52);
+  }
+  .net {
+    display: flex;
+    flex: 1 0 auto;
+    align-items: center;
+    gap: 1.25rem;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: calc((100vw - var(--cell)) / 2);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .net::-webkit-scrollbar {
+    display: none;
+  }
+  .cell {
+    flex: none;
+    width: var(--cell);
+    scroll-snap-align: center;
+    padding-block: 0.75rem 0.25rem;
+  }
+  .name {
+    text-align: center;
+    font-size: 1.125rem;
+    padding-top: 0.6rem;
+  }
+  .panel {
+    align-self: stretch;
+    padding: 0.25rem 0 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    max-width: none;
+  }
+  .pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .pager button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.1);
+  }
+  .pager button:active {
+    background: rgb(255 255 255 / 0.2);
+  }
+  .count {
+    min-width: 4.5rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--quiet);
+  }
+  .detail {
+    text-align: center;
+  }
+  .detail h2 {
+    font-size: 1.375rem;
+  }
+  .detail p {
+    display: none;
+  }
+  .open {
+    justify-self: stretch;
+    justify-content: center;
+  }
+  .index li {
+    grid-template-columns: 2rem minmax(0, 1fr);
+    padding-block: 1.25rem;
+  }
+  .stack,
+  .source,
+  .closed {
+    grid-column: 2;
+  }
+  .stack {
+    margin-top: 0.5rem;
+  }
+}

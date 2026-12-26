@@ -1,0 +1,217 @@
+.home {
+  display: grid;
+  grid-template:
+    'intro sculpture' minmax(0, 1.18fr)
+    'action sculpture' minmax(0, 1fr) / minmax(0, 0.62fr) minmax(0, 1fr);
+  height: 100svh;
+  min-height: 27rem;
+  padding: var(--header-height) var(--gutter) 0;
+}
+
+.intro {
+  grid-area: intro;
+  align-self: end;
+  position: relative;
+  z-index: 1;
+}
+
+.greeting {
+  font-size: var(--text-hero);
+  line-height: 0.92;
+  letter-spacing: var(--track-hero);
+  font-weight: 590;
+  /* Optical alignment: the H stem sits on the column edge. */
+  margin-left: -0.045em;
+  max-width: 4.6em;
+}
+
+.fullName {
+  margin-top: clamp(1.1rem, 2.6vh, 1.9rem);
+  font-size: clamp(1.2rem, 1.55vw, 1.6rem);
+  letter-spacing: -0.015em;
+  font-weight: 520;
+}
+
+.roles {
+  margin-top: 0.3rem;
+  color: var(--quiet);
+  font-size: clamp(1rem, 1.12vw, 1.2rem);
+}
+
+.sculpture {
+  grid-area: sculpture;
+  position: relative;
+  margin-right: calc(var(--gutter) * -0.35);
+  margin-bottom: calc(var(--dock-space) * 0.55);
+}
+
+.anchor {
+  position: absolute;
+  inset: 0;
+}
+
+.actions {
+  grid-area: action;
+  align-self: start;
+  padding-top: clamp(1.5rem, 3.8vh, 2.75rem);
+  position: relative;
+  z-index: 1;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 60px;
+  padding-inline: 1.9rem 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: clamp(1.0625rem, 1.2vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  transition:
+    background-color var(--medium) var(--ease-out),
+    transform var(--quick) var(--ease-out);
+}
+.primary svg {
+  transition: transform var(--medium) var(--ease-out);
+}
+.primary:active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .primary:hover {
+    background: var(--accent);
+  }
+  .primary:hover svg {
+    transform: translateX(5px);
+  }
+}
+
+.skip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  min-height: 44px;
+  padding-inline: 1rem;
+  color: var(--quiet);
+  font-size: var(--text-small);
+  border-radius: var(--radius-pill);
+}
+.skip:hover {
+  color: var(--paper);
+}
+
+/* Drawings of every form, only when live 3D is not available. */
+.forms {
+  display: none;
+}
+:global(html[data-stage='static']) .forms,
+:global(html:not([data-stage])) .forms {
+  display: block;
+  grid-area: sculpture;
+  align-self: end;
+  justify-self: end;
+  z-index: 1;
+  margin-bottom: calc(var(--dock-space) + 0.5rem);
+}
+.forms ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+.forms a {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.45rem;
+  min-width: 5.25rem;
+  min-height: 5rem;
+  color: var(--silver);
+  font-size: 0.8125rem;
+  border-radius: var(--radius-m);
+}
+.forms a:hover,
+.forms a:focus-visible {
+  color: var(--item-light);
+}
+
+@media (max-width: 61.99rem) and (orientation: portrait), (max-width: 47.99rem) {
+  .home {
+    grid-template:
+      'intro' auto
+      'sculpture' minmax(9rem, 1fr)
+      'action' auto / minmax(0, 1fr);
+    min-height: 30rem;
+    padding-bottom: var(--dock-space);
+  }
+  .intro {
+    padding-top: clamp(0.25rem, 2vh, 1.5rem);
+  }
+  .greeting {
+    font-size: clamp(3.2rem, min(17.5vw, 11.5vh), 8.5rem);
+  }
+  .fullName {
+    margin-top: 0.9rem;
+  }
+  .roles {
+    max-width: 24rem;
+    text-wrap: balance;
+  }
+  .sculpture {
+    margin: 0;
+  }
+  .actions {
+    padding-block: 0.5rem 0.9rem;
+  }
+  .primary {
+    min-height: 56px;
+    width: 100%;
+    justify-content: space-between;
+    max-width: 26rem;
+  }
+  :global(html[data-stage='static']) .forms,
+  :global(html:not([data-stage])) .forms {
+    justify-self: stretch;
+    margin-bottom: 0;
+  }
+  .forms ul {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+}
+
+/* Landscape phones and very short windows. */
+@media (max-height: 33rem) and (orientation: landscape) {
+  .home {
+    grid-template:
+      'intro sculpture' minmax(0, 1.5fr)
+      'action sculpture' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 20rem;
+    padding-top: 3.25rem;
+    padding-bottom: calc(var(--dock-height) + 0.75rem);
+  }
+  .greeting {
+    font-size: clamp(2.4rem, 15vh, 4.5rem);
+  }
+  .fullName {
+    margin-top: 0.6rem;
+    font-size: 1.05rem;
+  }
+  .actions {
+    padding-top: 0.9rem;
+  }
+  .primary {
+    min-height: 48px;
+    width: auto;
+  }
+  .sculpture {
+    margin: 0;
+  }
+}

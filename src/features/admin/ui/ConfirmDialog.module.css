@@ -1,0 +1,13 @@
+.text {
+  display: grid;
+  gap: 0.75rem;
+  color: #cfcfd4;
+  overflow-wrap: break-word;
+}
+.proof {
+  display: grid;
+  gap: 0.5rem;
+}
+.proof strong {
+  overflow-wrap: anywhere;
+}

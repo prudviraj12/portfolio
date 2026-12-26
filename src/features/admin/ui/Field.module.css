@@ -1,0 +1,59 @@
+.field {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.label {
+  display: block;
+  width: fit-content;
+  font-weight: 540;
+}
+.optional {
+  color: var(--quiet);
+  font-weight: 400;
+}
+.hint {
+  max-width: 40rem;
+  color: var(--quiet);
+}
+
+.below {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.error {
+  display: flex;
+  gap: 0.5rem;
+  color: var(--danger);
+}
+.error svg {
+  flex: none;
+  margin-top: 1px;
+}
+.count {
+  margin-left: auto;
+  flex: none;
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+.count[data-over] {
+  color: var(--danger);
+  font-weight: 560;
+}
+
+.group {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+.group > .hint {
+  margin-top: -1rem;
+}
+.legend {
+  /* A floated legend takes part in the grid like any other row. */
+  float: left;
+  font-size: 1rem;
+  font-weight: 600;
+}
