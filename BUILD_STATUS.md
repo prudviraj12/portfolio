@@ -6,8 +6,7 @@ Architecture contract: `docs/ARCHITECTURE.md`. Art direction contract: `docs/ART
 Status words used here: **working** (seen working in the running app), **locally tested** (automated or fixture test
 passed on this machine), **untested**, **awaiting configuration** (needs an owner credential or file).
 
-Last updated: 2026-12-26 16:00 IST. Milestones 1 and 2 done. Milestone 3: OPD Triage done, the other five projects being built.
-Milestone 4 being built in parallel.
+In progress on main from 9c48a87. Clean handoff. Tasks below track verification. Five custom projects and four sections in parallel with admin, contact, coding and shell.
 
 ## How to resume
 
@@ -26,7 +25,7 @@ Milestone 4 being built in parallel.
 | Database | Drizzle ORM. PGlite on disk locally, PostgreSQL in production, one migration set | One SQL dialect for both |
 | Assets | Local private folder adapter, S3-compatible adapter for production | |
 | Auth | Better Auth, email and password with sign-up disabled, owner allowlist, optional GitHub sign-in | Maintained library, no public registration |
-| Git | The folder is not a git repository. None was created | Left to the owner |
+| Git | Local commits on main | Left to the owner |
 
 ## Verified external facts
 
@@ -54,18 +53,20 @@ Milestone 4 being built in parallel.
 
 ## Milestone 3. Projects and sections
 
-- [x] OPD Triage Assistant (working; unit tests for `simulation.ts` still to write)
-- [ ] Gallery Organizer
-- [ ] Freelens AI / HindsightOps
-- [ ] Ledgerly
-- [ ] CoalTrack AI
-- [ ] Digital Xerox
-- [ ] About: identity card with Flip, unfold into scroll lines, story, football, motto
-- [ ] Skills: neural graph, six clusters, list view with identical information
-- [ ] Achievements (gold dust prototype works in `src/scenes/achievements`): trophy, particle timeline, exhibition, certificate dialogs
-- [ ] Education: hardcover book, bending pages, Next and Previous, countdown when dated
-- [ ] Coding: contribution city, legend, focusable calendar, 2D heatmap, LeetCode, terminal
-- [ ] Contact: envelope to Earth, Hyderabad marker, IST clock, form, paper plane
+- [x] OPD Triage Assistant (working; unit tests for `simulation.ts` passed)
+- [x] Gallery Organizer
+- [x] Freelens AI / HindsightOps
+- [x] Ledgerly
+- [x] CoalTrack AI
+- [x] Digital Xerox
+- [x] About: identity card with Flip, unfold into scroll lines, story, football, motto
+- [x] Skills: neural graph, six clusters, list view with identical information
+- [x] Achievements (gold dust prototype works in `src/scenes/achievements`): trophy, particle timeline, exhibition, certificate dialogs
+- [x] Education: hardcover book, bending pages, Next and Previous, countdown when dated
+- [x] Coding: contribution city, legend, focusable calendar, 2D heatmap, LeetCode, terminal
+- [x] Contact: envelope to Earth, Hyderabad marker, IST clock, form, paper plane
+
+Chrome checked all six demos and section controls. City uses an intercepted calendar only in tests. The exact graduation date and actual certificates are still pending.
 
 ## Milestone 4. Services
 
@@ -119,12 +120,3 @@ Development build on an i5-12450HX with an RTX 3050 and Chrome, headless with th
 | 26 Dec | Frame gaps while travelling home, cube, OPD and back | median 13.8 to 13.9 ms, worst 55 to 194 ms (development build) |
 | 26 Dec | Hydration under reduced motion, `/` and `/projects/opd-triage` | no mismatch |
 
-## Work in flight
-
-Two workflows run in the background of the current session. If the session is gone, their files are on disk: compare each
-folder with the section in `docs/ART_DIRECTION.md` or the brief and finish what is incomplete.
-
-- Services (milestone 4): `src/server`, `src/app/api`, `src/app/admin`, `src/features/{admin,assistant,analytics}`, `drizzle`, `scripts`, `tests`.
-- Projects (milestone 3): `src/features/projects/<slug>` and `src/scenes/<slug>` for the five remaining projects, `scripts/photos`.
-
-Next after them: the six sections, then integration of services into the public pages, then milestone 5.

@@ -1,0 +1,165 @@
+.slip {
+  position: absolute;
+  left: 24%;
+  top: 18%;
+  width: 52%;
+  height: 65%;
+  background: #f8f3e6;
+  color: #18231e;
+  box-shadow: 0 1rem 3rem #0007;
+  opacity: clamp(0, (var(--move) - 0.52) * 6, 1);
+  transform: translateY(calc(44% - var(--open) * 88%));
+  font: 500 clamp(0.85rem, 1.8vw, 1.8rem)/1.6 var(--font-mono);
+  text-align: center;
+  display: grid;
+  place-content: center;
+  gap: 0.25rem;
+}
+.slip:after {
+  content: '';
+  position: absolute;
+  left: -8%;
+  width: 116%;
+  height: 3px;
+  top: calc(5% + var(--open) * 88%);
+  background: #4dfcae;
+  box-shadow: 0 0 14px #14cd84;
+}
+.desk {
+  --progress: var(--scan, 1);
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--gap-l);
+  align-items: start;
+  margin-top: 3rem;
+}
+.desk[data-scanned='true'],
+:global(html[data-motion='reduced']) .desk {
+  --progress: 1;
+}
+.receipt {
+  font: 500 1rem/1.6 var(--font-mono);
+  text-align: center;
+  background: #f8f3e6;
+  color: #18231e;
+  box-shadow: 0 1rem 3rem #0007;
+  position: relative;
+  transform: rotate(-3deg);
+  padding: 2rem 1rem;
+  animation: feed 0.4s ease-out;
+}
+.receipt:after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 10px;
+  background:
+    linear-gradient(135deg, #f8f3e6 50%, transparent 51%) 0 0/16px 16px,
+    linear-gradient(-135deg, #f8f3e6 50%, transparent 51%) 0 0/16px 16px;
+}
+.receipt:before {
+  content: '';
+  position: absolute;
+  left: -3%;
+  width: 106%;
+  height: 3px;
+  background: #95ffcd;
+  box-shadow: 0 0 12px 5px #1cb774cc;
+  top: calc(96% * var(--progress));
+  opacity: calc(10 - var(--progress) * 10);
+  transition:
+    top 0.25s,
+    opacity 0.25s;
+}
+@keyframes feed {
+  from {
+    transform: translateY(-10%) rotate(-6deg);
+    clip-path: inset(0 0 80%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.receipt strong {
+  display: block;
+  border-bottom: 1px dashed;
+  padding-bottom: 1rem;
+  font-size: var(--text-heading);
+  font-family: Georgia, serif;
+}
+.receipt p {
+  margin-block: 1.3rem;
+}
+.receipt i {
+  display: block;
+  height: 36px;
+  background: repeating-linear-gradient(
+    90deg,
+    #101713 0 4px,
+    transparent 4px 7px,
+    #101713 7px 9px,
+    transparent 9px 14px,
+    #101713 14px 15px,
+    transparent 15px 17px
+  );
+  width: 65%;
+  margin: auto;
+}
+.book {
+  font: 400 1rem/1.6 var(--font-mono);
+  display: grid;
+  gap: 1rem;
+}
+.book p {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid #9eac9650;
+  padding-bottom: 0.65rem;
+  color: #c1cec7;
+}
+.book p span {
+  color: #fff;
+  text-align: right;
+  transition: opacity 0.25s;
+}
+.book input {
+  display: block;
+  width: 100%;
+}
+.book small,
+.paid {
+  color: #73e7b4;
+}
+.paid {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.paid:before {
+  content: '';
+  background: url('/media/metal/coin.webp') center/contain no-repeat;
+  width: 70px;
+  height: 70px;
+  animation: pay 0.75s ease-out;
+}
+@keyframes pay {
+  from {
+    transform: translateY(-4rem) rotateY(300deg);
+  }
+}
+@media (max-width: 47.99rem) {
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .receipt {
+    width: 80%;
+    margin: auto;
+    font-size: 0.85rem;
+    padding: 1rem;
+  }
+  .receipt p {
+    margin: 0.6rem;
+  }
+}

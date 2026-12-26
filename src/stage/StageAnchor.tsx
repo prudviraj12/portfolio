@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import type { ShapeId } from './metal/glsl/shapes';
@@ -30,19 +30,20 @@ export function StageAnchor({ id, className, style, poster, children, ...options
     return registerAnchor(id, ref.current, latest.current);
   }, [id]);
 
-  const { theme, shape, scale, priority, hidden, ground } = options;
+  const { theme, shape, scale, priority, hidden, ground, rotation } = options;
   useEffect(() => {
     updateAnchor(id, latest.current);
-  }, [id, theme, shape, scale, priority, hidden, ground]);
+  }, [id, theme, shape, scale, priority, hidden, ground,rotation]);
 
   const still = poster === false ? null : (poster ?? shape ?? STAGE_THEMES[theme].shape);
   return (
     <div ref={ref} className={className} style={style} data-stage-anchor={id} aria-hidden="true">
       {still ? (
         /* eslint-disable-next-line @next/next/no-img-element -- a fixed, pre-compressed file that must work without scripts */
-        <img className="stage-poster" src={`/media/metal/${still}.webp`} alt="" loading="lazy" decoding="async" width={720} height={720} />
+        <img className="stage-poster" src={`/media/metal/${still}.webp`} alt="" loading={id==="home"?"eager":"lazy"} decoding="async" width={720} height={720} />
       ) : null}
       {children}
     </div>
   );
 }
+

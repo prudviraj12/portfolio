@@ -8,11 +8,12 @@ import { z } from 'zod';
 const line = (max: number) => z.string().trim().min(1, 'Required').max(max);
 const optionalLine = (max: number) => z.string().trim().max(max).nullable();
 const paragraphs = (max = 8) => z.array(line(700)).min(1).max(max);
-export const slugSchema = z
+const identifier = z
   .string()
-  .min(2)
+  .min(1)
   .max(64)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and single hyphens');
+export const slugSchema=identifier.min(2);
 const isoDate = z.iso.date();
 const hexColour = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a six digit hex colour');
 const httpsUrl = z.url({ protocol: /^https$/, message: 'Use a full https:// address' }).max(300);
@@ -123,13 +124,13 @@ export const skillClusterSchema = z.object({
   items: z
     .array(
       z.object({
-        id: slugSchema,
+        id: identifier,
         name: line(40),
         /** What it is for and how it is used, in plain words. No levels or percentages. */
         usage: line(320),
         emphasis: z.boolean(),
         projects: z.array(slugSchema).max(8),
-        related: z.array(slugSchema).max(10),
+        related: z.array(identifier).max(10),
       }),
     )
     .min(1)

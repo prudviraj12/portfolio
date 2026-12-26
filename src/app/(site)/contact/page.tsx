@@ -1,3 +1,4 @@
+import {getDb} from '@/server/db'
 import type { Metadata } from 'next';
 import { ContactPage } from '@/features/contact/ContactPage';
 import { getContent } from '@/server/content';
@@ -13,5 +14,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Contact() {
   const { contact, availability, profile } = await getContent();
-  return <ContactPage contact={contact} availability={availability} motto={profile.motto} />;
+  return <ContactPage enabled={!!(await getDb())} contact={contact} availability={availability} motto={profile.motto} />;
 }

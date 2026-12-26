@@ -1,7 +1,16 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
-import { AdditiveBlending, BufferAttribute, BufferGeometry, Matrix4, Points, ShaderMaterial, Vector3, Vector4 } from 'three';
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  Matrix4,
+  Points,
+  ShaderMaterial,
+  Vector3,
+  Vector4,
+} from 'three';
 import { clamp, damp, seeded } from '@/lib/math';
 import { getProgress, placeOf, readRect, stage, useCompiled, useForm, useStageFrame } from '@/stage/hooks';
 import { PEEL_GLSL } from '@/stage/metal/glsl/peel';
@@ -137,7 +146,14 @@ export default function AchievementsScene() {
 
   useEffect(() => {
     /* Without the particles the trophy stays whole. */
-    const dissolve = (): number => (compiled.current && form.current ? clamp(getProgress('achievements-opening') * 1.62) : 0);
+    const dissolve = (): number =>
+      compiled.current &&
+      form.current &&
+      stageState().motion === 'full' &&
+      !stageState().preview &&
+      placeOf('achievements-line')
+        ? clamp(getProgress('achievements-opening') * 1.62)
+        : 0;
     stage.dissolve = dissolve;
     return () => {
       if (stage.dissolve === dissolve) stage.dissolve = null;
@@ -152,7 +168,13 @@ export default function AchievementsScene() {
     const { director } = stage;
     const departing = stageState().phase === 'departing';
     const loose = getProgress('achievements-opening') * 1.62;
-    points.visible = compiled.current && Boolean(form.current && marker && director) && loose > 0 && !departing;
+    points.visible =
+      compiled.current &&
+      Boolean(form.current && marker && director) &&
+      loose > 0 &&
+      !departing &&
+      stageState().motion === 'full' &&
+      !stageState().preview;
     if (!points.visible || !marker || !director) return;
     const u = material.uniforms;
     const rect = readRect(marker);
