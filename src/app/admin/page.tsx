@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { draftMode } from 'next/headers';
+import { Preview } from '@/features/admin/editor/Preview';
 import { getOverview } from '@/features/admin/shell/overview';
 import { OverviewFacts } from '@/features/admin/shell/OverviewFacts';
 import { AdminPage } from '@/features/admin/ui';
@@ -14,6 +16,7 @@ export default async function OverviewPage() {
   return (
     <AdminPage
       title="Overview"
+      actions={<Preview path="/" enabled={(await draftMode()).isEnabled} />}
       lead={
         open === 0
           ? 'Nothing is waiting for you.'

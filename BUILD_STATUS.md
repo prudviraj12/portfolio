@@ -70,15 +70,17 @@ Chrome checked all six demos and section controls. City uses an intercepted cale
 
 ## Milestone 4. Services
 
-- [ ] Database, migrations, repeatable seed that never overwrites owner edits
-- [ ] Admin: auth, allowlist, per-request authorization, deny when unconfigured
-- [ ] Admin editing: projects, skill relationships, education, events, certificates, copy, contact, availability, assets
-- [ ] Draft, preview, publish, unpublish, delete confirmation
-- [ ] Inbox: read, archive, delete
-- [ ] Asset validation, private storage, S3 adapter
-- [ ] Contact: validation, rate limit, spam and duplicate protection, retry, saved versus delivered
-- [ ] GitHub and LeetCode statistics with cache, last update, rate limit handling
-- [ ] Assistant: local question finder, optional model mode with citations, limits and disclosure
+- [x] Database, migrations, repeatable seed that never overwrites owner edits
+- [x] Admin: auth, allowlist, per-request authorization, deny when unconfigured
+- [x] Admin editing: projects, skill relationships, education, events, certificates, copy, contact, availability, assets
+- [x] Draft, preview, publish, unpublish, delete confirmation
+- [x] Inbox: read, archive, delete
+- [x] Asset validation, private storage, S3 adapter
+- [x] Contact: validation, rate limit, spam and duplicate protection, retry, saved versus delivered
+- [x] GitHub and LeetCode statistics with cache, last update, rate limit handling
+- [x] Assistant: local question finder, optional model mode with citations, limits and disclosure
+
+Isolated PGlite + Chrome passed admin round trip, asset revocation, inbox and contact. Loopback SMTP, model and S3 mocks and GitHub downtime tests passed. External providers and live PostgreSQL require configuration.
 
 ## Milestone 5. Supporting features
 

@@ -9,7 +9,7 @@ import { getDraftContent, getPublishedContent } from './published';
  * Whether this request may see unpublished text. Draft Mode is only a cookie, so it counts for nothing unless the
  * request also carries the session of the owner. Any doubt means no.
  */
-async function maySeeDrafts(): Promise<boolean> {
+export async function maySeeDrafts(): Promise<boolean> {
   try {
     if (!(await draftMode()).isEnabled) return false;
     /* Loaded here, so that ordinary visits never load the sign-in library. */

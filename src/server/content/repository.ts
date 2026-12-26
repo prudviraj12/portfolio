@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, asc, eq, isNotNull, isNull, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, sql, type SQL } from 'drizzle-orm';
 import {
   CONTENT_SCHEMAS,
   isSingleton,
@@ -237,6 +237,18 @@ export async function publish<K extends ContentKind>(
   assertVersion(row, expectedVersion);
   if (row.draft === null) return saved(db, kind, row);
   const published = validate(kind, row.draft, slug);
+  if ('certificates' in published && published.certificates.length) {
+    const ids = [...new Set(published.certificates.map((certificate) => certificate.assetId))];
+    const updated = await db.transaction(async (tx) => {
+      // Coordinate publication with deletion of private media.
+      const found = await tx.select({ id: asset.id }).from(asset).where(inArray(asset.id, ids)).for('share');
+      if (found.length !== ids.length)
+        throw new InvalidContentError({ certificates: 'Choose existing files before publishing.' });
+      return change(tx, kind, slug, row.version, { published, draft: null, publishedAt: new Date() });
+    });
+    invalidatePublishedContent();
+    return saved(db, kind, updated);
+  }
   return saved(
     db,
     kind,

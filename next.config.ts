@@ -14,7 +14,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  reactStrictMode: true,
+  distDir:process.env.NEXT_DIST_DIR === '.next-admin'? '.next-admin':'.next',
+reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ['@electric-sql/pglite', 'pg', 'nodemailer', 'sharp'],
   devIndicators: false,

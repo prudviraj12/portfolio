@@ -1,4 +1,7 @@
 import type { Metadata } from 'next';
+import { count, eq } from 'drizzle-orm';
+import { getDb } from '@/server/db';
+import { message } from '@/server/db/schema';
 import type { ReactNode } from 'react';
 import { AdminShell } from '@/features/admin/shell/AdminShell';
 import theme from '@/features/admin/ui/theme.module.css';
@@ -17,6 +20,8 @@ export const metadata: Metadata = {
  */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const owner = await getOwner();
+  const db = owner ? await getDb() : null;
+  const unread = await db?.select({ total: count() }).from(message).where(eq(message.status, 'unread'));
   return (
     <div className={theme.theme}>
       <noscript>
@@ -24,7 +29,9 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           The dashboard needs JavaScript. Turn it on for this site, then reload the page.
         </p>
       </noscript>
-      <AdminShell owner={owner && { email: owner.email }}>{children}</AdminShell>
+      <AdminShell owner={owner && { email: owner.email }} unreadMessages={unread?.[0]?.total}>
+        {children}
+      </AdminShell>
     </div>
   );
 }

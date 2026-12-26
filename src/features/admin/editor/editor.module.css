@@ -1,0 +1,43 @@
+.stack,
+.group {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.group {
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
+}
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--foreground);
+  margin-block: 0.5rem;
+}
+.upload {
+  display: block;
+  max-width: 100%;
+  min-height: 44px;
+  font: inherit;
+}
+.upload::file-selector-button {
+  padding: 0.7rem 1rem;
+  color: inherit;
+  background: var(--surface-hover);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.stack :is(input, textarea, select) {
+  max-width: 100%;
+}
+.stack input[type='color'] {
+  height: 3rem;
+  padding: 0.25rem;
+}

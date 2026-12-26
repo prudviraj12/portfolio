@@ -21,5 +21,5 @@ export default defineConfig([
     rules: { 'react-hooks/immutability': 'off', 'react-hooks/refs': 'off' },
   },
   { files: ['scripts/**', 'tests/**'], rules: { 'no-console': 'off' } },
-  globalIgnores(['.next/**', 'out/**', 'data/**', 'backups/**', 'public/**', 'next-env.d.ts', 'drizzle/**', 'playwright-report/**', 'test-results/**']),
+  globalIgnores(['.next-admin/**','.next/**', 'out/**', 'data/**', 'backups/**', 'public/**', 'next-env.d.ts', 'drizzle/**', 'playwright-report/**', 'test-results/**']),
 ]);
