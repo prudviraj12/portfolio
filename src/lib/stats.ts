@@ -13,6 +13,8 @@ export const github = z.object({
   stars: count,
   languages: z.record(z.string().max(50), count),
   calendar,
+  /** What one day in the calendar counts. Contributions need a token, public commits do not. */
+  counts: z.enum(['contributions', 'commits']).optional(),
   commits: count.optional(),
 });
 export const leetcode = z.object({

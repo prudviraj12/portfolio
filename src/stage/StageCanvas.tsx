@@ -9,13 +9,14 @@ import {
   PlaneGeometry,
   setConsoleFunction,
   ShaderMaterial,
+  Vector3,
   type PerspectiveCamera,
   type WebGLRenderer,
 } from 'three';
 import { damp } from '@/lib/math';
 import { DOLLY, MetalDirector } from './metal/MetalDirector';
 import { SHAPE_IDS, type ShapeId } from './metal/glsl/shapes';
-import { studioUniforms } from './metal/studioUniforms';
+import { linear, studioUniforms } from './metal/studioUniforms';
 import { VolumeBaker } from './metal/VolumeBaker';
 import { activeAnchor } from './runtime/anchors';
 import { CAMERA, frameInfo } from './runtime/frame';
@@ -107,6 +108,7 @@ function StageRuntime() {
     scene.add(veil);
     const background = new Color(STAGE_THEMES[stageState().route].background);
     const backgroundTarget = background.clone();
+    const roomTarget = new Vector3();
     scene.background = background;
 
     const governor = new QualityGovernor((scale) => setDpr(pixelRatio(stageState().tier, coarse) * scale));
@@ -179,8 +181,12 @@ function StageRuntime() {
         camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
         camera.updateMatrixWorld(true);
 
-        backgroundTarget.set(STAGE_THEMES[stageState().destination ?? stageState().route].background);
-        background.lerp(backgroundTarget, 1 - Math.exp(-5 * dt));
+        const place = STAGE_THEMES[stageState().destination ?? stageState().route];
+        const follow = 1 - Math.exp(-5 * dt);
+        backgroundTarget.set(place.background);
+        background.lerp(backgroundTarget, follow);
+        /* The walls belong to the place and not to the form that is being previewed in it. */
+        studioUniforms.uRoom.value.lerp(linear(place.room ?? '#000000', roomTarget), follow);
         const veilUniforms = veil.material.uniforms;
         (veilUniforms.uColor!.value as Color).copy(background);
         veilUniforms.uAmount!.value = Math.min(1, travel * 1.25);

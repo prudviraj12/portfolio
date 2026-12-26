@@ -1,0 +1,126 @@
+.roll {
+  --ink: #1b1430;
+  --quiet: #584d75;
+  --focus: #4b2bbf;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: clamp(1rem, 3svh, 2rem);
+  height: 100%;
+  padding: clamp(1.5rem, 5.5svh, 3.5rem) var(--gutter) calc(var(--dock-space) - 0.75rem);
+  background: #efeafb;
+  color: var(--ink);
+  color-scheme: light;
+}
+.roll h2 {
+  font-size: clamp(2.1rem, min(5.2vw, 10svh), 5rem);
+  letter-spacing: var(--track-display);
+  line-height: 0.98;
+  /* Appears once the pictures are where they belong. */
+  opacity: var(--settled, 1);
+}
+.area {
+  position: relative;
+  min-height: 0;
+  contain: layout;
+}
+/* Before the first measurement the pictures stand in an ordinary grid. */
+.area:not([data-placed]) {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+}
+.area:not([data-placed]) .place {
+  display: none;
+}
+.thumb {
+  overflow: hidden;
+  border-radius: 12px;
+  background: #ddd5f0;
+}
+.area[data-placed] .thumb {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.place {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  font-size: var(--text-lead);
+  font-weight: 560;
+  letter-spacing: var(--track-heading);
+  line-height: 1.2;
+}
+
+.control {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  opacity: var(--settled, 1);
+}
+.control button {
+  min-height: 44px;
+  padding-inline: 0.5rem;
+  font-weight: 560;
+  color: var(--quiet);
+}
+.control button[aria-pressed='true'] {
+  color: var(--ink);
+}
+.control input {
+  --track: #cfc4ec;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.control input:active {
+  cursor: grabbing;
+}
+.control input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #4b2bbf var(--value), var(--track) var(--value));
+}
+.control input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #4b2bbf var(--value), var(--track) var(--value));
+}
+.control input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 34px;
+  height: 34px;
+  margin-top: -14px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(27 20 48 / 0.12),
+    0 6px 16px -4px rgb(27 20 48 / 0.4);
+}
+.control input::-moz-range-thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(27 20 48 / 0.12),
+    0 6px 16px -4px rgb(27 20 48 / 0.4);
+}
+@media (max-width: 47.99rem) {
+  .control {
+    gap: 0.6rem;
+  }
+}

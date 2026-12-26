@@ -1,0 +1,22 @@
+.severity {
+  --level: #9adfc4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  color: var(--level);
+  font-weight: 620;
+}
+.severity svg {
+  width: 0.82em;
+  height: 0.82em;
+  fill: currentColor;
+}
+.severity[data-level='medium'] {
+  --level: #ffe08a;
+}
+.severity[data-level='high'] {
+  --level: #ffab3d;
+}
+.severity[data-level='critical'] {
+  --level: #ff8274;
+}

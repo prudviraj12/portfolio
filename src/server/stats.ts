@@ -1,4 +1,3 @@
-import { publicCalendar } from './calendar';
 import 'server-only';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -27,6 +26,43 @@ export async function saveStats(
     set: record,
     setWhere: origin === 'api' ? eq(table.origin, 'api') : undefined,
   });
+}
+const DAY = 86_400_000;
+const isoDay = (time: number): string => new Date(time).toISOString().slice(0, 10);
+/**
+ * Public commits per day from GitHub's official commit search, which works without a token. Only the dates are read:
+ * names, addresses and messages in the answer are dropped by the schema.
+ */
+async function publicCommits(login: string, query: (path: string) => Promise<unknown>) {
+  const answer = z.object({
+    total_count: z.int().nonnegative(),
+    items: z.array(z.object({ commit: z.object({ author: z.object({ date: z.string() }) }) })),
+  });
+  const today = Date.parse(isoDay(Date.now()));
+  let first = today - 364 * DAY;
+  const perDay = new Map<string, number>();
+  let total = 0;
+  /* The search gives out 1000 results at most, newest first. */
+  for (let page = 1; page <= 10; page++) {
+    const { total_count, items } = answer.parse(
+      await query(
+        `search/commits?q=author:${login}+author-date:%3E%3D${isoDay(first)}&sort=author-date&order=desc&per_page=100&page=${page}`,
+      ),
+    );
+    total = total_count;
+    for (const { commit } of items) {
+      const day = commit.author.date.slice(0, 10);
+      perDay.set(day, (perDay.get(day) ?? 0) + 1);
+    }
+    if (items.length < 100) break;
+    /* More than can be read: the calendar starts after the last day that may be incomplete. */
+    if (page === 10 && total > 1000) first = Date.parse(items.at(-1)!.commit.author.date.slice(0, 10)) + DAY;
+  }
+  if (!Number.isFinite(first)) return null;
+  const calendar = [];
+  for (let day = first; day <= today; day += DAY)
+    calendar.push({ date: isoDay(day), count: perDay.get(isoDay(day)) ?? 0 });
+  return { calendar, commits: calendar.reduce((sum, day) => sum + day.count, 0) };
 }
 async function fetchPublic() {
   const login = encodeURIComponent(env.githubLogin);
@@ -70,9 +106,8 @@ async function fetchPublic() {
     languages: Object.fromEntries(languages),
     calendar: [],
   });
-  if (!token) {
-    data.calendar = await publicCalendar(login, signal).catch(() => []);
-  } else {
+  /* The full contribution calendar is only part of GraphQL, which needs a token. */
+  if (token) {
     const result = await query('graphql', {
       query:
         'query($login:String!){user(login:$login){contributionsCollection{totalCommitContributions contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}',
@@ -85,6 +120,11 @@ async function fetchPublic() {
       (w: { contributionDays: { date: string; contributionCount: number }[] }) =>
         w.contributionDays.map((d) => ({ date: d.date, count: d.contributionCount })),
     );
+    data.counts = 'contributions';
+  } else {
+    /* Losing the calendar is no reason to lose the other numbers. */
+    const found = await publicCommits(login, query).catch(() => null);
+    if (found) Object.assign(data, found, { counts: 'commits' });
   }
   data.calendar = data.calendar.slice(-366);
   return github.parse(data);
@@ -95,10 +135,6 @@ async function refresh() {
   if (!db) return;
   try {
     const data = await fetchPublic();
-    if (!data.calendar.length) {
-      const [old] = await db.select().from(table).where(eq(table.source, 'github'));
-      if (github.safeParse(old?.data).data?.calendar.length) throw Error('offline');
-    }
     await saveStats({ source: 'github', data }, 'api');
   } catch (error) {
     const record = {

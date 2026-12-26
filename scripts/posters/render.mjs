@@ -1,8 +1,8 @@
 /**
- * Renders the still images of the liquid metal: posters for visitors without live 3D, link previews and app icons.
+ * Renders the still images of the liquid metal: posters for visitors without live 3D and for link previews, and app icons.
  *
  *   node scripts/posters/render.mjs            everything
- *   node scripts/posters/render.mjs posters    one group: posters, og or icons
+ *   node scripts/posters/render.mjs posters    one group: posters or icons
  *   node scripts/posters/render.mjs posters heart coin    only these forms
  *
  * Needs Google Chrome. Run it again after changing a form, a light or the metal itself.
@@ -100,22 +100,6 @@ if (!group || group === 'posters') {
       await sharp(picture)
         .resize(900, 900, { kernel: 'lanczos3' })
         .webp({ quality: 82, alphaQuality: 90, effort: 6 })
-        .toFile(file),
-    );
-  }
-}
-
-if (!group || group === 'og') {
-  /* Right half of a 1200×630 link preview. PNG, because the preview renderer reads no WebP. */
-  const directory = await out('media/og');
-  for (const [shape, options] of pick(FORMS)) {
-    const picture = await draw({ shape, width: 1260, height: 1260, size: 0.8, ...options });
-    const file = path.join(directory, `${shape}.png`);
-    report(
-      file,
-      await sharp(picture)
-        .resize(630, 630, { kernel: 'lanczos3' })
-        .png({ palette: true, quality: 90, effort: 10 })
         .toFile(file),
     );
   }

@@ -36,6 +36,7 @@ void main() { gl_FragColor = vec4(studio(normalize(vDir), 0.02), 1.0); }`,
     uniforms: {
       uKey: { value: linear(theme.light) },
       uFill: { value: linear(theme.fill) },
+      uRoom: { value: linear(theme.room ?? '#000000') },
       uKeyGain: { value: theme.gain },
       uLightShift: { value: studioUniforms.uLightShift.value.clone().set(0, 0) },
     },

@@ -1,0 +1,224 @@
+.reading {
+  --rule: rgb(85 211 156 / 0.2);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+  column-gap: clamp(3rem, 8vw, 9rem);
+  padding-inline: var(--gutter);
+  padding-bottom: 14svh;
+}
+/* The red margin line of an account book. It runs from the first window to the last entry. */
+.reading::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--gutter) + (100% - 2 * var(--gutter)) * 0.468);
+  width: 1px;
+  background: rgb(226 96 84 / 0.55);
+}
+.carrier {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  grid-area: 1 / 1 / span 3 / span 2;
+  height: 100svh;
+  margin-left: calc(var(--gutter) * -1);
+  pointer-events: none;
+}
+.metal {
+  position: absolute;
+  left: 7vw;
+  top: 13svh;
+  width: min(40vw, 68svh);
+  height: min(40vw, 68svh);
+}
+.fill {
+  position: absolute;
+  inset: 0;
+}
+
+.lamp {
+  position: absolute;
+  left: -3.5%;
+  width: 107%;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.words {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 2;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  height: 100svh;
+  padding-bottom: calc(var(--dock-space) * 0.6);
+}
+.words h1 {
+  margin-left: -0.05em;
+  font-size: clamp(3.2rem, min(11.4vw, 24svh), 12rem);
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+}
+.headline {
+  max-width: 14em;
+  margin-top: 1.6rem;
+  font-size: var(--text-heading);
+  font-weight: 520;
+  letter-spacing: var(--track-heading);
+  line-height: 1.16;
+}
+.role span {
+  white-space: nowrap;
+}
+.role {
+  margin-top: 0.6rem;
+  color: var(--quiet);
+}
+.words > :last-child {
+  margin-top: 1.4rem;
+}
+
+.problem {
+  position: relative;
+  z-index: 1;
+  grid-area: 2 / 2;
+  min-height: 78svh;
+}
+.problem h2 {
+  max-width: 6em;
+  margin-bottom: var(--gap-m);
+  font-size: var(--text-display);
+  letter-spacing: var(--track-display);
+  line-height: 0.96;
+}
+.problem p {
+  max-width: 32rem;
+  font-size: var(--text-lead);
+}
+.problem p + p {
+  margin-top: 1rem;
+  color: var(--quiet);
+}
+
+.paper {
+  --leading: clamp(1.4rem, 4.6svh, 3rem);
+  position: relative;
+  z-index: 1;
+  grid-area: 3 / 1;
+  width: min(100%, 34rem);
+  margin-inline: auto;
+}
+
+.ledger {
+  position: relative;
+  z-index: 1;
+  grid-area: 3 / 2;
+}
+.ledger div {
+  position: absolute;
+  top: var(--y, 0);
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.5fr) minmax(0, 1fr);
+  align-items: baseline;
+  width: calc(100% + var(--gutter));
+  padding: 0 var(--gutter) 0.7rem 0;
+  border-bottom: 1px solid var(--rule);
+  translate: 0 calc(-100% + 0.95em);
+}
+.ledger dt {
+  color: var(--quiet);
+}
+/* A value comes from the paper on the left and lands on its line. */
+.ledger dd {
+  font-size: clamp(1.4rem, 2.7vw, 2.7rem);
+  font-weight: 560;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transform: translate3d(-34vw, 0, 0) scale(0.62);
+  transform-origin: 0 100%;
+  transition:
+    transform 620ms var(--ease-out),
+    opacity 200ms linear;
+}
+.ledger [data-written] dd {
+  opacity: 1;
+  transform: none;
+}
+.ledger [data-row='total'] {
+  border-bottom: 4px double rgb(85 211 156 / 0.75);
+}
+.ledger [data-row='total'] dd {
+  color: #55d39c;
+}
+
+@media (max-width: 47.99rem) {
+  .reading {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: 12svh;
+  }
+  .reading::before {
+    left: calc(var(--gutter) * 0.5);
+  }
+  .carrier {
+    grid-area: 1 / 1 / span 3 / 1;
+  }
+  .metal {
+    left: 13vw;
+    top: 11svh;
+    width: min(74vw, 40svh);
+    height: min(74vw, 40svh);
+  }
+  .words {
+    grid-area: 1 / 1;
+    align-content: end;
+    padding-bottom: calc(var(--dock-space) + 0.25rem);
+  }
+  .words h1 {
+    font-size: min(21vw, 13svh);
+  }
+  .headline {
+    margin-top: 0.75rem;
+    font-size: 1.25rem;
+  }
+  .role {
+    margin-top: 0.25rem;
+    font-size: var(--text-small);
+  }
+  .words > :last-child {
+    margin-top: 0.75rem;
+  }
+  .problem {
+    grid-area: 2 / 1;
+    min-height: 0;
+    padding-block: 12svh 14svh;
+  }
+  /* The paper keeps to the left and the book lies half on top of it, so the way across stays short. */
+  .paper {
+    grid-area: 3 / 1;
+    width: 100%;
+  }
+  .ledger {
+    grid-area: 4 / 1;
+    margin-top: 2.5rem;
+  }
+  .ledger div {
+    position: static;
+    width: 100%;
+    padding: 0.7rem 0;
+    translate: none;
+  }
+  .ledger dd {
+    transform: translate3d(0, -4rem, 0);
+  }
+}
+
+/* Without the journey: coin, problem, and a receipt that has been read already. */
+:global(html:is([data-stage='static'], :not([data-stage]), [data-motion='reduced'])) .carrier {
+  position: relative;
+  grid-row: 1;
+}

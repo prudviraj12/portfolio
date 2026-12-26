@@ -1,0 +1,233 @@
+.demo {
+  position: relative;
+  margin-top: var(--gap-l);
+  padding: clamp(2rem, 6svh, 4rem) var(--gutter) var(--gap-l);
+}
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--gap-m) var(--gap-l);
+}
+.head h2 {
+  font-size: clamp(2.2rem, 5vw, 5rem);
+  letter-spacing: var(--track-display);
+  line-height: 0.98;
+}
+.head p {
+  max-width: 30rem;
+}
+.head .notice {
+  margin-top: 0.6rem;
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+
+.table {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(0, 2.4fr) minmax(8rem, 1fr);
+  align-items: end;
+  height: min(52svh, 44rem);
+  margin-top: clamp(1.75rem, 5svh, 4rem);
+}
+.middle {
+  grid-column: 2;
+  grid-row: 1;
+  height: 100%;
+  margin-inline: 3vw;
+}
+.side {
+  grid-row: 1;
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+}
+.side[data-place='memories'] {
+  grid-column: 1;
+}
+.side[data-place='archive'] {
+  grid-column: 3;
+}
+.side p {
+  font-size: var(--text-lead);
+  font-weight: 560;
+  letter-spacing: var(--track-heading);
+}
+.side b {
+  margin-left: 0.2em;
+  color: var(--quiet);
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+/* Two shallow trays pressed into the table. The one a picture leans towards comes up to meet it. */
+.spot {
+  width: min(100%, 14rem);
+  aspect-ratio: 1;
+  border-radius: 22px;
+  background: #e2daf5;
+  box-shadow:
+    inset 0 2px 6px rgb(27 20 48 / 0.16),
+    inset 0 -1px 0 rgb(255 255 255 / 0.8);
+  transition:
+    background-color 200ms linear,
+    transform 320ms var(--ease-out);
+}
+.table[data-lean='memories'] [data-place='memories'] .spot,
+.table[data-lean='archive'] [data-place='archive'] .spot {
+  background: #cdbff0;
+  transform: scale(1.06);
+}
+
+.card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 12px;
+  opacity: 0;
+  transition:
+    transform 560ms var(--ease-out),
+    opacity 240ms linear,
+    translate 420ms var(--ease-out),
+    rotate 420ms var(--ease-out);
+  pointer-events: none;
+  will-change: transform;
+}
+.table:not([data-ready]) .card {
+  transition: none;
+}
+.card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+  box-shadow:
+    0 0 0 1px rgb(27 20 48 / 0.08),
+    0 22px 44px -18px rgb(27 20 48 / 0.5);
+  user-select: none;
+}
+.card[data-active] {
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+.card[data-held] {
+  cursor: grabbing;
+  transition: transform 560ms var(--ease-out);
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr auto auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: var(--gap-m);
+}
+.controls button {
+  min-height: 48px;
+  padding-inline: 1.4rem;
+  border-radius: var(--radius-pill);
+  font-weight: 560;
+  transition: background-color var(--quick) linear;
+}
+.count {
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+.count strong {
+  display: block;
+  color: var(--ink);
+}
+.keep {
+  background: #dcd2f3;
+}
+.send {
+  background: #4b2bbf;
+  color: #fff;
+}
+.back {
+  grid-column: 4;
+  display: flex;
+  justify-content: flex-end;
+}
+.back button {
+  padding-inline: 1rem;
+  color: var(--ink);
+}
+.back button:disabled {
+  color: #8e84a8;
+  cursor: default;
+}
+@media (hover: hover) {
+  .keep:hover {
+    background: #cdbff0;
+  }
+  .send:hover {
+    background: #3a1fa0;
+  }
+  .back button:not(:disabled):hover {
+    background: #e2daf5;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .head {
+    grid-template-columns: 1fr;
+  }
+  .table {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 1.25rem 0.75rem;
+    height: auto;
+    margin-top: var(--gap-m);
+  }
+  .middle {
+    grid-column: 1 / -1;
+    height: min(38svh, 24rem);
+    margin-inline: 0;
+  }
+  .table[data-done] .middle {
+    display: none;
+  }
+  .side {
+    grid-row: 2;
+    grid-template-columns: 5rem auto;
+    justify-content: start;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .side[data-place='archive'] {
+    grid-column: 2;
+  }
+  .side p {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+  .side b {
+    display: block;
+    margin: 0;
+  }
+  .spot {
+    width: 5rem;
+    border-radius: 14px;
+  }
+  .controls {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  .controls button {
+    padding-inline: 0.75rem;
+  }
+  .count {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .count strong {
+    display: inline;
+    margin-right: 0.35em;
+  }
+  .back {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}

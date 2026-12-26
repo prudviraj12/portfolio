@@ -1,0 +1,87 @@
+.terminal {
+  margin-top: var(--gap-m);
+}
+.commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.4rem;
+  margin-inline: -0.7rem;
+}
+.commands button {
+  min-height: 44px;
+  padding-inline: 0.7rem;
+  border-radius: 8px;
+  color: #9fe9f5;
+  font-family: var(--font-mono);
+}
+@media (hover: hover) {
+  .commands button:hover {
+    background: rgb(55 215 238 / 0.14);
+  }
+}
+/* One dark sheet of glass across the whole window. */
+.screen {
+  margin: 0.75rem calc(var(--gutter) * -1) 0;
+  padding: 1.5rem var(--gutter) 1.25rem;
+  border-block: 1px solid rgb(126 230 245 / 0.28);
+  background: #030b0d;
+  font-family: var(--font-mono);
+  font-size: clamp(1rem, 1.5vw, 1.5rem);
+  line-height: 1.5;
+  cursor: text;
+}
+.lines {
+  height: min(38svh, 22rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.lines p {
+  margin-bottom: 0.9rem;
+  color: #d5f6fb;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.lines span {
+  display: block;
+  color: #46e2f7;
+}
+.lines span::before,
+.screen form::before {
+  content: '$ ';
+  color: #6ea3ab;
+  white-space: pre;
+}
+.screen form {
+  display: flex;
+  align-items: center;
+}
+.screen input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  background: none;
+  color: #fff;
+  caret-color: #46e2f7;
+}
+.screen input:focus {
+  outline: none;
+}
+.screen form:has(input:focus-visible) {
+  outline: 2px solid #46e2f7;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+.screen input::placeholder {
+  color: #6ea3ab;
+}
+.screen form button {
+  min-width: 64px;
+  min-height: 48px;
+  border-radius: var(--radius-pill);
+  background: #d5f6fb;
+  color: #04181b;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+}

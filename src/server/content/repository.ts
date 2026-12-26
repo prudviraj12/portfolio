@@ -332,7 +332,9 @@ export interface DeleteResult {
 
 /**
  * Removes a collection entry for good. `repeatSlug` is what the person typed to confirm and must equal the slug.
- * The row stays behind as a marker, so that the seed never brings the entry back.
+ * The row stays behind as a marker, so that the seed never brings the entry back. Its text does not: the owner may
+ * be deleting it for a reason, and it would live on in every backup. The table wants one text to be there, so the
+ * draft becomes an empty object.
  */
 export async function deleteEntry(
   kind: ContentKind,
@@ -347,7 +349,12 @@ export async function deleteEntry(
   const db = await requireDb();
   const row = await findRow(db, kind, slug);
   assertVersion(row, expectedVersion);
-  await change(db, kind, slug, row.version, { deletedAt: new Date() });
+  await change(db, kind, slug, row.version, {
+    deletedAt: new Date(),
+    draft: {},
+    published: null,
+    publishedAt: null,
+  });
   return { warnings: kind === 'project' ? await findPointersTo(db, slug) : [] };
 }
 

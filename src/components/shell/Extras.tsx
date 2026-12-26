@@ -43,7 +43,7 @@ function Ask({ hosted }: { hosted: boolean }) {
   return (
     <>
       <h2>Ask about Prudvi</h2>
-      <p>Local question finder · Search published portfolio text.</p>
+      <p>This finder searches the published text of this site.</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -59,7 +59,7 @@ function Ask({ hosted }: { hosted: boolean }) {
           maxLength={250}
           placeholder="What does Prudvi build?"
         />
-        <button disabled={busy}>Ask ↗</button>
+        <button disabled={busy}>Ask</button>
       </form>
       {hosted && (
         <label>
@@ -75,7 +75,7 @@ function Ask({ hosted }: { hosted: boolean }) {
       <p role="status">{status}</p>
       {docs.map((d) => (
         <article key={d.href + d.title}>
-          <StageLink href={d.href}>{d.title} ↗</StageLink>
+          <StageLink href={d.href}>{d.title}</StageLink>
           <p>{d.text}</p>
         </article>
       ))}
@@ -191,9 +191,9 @@ export function Extras({
       {(preview || offline || update) && (
         <aside className={s.notice}>
           {offline ? (
-            'Offline · reconnect to use live features'
+            'You are offline. Saved pages still work.'
           ) : preview ? (
-            <Link href="/admin">Draft preview · Dashboard ↗</Link>
+            <Link href="/admin">Draft preview. Back to the dashboard</Link>
           ) : (
             <button
               onClick={() => {
@@ -203,7 +203,7 @@ export function Extras({
                 update?.postMessage('activate');
               }}
             >
-              Update ready · Reload
+              A new version is ready. Reload
             </button>
           )}
         </aside>

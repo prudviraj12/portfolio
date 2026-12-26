@@ -1,0 +1,311 @@
+.demo {
+  position: relative;
+  padding: clamp(3rem, 10svh, 7rem) var(--gutter) var(--gap-xl);
+}
+.head {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+.head h2 {
+  font-size: var(--text-display);
+  letter-spacing: var(--track-display);
+  line-height: 0.96;
+}
+.head p {
+  max-width: 36rem;
+}
+.notice {
+  margin-top: 0.4rem;
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+
+.agencies {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0 1.75rem;
+  margin-top: var(--gap-m);
+}
+.agencies legend {
+  float: left;
+  color: var(--quiet);
+}
+.agencies label {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.agencies input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+}
+.agencies span {
+  padding-bottom: 0.15rem;
+  border-bottom: 3px solid transparent;
+  color: var(--quiet);
+  font-size: var(--text-lead);
+  font-weight: 560;
+}
+.agencies input:checked + span {
+  border-color: #a98bff;
+  color: var(--paper);
+}
+.agencies input:focus-visible + span {
+  outline: 2px solid var(--paper);
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+
+/* Memories to both sides, the middle between them. No boxes: the light says what belongs together. */
+.space {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 0 clamp(3.5rem, 8vw, 9rem);
+  margin-top: clamp(1rem, 3svh, 2.5rem);
+}
+.memories {
+  display: grid;
+  align-content: space-evenly;
+  gap: 2rem;
+}
+.memories:first-child {
+  text-align: right;
+}
+.memories li {
+  position: relative;
+  outline-offset: 12px;
+  animation: settle 620ms calc(var(--i) * 60ms) var(--ease-out) both;
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+.memories h4 {
+  margin-bottom: 0.3rem;
+  color: #a79fb8;
+  font-size: 1rem;
+  font-weight: 520;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+.memories p {
+  color: #a79fb8;
+  font-size: var(--text-lead);
+  line-height: 1.36;
+  transition: color 420ms linear;
+}
+.memories mark {
+  background: linear-gradient(#a98bff 0 0) 0 100% / 0 2px no-repeat;
+  color: inherit;
+  transition:
+    background-size 620ms var(--ease-out),
+    color 420ms linear;
+}
+.memories [data-lit] h4 {
+  color: #cdbdff;
+}
+.memories [data-lit] mark {
+  background-size: 100% 2px;
+  color: #fff;
+}
+.memories small {
+  display: block;
+  margin-top: 0.4rem;
+  color: #cdbdff;
+  font-size: 0.875rem;
+}
+.memories button {
+  min-height: 44px;
+  color: var(--paper);
+  font-weight: 560;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.middle {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+.core {
+  position: relative;
+  width: min(100%, 33svh);
+  aspect-ratio: 1;
+  scroll-margin-top: 4rem;
+}
+.core i {
+  position: absolute;
+  inset: 16%;
+}
+.anchor {
+  position: absolute;
+  inset: 8%;
+}
+.doing {
+  color: #cdbdff;
+  font-size: var(--text-small);
+}
+.questions {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  margin-top: 1rem;
+}
+.questions button {
+  min-height: 48px;
+  padding: 0.5rem 1.1rem;
+  border-radius: 16px;
+  font-size: var(--text-body);
+  font-weight: 520;
+  line-height: 1.28;
+  text-wrap: balance;
+  transition: background-color var(--quick) linear;
+}
+.questions button[aria-pressed='true'] {
+  background: #f1ecff;
+  color: #160a33;
+}
+@media (hover: hover) {
+  .questions button:not([aria-pressed='true']):hover {
+    background: rgb(169 139 255 / 0.18);
+  }
+}
+
+.answer {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: min(100%, 56rem);
+  min-height: 15rem;
+  margin-top: clamp(1rem, 3svh, 2rem);
+  outline-offset: 16px;
+  text-align: center;
+}
+.answer h3 {
+  color: #cdbdff;
+  font-size: 1rem;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.said {
+  margin-top: 0.75rem;
+  font-size: clamp(1.5rem, 2.8vw, 2.8rem);
+  font-weight: 520;
+  letter-spacing: -0.032em;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+.said > * {
+  animation: speak 520ms calc(var(--i) * 130ms) linear both;
+}
+@keyframes speak {
+  from {
+    opacity: 0;
+  }
+}
+.said a {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6em;
+  height: 1.6em;
+  margin-left: 0.3em;
+  border-radius: 999px;
+  background: #a98bff;
+  color: #100626;
+  font-size: 0.5em;
+  font-weight: 680;
+  letter-spacing: 0;
+  vertical-align: 0.45em;
+}
+/* A small mark to look at, a comfortable one to touch. */
+.said a::after {
+  content: '';
+  position: absolute;
+  width: 44px;
+  height: 44px;
+}
+.empty {
+  color: var(--quiet);
+  font-size: var(--text-lead);
+}
+.teach {
+  max-width: 40rem;
+  margin: 1.5rem auto 0;
+  color: #cbc3dc;
+  font-size: var(--text-lead);
+}
+.teach button {
+  display: block;
+  min-height: 48px;
+  margin: 1rem auto 0;
+  padding-inline: 1.5rem;
+  border-radius: var(--radius-pill);
+  background: #f1ecff;
+  color: #160a33;
+  font-weight: 560;
+}
+.reset {
+  min-height: 44px;
+  margin-top: 1.25rem;
+  padding-inline: 1rem;
+  color: var(--quiet);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (max-width: 63.99rem) {
+  /* One column. The threads run down the left margin to the memories they need. */
+  .space {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .middle {
+    order: -2;
+  }
+  .answer {
+    order: -1;
+    min-height: 13rem;
+    text-align: left;
+  }
+  .core {
+    width: min(64vw, 32svh);
+  }
+  .memories,
+  .memories:first-child {
+    gap: 1.5rem;
+    padding-left: 1.5rem;
+    text-align: left;
+  }
+  .memories + .memories,
+  .memories:nth-of-type(2) {
+    margin-top: 1.5rem;
+  }
+  .teach button {
+    margin-left: 0;
+  }
+  .reset {
+    padding-left: 0;
+  }
+}
+@media (max-width: 47.99rem) {
+  .head {
+    justify-items: start;
+    text-align: left;
+  }
+  .agencies {
+    justify-content: flex-start;
+  }
+  .agencies legend {
+    width: 100%;
+  }
+}

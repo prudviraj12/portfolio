@@ -1,0 +1,99 @@
+.receipt {
+  --print: #1d2022;
+  position: relative;
+  padding: 3.25rem clamp(1rem, 2.2vw, 2.4rem) 3rem;
+  color: var(--print);
+  font-family: var(--font-mono);
+  font-size: clamp(0.875rem, 1.12vw, 1.1rem);
+  line-height: 1.35;
+}
+/* Paper for visitors without live 3D. The scene draws a better one. */
+.receipt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(100deg, #f4efe2, #e9e2d1);
+  mask:
+    conic-gradient(from 135deg at 50% 0, #0000, #000 1deg 89deg, #0000 90deg) 50% 0 / 14px 51% repeat-x,
+    conic-gradient(from -45deg at 50% 100%, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 14px 51% repeat-x;
+}
+:global(html[data-stage='webgl']) .receipt[data-drawn]::before {
+  display: none;
+}
+:global(html[data-stage='webgl']) .receipt[data-drawn] :is([data-ink], [data-bars]) {
+  opacity: 0;
+}
+.receipt p {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  white-space: nowrap;
+}
+.head {
+  text-align: center;
+}
+.head p {
+  justify-content: center;
+}
+.head strong {
+  font-family: var(--font-sans);
+  font-size: clamp(1.7rem, 2.9vw, 2.9rem);
+  font-weight: 640;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+.head p + p {
+  margin-top: 0.75em;
+}
+.head .sample {
+  margin-top: 0.3em;
+}
+.meta,
+.items,
+.sums,
+.foot {
+  display: grid;
+  gap: var(--leading, 0.7rem);
+  margin-top: calc(var(--leading, 0.7rem) * 2.2);
+}
+.items {
+  position: relative;
+}
+.total {
+  align-items: baseline;
+  margin-top: var(--leading, 0.7rem);
+  font-size: 1.7em;
+  letter-spacing: -0.04em;
+}
+.total strong {
+  font-family: var(--font-sans);
+  font-weight: 680;
+}
+.foot p {
+  justify-content: center;
+}
+.foot svg {
+  width: 100%;
+  height: 3.2rem;
+  fill: var(--print);
+}
+
+/* What the light has read. A bracket drawn in the ledger's own ink, never colour alone. */
+.receipt [data-field]::after {
+  content: '';
+  position: absolute;
+  inset: -0.35em -0.7em;
+  border: 2px solid #0b7a4f;
+  border-radius: 6px;
+  opacity: 0;
+  scale: 1.05 1.3;
+  transition:
+    opacity 180ms linear,
+    scale 320ms var(--ease-out);
+}
+.receipt [data-field][data-read]::after {
+  opacity: 1;
+  scale: 1;
+}

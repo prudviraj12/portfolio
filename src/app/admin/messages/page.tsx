@@ -1,24 +1,22 @@
-import { desc } from 'drizzle-orm';
 import { Inbox } from '@/features/admin/editor/Inbox';
-import { AdminPage } from '@/features/admin/ui';
+import { AdminPage, Notice } from '@/features/admin/ui';
 import { requireOwnerPage } from '@/server/auth';
-import { getDb } from '@/server/db';
-import { message } from '@/server/db/schema';
-import { StorageAbsentError } from '@/server/content/errors';
+import { listMessages } from '@/server/contact';
+
 export default async function MessagesPage() {
   await requireOwnerPage();
-  const db = await getDb();
-  if (!db) throw new StorageAbsentError();
-  const { id, name, email, purpose, body, status, delivery, createdAt } = message;
-  const messages = await db
-    .select({ id, name, email, purpose, body, status, delivery, createdAt })
-    .from(message)
-    .orderBy(desc(createdAt));
+  const { messages, more } = await listMessages();
   return (
     <AdminPage
       title="Inbox"
       lead="All saved messages appear here, including those without an email notification."
     >
+      {more && (
+        <Notice>
+          Only the newest {messages.length} messages are shown. Older ones are still saved and appear once you
+          delete some of these.
+        </Notice>
+      )}
       <Inbox initial={messages} />
     </AdminPage>
   );

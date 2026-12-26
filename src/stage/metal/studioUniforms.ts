@@ -7,6 +7,7 @@ import { Color, Vector2, Vector3 } from 'three';
 export const studioUniforms = {
   uKey: { value: new Vector3(0.4, 0.57, 0.95) },
   uFill: { value: new Vector3(0.5, 0.5, 0.5) },
+  uRoom: { value: new Vector3(0, 0, 0) },
   uKeyGain: { value: 1 },
   uLightShift: { value: new Vector2(0, 0) },
 };

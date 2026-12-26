@@ -30,10 +30,10 @@ export function StageAnchor({ id, className, style, poster, children, ...options
     return registerAnchor(id, ref.current, latest.current);
   }, [id]);
 
-  const { theme, shape, scale, priority, hidden, ground, rotation } = options;
+  const { theme, shape, scale, priority, hidden, ground, rotation, steady } = options;
   useEffect(() => {
     updateAnchor(id, latest.current);
-  }, [id, theme, shape, scale, priority, hidden, ground, rotation]);
+  }, [id, theme, shape, scale, priority, hidden, ground, rotation, steady]);
 
   const still = poster === false ? null : (poster ?? shape ?? STAGE_THEMES[theme].shape);
   return (

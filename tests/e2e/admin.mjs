@@ -174,7 +174,7 @@ try {
     body: 'This is an isolated inbox message.',
   };
   for (const [name, value] of Object.entries(message)) await page.locator('[name=' + name + ']').fill(value);
-  await click(/Send letter/);
+  await click(/Send the letter/);
   await expect(page.getByText(/Saved in my inbox/)).toBeVisible();
   assert.equal(
     (await (await post('/api/contact', { ...message, key: crypto.randomUUID(), website: '' })).json())

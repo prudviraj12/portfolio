@@ -11,7 +11,10 @@ import { configureAuth, signIn, signInStranger } from '../../helpers/auth';
 import { createTestDatabase, type TestDatabase } from '../../helpers/db';
 
 const request = vi.hoisted(() => ({ headers: new Headers() }));
-vi.mock('next/headers', () => ({ headers: async () => request.headers }));
+vi.mock('next/headers', () => ({
+  headers: async () => request.headers,
+  draftMode: async () => ({ isEnabled: false }),
+}));
 
 let database: TestDatabase;
 beforeAll(async () => {

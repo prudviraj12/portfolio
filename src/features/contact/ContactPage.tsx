@@ -15,7 +15,7 @@ function Clock() {
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, []);
-  return <time>{time} IST</time>;
+  return <time>{time}</time>;
 }
 function turn(angle: number) {
   useEarth.setState({ angle });
@@ -53,7 +53,7 @@ export function ContactPage({
     event.preventDefault();
     if (busy || sent) return;
     setBusy(true);
-    setStatus('Saving your letter…');
+    setStatus('Saving your letter.');
     try {
       key.current ||= crypto.randomUUID();
       const r = await fetch('/api/contact', {
@@ -63,6 +63,8 @@ export function ContactPage({
       });
       const data = await r.json();
       if (!r.ok || !data.saved) {
+        /* An earlier version of this letter did arrive. What is written now is a new letter. */
+        if (data.error?.code === 'changed') key.current = '';
         setStatus(
           data.error?.fields
             ? Object.values(data.error.fields).join(' ')
@@ -90,11 +92,10 @@ export function ContactPage({
     <div className={s.page}>
       <div className={s.spread}>
         <div className={s.intro}>
-          <span className="label">Contact · Hyderabad, India</span>
           <h1>{contact.heading}</h1>
           <p>{contact.introduction}</p>
           <div className={s.actions}>
-            <a href="#write">Write a letter ↓</a>
+            <a href="#write">Write a letter</a>
             <button
               onClick={async () => {
                 try {
@@ -140,16 +141,20 @@ export function ContactPage({
           </div>
           <div className={s.location}>
             <span>
-              Hyderabad · <Clock />
+              It is <Clock /> in Hyderabad
             </span>
             {open && (
               <div className={s.turn}>
                 <button aria-label="Rotate west" onClick={() => turn(useEarth.getState().angle - 0.45)}>
-                  ←
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="m14.5 5.5-6.500 6.500 6.500 6.500" />
+                  </svg>
                 </button>
-                <button onClick={() => turn(0)}>Locate me</button>
+                <button onClick={() => turn(0)}>Back to Hyderabad</button>
                 <button aria-label="Rotate east" onClick={() => turn(useEarth.getState().angle + 0.45)}>
-                  →
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="m9.500 5.500 6.500 6.500-6.500 6.500" />
+                  </svg>
                 </button>
               </div>
             )}
@@ -157,7 +162,7 @@ export function ContactPage({
         </div>
         <div id="write" className={s.letter} ref={letter}>
           <h2>{availability.label}</h2>
-          <p>{availability.openTo.join(' · ')}</p>
+          <p>{availability.openTo.map((entry, i) => (i ? entry.toLowerCase() : entry)).join(', ')}.</p>
           {enabled ? (
             <form
               className={sent ? s.sent : ''}
@@ -190,18 +195,17 @@ export function ContactPage({
                   aria-hidden
                   autoComplete="off"
                 />
-                <button>{busy ? 'Sending…' : status ? 'Retry' : 'Send letter ↗'}</button>
+                <button>{busy ? 'Sending' : status ? 'Try again' : 'Send the letter'}</button>
               </fieldset>
             </form>
           ) : (
             <p>Inbox unavailable. Please use email.</p>
           )}
           <p role="status">{status}</p>
-          <a href={'mailto:' + contact.email}>{contact.email}</a>
           <div className={s.actions}>
             {contact.links.map((l) => (
               <a href={l.url} key={l.id}>
-                {l.label} ↗
+                {l.label}
               </a>
             ))}
           </div>
@@ -210,7 +214,7 @@ export function ContactPage({
       <footer>
         <h2>“{motto}”</h2>
         <StageLink preview href="/">
-          Back home ↑
+          Back home
         </StageLink>
       </footer>
     </div>

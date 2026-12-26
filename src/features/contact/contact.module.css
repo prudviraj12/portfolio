@@ -18,7 +18,7 @@
   padding: var(--header-height) 0 var(--dock-space);
 }
 .intro h1 {
-  font-size: clamp(2.3rem, 5.2vw, 6rem);
+  font-size: clamp(2.4rem, min(6vw, 11svh), 6.6rem);
   letter-spacing: -0.052em;
   text-wrap: pretty;
 }
@@ -50,6 +50,19 @@
   color: #171106;
   background: var(--accent);
   border-radius: 50px;
+  font-weight: 600;
+}
+.letter form button {
+  background: #241b0d;
+  color: #fbf4e4;
+}
+.turn svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .orbit {
   grid-area: 1/2/3;
@@ -73,8 +86,8 @@
 .location {
   height: 5rem;
   text-align: center;
-  color: var(--accent);
-  font: 0.84rem var(--font-mono);
+  color: #f0dfc4;
+  font-variant-numeric: tabular-nums;
 }
 .turn {
   justify-content: center;
@@ -86,26 +99,44 @@
 .letter form {
   width: 100%;
   transform-origin: top;
-  transform: perspective(900px) rotateX(calc(var(--fold, 0) * -60deg));
-  background: linear-gradient(160deg, #211c15, #100e0a);
-  border-top: 1px solid #9b7e54;
-  padding: var(--gap-m);
+  transform: perspective(900px) rotateX(calc(var(--fold, 0) * -36deg));
+  /* Letter paper, folded twice on its way in the envelope. */
+  --focus: #7a4a06;
+  background:
+    linear-gradient(
+      transparent calc(33.3% - 14px),
+      rgb(90 62 20 / 0.1) 33.3%,
+      rgb(255 255 255 / 0.5) 33.5%,
+      transparent calc(33.3% + 16px)
+    ),
+    linear-gradient(
+      transparent calc(66.6% - 14px),
+      rgb(90 62 20 / 0.1) 66.6%,
+      rgb(255 255 255 / 0.5) 66.8%,
+      transparent calc(66.6% + 16px)
+    ),
+    linear-gradient(160deg, #fbf4e4, #efe3ca);
+  border-radius: 3px;
+  padding: clamp(1.5rem, 3.4vw, 3.25rem);
+  color: #241b0d;
+  color-scheme: light;
+  box-shadow: 0 40px 70px -34px rgb(0 0 0 / 0.9);
 }
 .letter label {
   display: block;
-  color: var(--accent);
-  font: 0.85rem var(--font-mono);
+  color: #6b4b16;
+  font-weight: 560;
 }
 .letter input,
 .letter textarea {
   width: 100%;
   border: none;
   background: transparent;
-  border-bottom: 1px solid #716553;
+  border-bottom: 1.5px solid #a58a5c;
   margin-bottom: 1.25rem;
   padding: 0.65rem 0;
-  font: 1rem var(--font-sans);
-  color: white;
+  font: 520 1.125rem var(--font-sans);
+  color: #241b0d;
   resize: vertical;
 }
 .page h2 {
@@ -214,7 +245,7 @@
   background: #12100cee;
   padding: 0.35rem 0.6rem;
   border-radius: 2rem;
-  font: 0.8rem var(--font-mono);
+  font-size: 0.875rem;
 }
 .pin:before {
   content: '';

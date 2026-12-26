@@ -27,6 +27,8 @@ export interface StageTheme {
   light: string;
   /** Quieter second colour in the low bounce. */
   fill: string;
+  /** Walls of the studio. Only needed where the background is bright, so the metal belongs there. */
+  room?: string;
   /** Colour of the metal itself. Neutral silver unless the destination calls for an anodised look. */
   tint: string;
   /** Strength of the coloured panels. */
@@ -43,6 +45,8 @@ export interface StageTheme {
   /** Two CSS colours used by the page for accents. Contrast checked against the page background. */
   accent: string;
   accentSoft: string;
+  /** Quiet text, where the usual grey would be too weak on the background. */
+  quiet?: string;
 }
 
 const SILVER = '#EDEEF1';
@@ -210,7 +214,8 @@ export const STAGE_THEMES: Record<RouteKey, StageTheme> = {
     tint: '#F3EFE2',
     gain: 1.05,
     roughness: 0.035,
-    background: '#0A0D0B',
+    room: '#3C4A40',
+    background: '#111513',
     rotation: [0.06, -0.5, 0.05],
     motion: { kind: 'sway', amount: 0.6, speed: 0.6 },
     weight: 1.02,
@@ -233,17 +238,20 @@ export const STAGE_THEMES: Record<RouteKey, StageTheme> = {
   },
   'digital-xerox': {
     shape: 'sheet',
-    light: '#4F7BFF',
-    fill: '#E9DCC3',
-    tint: '#F4F1EA',
-    gain: 1.1,
+    light: '#F3EAD8',
+    fill: '#5F82FF',
+    tint: '#F6F3EC',
+    gain: 1.12,
     roughness: 0.05,
-    background: '#070A14',
-    rotation: [0.06, -0.4, 0],
+    room: '#2A50F0',
+    /* The only page that opens on a full field of colour. */
+    background: '#1D3FD1',
+    rotation: [0.1, -0.46, -0.3],
     motion: { kind: 'sway', amount: 0.26, speed: 0.6 },
     weight: 1.04,
     accent: '#7D9DFF',
     accentSoft: '#F1E8D6',
+    quiet: '#D9E0FC',
   },
   lost: {
     shape: 'lost',

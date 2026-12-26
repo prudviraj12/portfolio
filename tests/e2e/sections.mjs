@@ -27,10 +27,11 @@ try {
       if (message.type() === 'error') errors.push(message.text().slice(0, 260));
     });
     const main = page.locator('main');
-    const shot = (id) => page.screenshot({ path: directory + '/' + width + '-' + id + '.jpg', quality: 82 });
+    const shot = (id) =>
+      page.screenshot({ path: directory + '/' + width + '-' + id + '.jpg', quality: 82, caret: 'initial' });
     const button = (name) => main.getByRole('button', { name, exact: true });
     async function click(locator) {
-      await locator.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+      await locator.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
       if (touch) await locator.tap();
       else await locator.click();
     }
@@ -48,12 +49,15 @@ try {
     await visit('about');
     await click(button('Flip'));
     await expect(button('Flip')).toHaveAttribute('aria-pressed', 'true');
-    await expect(main.getByText('Telugu · Hindi · English')).toBeVisible();
+    await expect(main.getByText('Telugu, Hindi, English')).toBeVisible();
     await page.waitForTimeout(700);
     await shot('reverse');
     await click(button('Kick the ball'));
-    await expect(main.getByText('Hits · 1')).toBeVisible();
+    await expect(button('Set them up again')).toBeVisible({ timeout: 12_000 });
+    await expect(main.getByText(/\d of 5 symbols fell over/)).toBeAttached({ timeout: 12_000 });
     await shot('pitch');
+    await click(button('Set them up again'));
+    await expect(button('Set them up again')).toHaveCount(0);
     await visit('skills');
     await expect(button(touch ? 'List' : 'Graph')).toHaveAttribute('aria-pressed', 'true');
     if (touch) await click(button('Graph'));
@@ -67,7 +71,7 @@ try {
     await click(button('List'));
     await expect(main.locator('h3')).toHaveCount(22);
     await visit('education');
-    await click(button('Open book'));
+    await click(button('Open the book'));
     await expect(main.locator('article h2')).toHaveText('The college');
     await click(button('Next'));
     await click(button('Previous'));
@@ -92,6 +96,30 @@ try {
     await expect(
       main.locator('ol [data-event-node="zenith-26"] a[href="/projects/opd-triage"]'),
     ).toBeVisible();
+    await visit('coding');
+    const field = main.getByLabel('Type a command');
+    await field.fill('sudo hire prudvi');
+    await field.press('Enter');
+    await expect(main.getByRole('log')).toContainText('Permission granted');
+    await field.fill('rm -rf /');
+    await field.press('Enter');
+    await expect(main.getByRole('log')).toContainText('not on the list');
+    await click(button('clear'));
+    await expect(main.getByRole('log')).toHaveText('');
+    /* The numbers depend on GitHub. Without them the page says so, with them every day can be reached. */
+    const today = main.getByRole('gridcell').last();
+    if (await today.count()) {
+      await today.focus();
+      await today.press('ArrowLeft');
+      await expect(main.locator('[role=gridcell][aria-selected=true]')).toHaveCount(1);
+      await expect(today).toHaveAttribute('aria-selected', 'false');
+    } else await expect(main).toContainText('GitHub does not answer right now');
+    await visit('contact');
+    await expect(main.getByText(/It is \d\d:\d\d:\d\d in Hyderabad/)).toBeVisible();
+    await expect(main.getByRole('link', { name: 'prudvirajreddy98@gmail.com' })).toHaveAttribute(
+      'href',
+      'mailto:prudvirajreddy98@gmail.com',
+    );
     console.log('Section interactions passed', width, height);
     await page.close();
   }

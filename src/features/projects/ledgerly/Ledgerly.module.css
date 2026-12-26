@@ -1,0 +1,49 @@
+.book {
+  --ink: #171c19;
+  --quiet: #55594f;
+  --focus: #0b6b45;
+  position: relative;
+  background: #f2ede0;
+  color: var(--ink);
+  color-scheme: light;
+}
+.entries {
+  padding: var(--gap-l) var(--gutter) var(--gap-xl);
+}
+.entries h2 {
+  margin-bottom: var(--gap-m);
+  color: var(--quiet);
+  font-size: var(--text-heading);
+  letter-spacing: var(--track-heading);
+}
+.entries article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.82fr);
+  align-items: end;
+  gap: var(--gap-m) clamp(3rem, 8vw, 9rem);
+  padding-block: clamp(2rem, 5vw, 4.5rem);
+  border-top: 1px solid #0b6b45;
+}
+.entries h3 {
+  font-size: clamp(2.1rem, 5vw, 5rem);
+  letter-spacing: var(--track-display);
+  line-height: 0.98;
+}
+.entries p {
+  max-width: 34rem;
+  font-size: var(--text-lead);
+}
+/* The last line of the account is still open. */
+.entries .open {
+  border-top: 5px double #0b6b45;
+  color: #0b6b45;
+}
+.open p {
+  color: var(--ink);
+}
+@media (max-width: 47.99rem) {
+  .entries article {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}

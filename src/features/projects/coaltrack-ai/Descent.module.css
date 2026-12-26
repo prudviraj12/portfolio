@@ -1,0 +1,211 @@
+.descent {
+  position: relative;
+  height: calc(100svh + 460vh);
+}
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+.helmet {
+  position: absolute;
+  left: 7vw;
+  top: 25svh;
+  width: min(66svh, 48vw);
+  height: min(66svh, 48vw);
+  pointer-events: none;
+}
+.fill {
+  position: absolute;
+  inset: 0;
+}
+
+/* One line across the whole window, and the rest in the opposite corner. */
+.words {
+  --leave: 0;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: calc(1 - var(--leave));
+  pointer-events: none;
+}
+.words h1 {
+  position: absolute;
+  left: calc(var(--gutter) - 0.05em);
+  top: calc(var(--header-height) + 1.5svh);
+  font-size: min(15.2vw, 34svh);
+  font-weight: 600;
+  letter-spacing: -0.07em;
+  line-height: 0.86;
+  white-space: nowrap;
+}
+.about {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(var(--dock-space) + 1.5svh);
+  display: grid;
+  justify-items: start;
+  width: min(34vw, 27rem);
+}
+.about a {
+  pointer-events: auto;
+}
+.headline {
+  font-size: clamp(1.8rem, 3.2vw, 3.2rem);
+  font-weight: 540;
+  letter-spacing: var(--track-title);
+  line-height: 1.04;
+}
+.role span {
+  white-space: nowrap;
+}
+.role {
+  margin-top: 0.8rem;
+  color: #c3bbae;
+}
+.about > :last-child {
+  margin-top: 1.2rem;
+}
+
+.scale {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  opacity: 0;
+}
+.scale span {
+  position: absolute;
+  top: calc(var(--depth) * var(--metre, 8px));
+  left: 0;
+  width: 0.9rem;
+  border-top: 1.5px solid rgb(255 214 150 / 0.55);
+  white-space: nowrap;
+}
+.scale span:not(:empty) {
+  width: var(--gutter);
+  padding: 0.35rem 0 0 1rem;
+  border-color: #ffd696;
+  color: #ffe3b8;
+  font-size: 1rem;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-shadow: 0 0 12px #0a0908;
+}
+/* Painted on a board beside the headframe. */
+.sign {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  padding: 0.55rem 0.9rem 0.6rem;
+  border: 2px solid #ffd696;
+  background: #17130d;
+  color: #ffe3b8;
+  font-size: var(--text-lead);
+  font-weight: 640;
+  line-height: 1.15;
+  opacity: 0;
+}
+.sign small {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 450;
+}
+
+.problem {
+  --said: 0;
+  position: absolute;
+  z-index: 1;
+  right: var(--gutter);
+  top: 50%;
+  width: min(43vw, 41rem);
+  opacity: var(--said);
+  transform: translateY(calc(-50% + (1 - var(--said)) * 1.5rem));
+}
+.problem h2 {
+  margin-bottom: var(--gap-m);
+  font-size: var(--text-display);
+  letter-spacing: var(--track-display);
+  line-height: 0.96;
+}
+.problem p {
+  max-width: 33rem;
+  font-size: var(--text-lead);
+}
+.problem p + p {
+  margin-top: 1rem;
+}
+
+@media (max-width: 47.99rem) {
+  .descent {
+    height: calc(100svh + 380vh);
+  }
+  .helmet {
+    left: 9vw;
+    top: calc(var(--header-height) + 2.75rem + 14vw);
+    width: 82vw;
+    height: min(82vw, 100svh - var(--header-height) - var(--dock-space) - 18.5rem);
+  }
+  .words h1 {
+    top: calc(var(--header-height) + 2.9rem);
+    font-size: 16.2vw;
+  }
+  .about {
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: calc(var(--dock-space) + 0.25rem);
+    width: auto;
+  }
+  .headline {
+    font-size: 1.6rem;
+  }
+  .role {
+    margin-top: 0.4rem;
+    font-size: var(--text-small);
+  }
+  .about > :last-child {
+    margin-top: 0.75rem;
+  }
+  .problem {
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+  }
+  .problem h2 {
+    margin-bottom: 1rem;
+    font-size: clamp(2.2rem, 11vw, 3.2rem);
+  }
+  .problem p {
+    font-size: 1.0625rem;
+  }
+  .sign {
+    font-size: 1rem;
+  }
+}
+
+/* Without the ride: the helmet, then the problem, then the mine. */
+:global(html:is([data-stage='static'], :not([data-stage]), [data-motion='reduced'])) .descent,
+:global(html:is([data-stage='static'], :not([data-stage]), [data-motion='reduced'])) .pin {
+  position: relative;
+  height: auto;
+  overflow: visible;
+}
+:global(html:is([data-stage='static'], :not([data-stage]), [data-motion='reduced'])) .words {
+  position: relative;
+  height: 100svh;
+}
+:global(html:is([data-stage='static'], :not([data-stage]), [data-motion='reduced'])) :is(.scale, .sign) {
+  display: none;
+}
+:global(html:is([data-stage='static'], :not([data-stage]), [data-motion='reduced'])) .problem {
+  position: relative;
+  inset: auto;
+  width: auto;
+  max-width: 62rem;
+  padding: var(--gap-l) var(--gutter) var(--gap-xl);
+  opacity: 1;
+  transform: none;
+}

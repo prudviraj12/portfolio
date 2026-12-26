@@ -88,6 +88,7 @@ describe('a backup', () => {
     const saved = await backUp();
     expect(saved).toMatchObject({ tables: 10, files: 1 });
     expect(await readdir(path.join(saved.folder, 'tables'))).toHaveLength(10);
+    expect(JSON.parse(await readFile(path.join(saved.folder, 'tables', 'session.json'), 'utf8'))).toEqual([]);
 
     await db.update(message).set({ body: 'Changed afterwards' });
     await db.delete(contentEntry).where(eq(contentEntry.kind, 'event'));

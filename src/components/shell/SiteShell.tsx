@@ -48,7 +48,13 @@ export function SiteShell({
       <div
         id="site"
         data-route={key}
-        style={{ '--accent': theme.accent, '--accent-soft': theme.accentSoft } as React.CSSProperties}
+        style={
+          {
+            '--accent': theme.accent,
+            '--accent-soft': theme.accentSoft,
+            ...(theme.quiet ? { '--quiet': theme.quiet } : null),
+          } as React.CSSProperties
+        }
       >
         <a className="skip-link" href="#main">
           Skip to content

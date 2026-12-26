@@ -118,10 +118,12 @@ export function Football() {
     <>
       <h2>Free kick</h2>
       <p role="status">
-        {score} / {shots} · {message}
+        {shots ? `${score} of ${shots}. ` : ''}
+        {message}
       </p>
       <p>
-        Target {target} · Wind {wind > 0 ? '→' : '←'} {Math.abs(wind)}. Tap the pitch or aim and kick.
+        Wind from the {wind > 0 ? 'left' : 'right'}, strength {Math.abs(wind)}. Tap the pitch, or aim and
+        kick.
       </p>
       <svg
         className={s.pitch}

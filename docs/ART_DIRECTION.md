@@ -1,7 +1,8 @@
 # Art direction
 
 The creative brief is the authority. This file records how it was interpreted, so that eleven pages by different hands
-still feel like one site. `/projects/opd-triage` is the finished reference for quality, pacing and code.
+still feel like one site. All of them are built. Use this file to judge changes: if a page loses its one memorable move, or
+starts to resemble another page, the change is wrong.
 
 ## One idea
 
@@ -56,7 +57,7 @@ instantly. Static mode has no canvas at all, so the page needs its own drawn sta
 ### OPD Triage Assistant: one line, three meanings
 
 White, blue, red. A heartbeat trace opens into a white page and turns out to be a queue in which one person cannot wait.
-Horizontal composition. Finished.
+Horizontal composition.
 
 ### Gallery Organizer: go inside the phone
 
@@ -132,7 +133,7 @@ alone.
 
 ### Skills: six clusters, one conversation
 
-Violet. The sculpture separates into six translucent clusters, 21 named nodes in all. Focus lights the relations of a node
+Violet. The sculpture separates into six translucent clusters, 22 named nodes in all. Focus lights the relations of a node
 and quiets the rest. Selecting opens the node: what it is for, where it was used, links to those projects. Python is the
 largest thing on the page. A Graph and List switch gives identical information, and phones start with the list.
 

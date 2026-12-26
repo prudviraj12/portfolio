@@ -1,0 +1,157 @@
+.build {
+  padding: var(--gap-xl) var(--gutter) var(--gap-l);
+}
+.build h2 {
+  max-width: 6em;
+  font-size: clamp(2.8rem, 10.2vw, 10.4rem);
+  font-weight: 600;
+  letter-spacing: -0.065em;
+  line-height: 0.86;
+}
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.75rem;
+  margin-top: var(--gap-l);
+}
+.roles legend {
+  color: #c3bbae;
+}
+.roles label {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 48px;
+  cursor: pointer;
+}
+.roles input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: inherit;
+}
+.roles span {
+  border-bottom: 3px solid transparent;
+  color: #c3bbae;
+  font-size: var(--text-lead);
+  font-weight: 560;
+}
+.roles input:checked + span {
+  border-color: #ffbc45;
+  color: var(--paper);
+}
+.roles input:focus-visible + span {
+  outline: 2px solid var(--paper);
+  outline-offset: 5px;
+  border-radius: 4px;
+}
+.record {
+  max-width: 25em;
+  margin-top: var(--gap-m);
+  color: #b3aa9b;
+  font-size: clamp(1.6rem, 3.9vw, 4rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.24;
+  text-wrap: pretty;
+}
+/* Covered with coal. The cover slides away to the right for those who may read. */
+.record b {
+  position: relative;
+  color: #fff;
+  font-weight: 560;
+  white-space: nowrap;
+}
+.record b::after {
+  content: '';
+  position: absolute;
+  inset: 0.14em -0.08em 0.06em;
+  border-radius: 0.1em;
+  background: #2b2723;
+  transform-origin: 100% 50%;
+  transition: transform 420ms var(--ease-in-out);
+}
+.record b[data-open]::after {
+  transform: scaleX(0);
+}
+.note {
+  margin-top: 1.25rem;
+  color: #c3bbae;
+  font-size: var(--text-small);
+}
+
+/* Down the shaft once more: four levels on one line. */
+.way {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--gap-l);
+  margin-top: var(--gap-xl);
+}
+.way ol {
+  position: relative;
+  padding-left: clamp(4rem, 9vw, 9rem);
+}
+.way ol::before {
+  content: '';
+  position: absolute;
+  left: clamp(1rem, 2.4vw, 2.4rem);
+  top: 0;
+  bottom: 2.6rem;
+  width: 14px;
+  border-inline: 2px solid #8b6a35;
+}
+.way li {
+  position: relative;
+  min-height: 9rem;
+}
+.way li::before {
+  content: '';
+  position: absolute;
+  right: calc(100% + 1rem);
+  top: 0.45em;
+  width: calc(clamp(4rem, 9vw, 9rem) - clamp(1rem, 2.4vw, 2.4rem) - 14px - 1rem);
+  height: 14px;
+  border-block: 2px solid #8b6a35;
+  font-size: var(--text-heading);
+}
+.way h3 {
+  font-size: var(--text-title);
+  letter-spacing: var(--track-title);
+}
+.way li p {
+  max-width: 24rem;
+  margin-top: 0.5rem;
+  color: #c3bbae;
+}
+.explained > p {
+  max-width: 34rem;
+  font-size: var(--text-lead);
+}
+.explained > p + p {
+  margin-top: 1.1rem;
+}
+.explained dl {
+  margin-top: var(--gap-m);
+}
+.explained dl div {
+  padding-block: 0.4rem;
+}
+.explained dt {
+  font-weight: 600;
+}
+.explained dd {
+  color: #c3bbae;
+}
+@media (max-width: 47.99rem) {
+  .build h2 {
+    font-size: 16.5vw;
+  }
+  .way {
+    grid-template-columns: 1fr;
+  }
+  .way li {
+    min-height: 7.5rem;
+  }
+}

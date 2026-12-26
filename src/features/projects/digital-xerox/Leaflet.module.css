@@ -1,0 +1,132 @@
+.build {
+  padding: var(--gap-xl) var(--gutter);
+  overflow-x: clip;
+}
+.build h2 {
+  max-width: 7em;
+  font-size: clamp(2.7rem, 9.4vw, 9.5rem);
+  font-weight: 640;
+  letter-spacing: -0.06em;
+  line-height: 0.88;
+}
+.leaflet {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-top: var(--gap-l);
+  perspective: 1500px;
+  perspective-origin: 50% 40%;
+}
+.leaflet li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  min-height: clamp(20rem, 34vw, 34rem);
+  padding: clamp(0.9rem, 1.7vw, 1.75rem);
+  background: #fbf5e8;
+  box-shadow: 0 40px 50px -40px rgb(23 21 28 / 0.6);
+}
+.leaflet li::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #17151c;
+  opacity: var(--shade, 0);
+  pointer-events: none;
+}
+.leaflet svg {
+  width: min(100%, 13rem);
+  margin-bottom: clamp(1.25rem, 3vw, 3rem);
+}
+.black {
+  fill: #17151c;
+}
+.blue {
+  fill: #1d3fd1;
+}
+.open {
+  fill: none;
+  stroke: #17151c;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.paper {
+  fill: none;
+  stroke: #fbf5e8;
+  stroke-width: 7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.leaflet h3 {
+  font-size: clamp(1.2rem, 1.85vw, 1.9rem);
+  letter-spacing: -0.03em;
+}
+.leaflet p {
+  margin-top: 0.5rem;
+}
+
+.explained {
+  display: grid;
+  gap: 1.1rem;
+  margin: var(--gap-l) 0 0 auto;
+  width: min(100%, 44rem);
+  font-size: var(--text-lead);
+}
+.explained p:first-child {
+  font-size: var(--text-heading);
+  letter-spacing: var(--track-heading);
+  line-height: 1.24;
+}
+.stack {
+  margin-top: var(--gap-l);
+}
+.stack div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.7rem;
+  border-top: 2px solid #17151c;
+}
+.stack dt {
+  font-size: var(--text-lead);
+  font-weight: 600;
+}
+
+@media (max-width: 63.99rem) {
+  .leaflet {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-columns: auto;
+  }
+  .leaflet li {
+    min-height: 0;
+    transform: none !important;
+  }
+}
+@media (max-width: 47.99rem) {
+  .build h2 {
+    font-size: 16vw;
+  }
+  .leaflet {
+    grid-template-columns: 1fr;
+  }
+  .leaflet li {
+    grid-template-columns: 5.5rem 1fr;
+    column-gap: 1.25rem;
+    padding: 1.4rem 1.1rem;
+    box-shadow: none;
+    border-bottom: 1px dashed rgb(23 21 28 / 0.45);
+  }
+  .leaflet svg {
+    grid-row: span 2;
+    margin: 0;
+  }
+  .leaflet p {
+    margin-top: 0.25rem;
+  }
+  .stack div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

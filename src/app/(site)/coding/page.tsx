@@ -16,9 +16,9 @@ export default async function Coding() {
     <CodingPage
       stats={await readStats().catch(() => ({ github: null, leetcode: null }))}
       commands={{
-        whoami: profile.fullName + ' ? ' + profile.introduction,
-        projects: projects.map((p) => p.name).join(' ? '),
-        skills: skills.flatMap((c) => c.items.map((i) => i.name)).join(' ? '),
+        whoami: profile.fullName + '. ' + profile.introduction,
+        projects: projects.map((p) => p.name).join(' · '),
+        skills: skills.flatMap((c) => c.items.map((i) => i.name)).join(' · '),
       }}
       copy={copy.coding}
       contact={contact}

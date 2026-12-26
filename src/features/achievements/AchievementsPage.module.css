@@ -10,16 +10,23 @@
 }
 .words {
   position: absolute;
+  z-index: 1;
   left: var(--gutter);
   bottom: calc(var(--dock-space) + 2rem);
   display: grid;
   gap: 1rem;
-  max-width: min(44vw, 39rem);
+  max-width: none;
 }
 .words h1 {
-  font-size: var(--text-hero);
-  letter-spacing: var(--track-hero);
-  line-height: 0.92;
+  font-size: min(17.5vw, 34svh);
+  font-weight: 600;
+  letter-spacing: -0.07em;
+  line-height: 0.84;
+  white-space: nowrap;
+  margin-left: -0.04em;
+}
+.words p {
+  max-width: 30rem;
 }
 .words p {
   color: var(--quiet);
@@ -27,9 +34,9 @@
 }
 .trophy {
   position: absolute;
-  top: 50%;
-  right: 7vw;
-  width: min(46vw, 72svh);
+  top: 46%;
+  right: 5vw;
+  width: min(44vw, 70svh);
   aspect-ratio: 1;
   transform: translateY(-54%);
 }
@@ -182,7 +189,8 @@
   letter-spacing: -0.055em;
 }
 .frame p {
-  font: 500 clamp(0.8rem, 1vw, 1rem) var(--font-mono);
+  font-size: clamp(0.9375rem, 1.1vw, 1.1rem);
+  font-weight: 560;
 }
 .timeline li[data-event-node='codex-2'] h2 {
   font-family: var(--font-mono);

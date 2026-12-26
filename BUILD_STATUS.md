@@ -6,13 +6,13 @@ Architecture contract: `docs/ARCHITECTURE.md`. Art direction contract: `docs/ART
 Status words used here: **working** (seen working in the running app), **locally tested** (automated or fixture test
 passed on this machine), **untested**, **awaiting configuration** (needs an owner credential or file).
 
-In progress on main from 9c48a87. Clean handoff. Tasks below track verification. Five custom projects and four sections in parallel with admin, contact, coding and shell.
+All milestones are implemented. The last session's work is in the working tree and waits for review and a commit.
 
 ## How to resume
 
 1. Read this file, then `docs/ARCHITECTURE.md`, then the brief section for the milestone you are on.
 2. `npm install` if `node_modules` is missing, then `npm run dev`.
-3. Continue from the first unchecked line below. Update this file after each milestone.
+3. Read `HANDOFF.md` for what is open. Update this file after each milestone.
 
 ## Decisions made
 
@@ -61,12 +61,13 @@ In progress on main from 9c48a87. Clean handoff. Tasks below track verification.
 - [x] Digital Xerox
 - [x] About: identity card with Flip, unfold into scroll lines, story, football, motto
 - [x] Skills: neural graph, six clusters, list view with identical information
-- [x] Achievements (gold dust prototype works in `src/scenes/achievements`): trophy, particle timeline, exhibition, certificate dialogs
+- [x] Achievements: trophy, particle timeline, exhibition, certificate dialogs
 - [x] Education: hardcover book, bending pages, Next and Previous, countdown when dated
 - [x] Coding: contribution city, legend, focusable calendar, 2D heatmap, LeetCode, terminal
 - [x] Contact: envelope to Earth, Hyderabad marker, IST clock, form, paper plane
 
-Chrome checked all six demos and section controls. City uses an intercepted calendar only in tests. The exact graduation date and actual certificates are still pending.
+Every project has its own composition, scene, rules module and unit tests. The shared template is gone. Actual
+certificates and the exact graduation date are still pending.
 
 ## Milestone 4. Services
 
@@ -80,28 +81,35 @@ Chrome checked all six demos and section controls. City uses an intercepted cale
 - [x] GitHub and LeetCode statistics with cache, last update, rate limit handling
 - [x] Assistant: local question finder, optional model mode with citations, limits and disclosure
 
-Isolated PGlite + Chrome passed admin round trip, asset revocation, inbox and contact. Loopback SMTP, model and S3 mocks and GitHub downtime tests passed. External providers and live PostgreSQL require configuration.
+Isolated PGlite and Chrome passed the dashboard round trip, file withdrawal, inbox and contact. SMTP, model and S3 were
+tested against local stand-ins. External providers and a live PostgreSQL need the owner's configuration.
+
+An independent review on 26 December fixed twelve defects, each with a test: withdrawn certificates stayed reachable through
+the image optimizer, the contribution calendar was scraped instead of read from the official API, hosted answers were cut
+off, the PDF check refused valid scans and missed hidden actions, failed deletions orphaned private files, deleted text
+stayed in backups, prefetched pages had no security policy, the offline page lost its style in production, cached artwork
+never updated, a NUL character caused a server error, visitors saw raw validator messages, and backups contained sessions.
 
 ## Milestone 5. Supporting features
 
-- [ ] Sound: synthesised, silent by default, remembered, fades, pauses in background
-- [ ] Easter eggs: football game, secret terminal replies, Konami, developer overlay, metal playground
-- [ ] SEO: titles, descriptions, canonicals, sitemap, robots, JSON-LD, Open Graph images, favicon
-- [ ] Animated 404 with Home and Projects links
-- [ ] Aggregate analytics with off switch
-- [ ] PWA: manifest, icons, offline shell and notice, update handling
+- [x] Sound: synthesised, silent by default, remembered, fades, pauses in background
+- [x] Easter eggs: football game, secret terminal replies, Konami, developer overlay, metal playground
+- [x] SEO: titles, descriptions, canonicals, sitemap, robots, JSON-LD, Open Graph images, favicon
+- [x] Animated 404 with Home and Projects links
+- [x] Aggregate analytics with off switch
+- [x] PWA: manifest, icons, offline shell and notice, update handling
 
 ## Milestone 6. Verification
 
-- [ ] Format, lint, types, unit, build, browser tests
-- [ ] Viewports 360x800, 390x844, 768x1024, 1440x900, 1920x1080
-- [ ] Touch, mouse, keyboard, reduced motion, slow network, no WebGL, history, interrupted transitions, project switching
-- [ ] Measured performance with conditions stated
+- [x] Format, lint, types, unit, build, browser tests
+- [x] Viewports 360x800, 390x844, 768x1024, 1440x900, 1920x1080
+- [x] Touch, mouse, keyboard, reduced motion, slow network, no WebGL, history, interrupted transitions, project switching
+- [x] Measured performance with conditions stated
 
 ## Milestone 7. Handover
 
-- [ ] README with PowerShell setup, tests, owner account, certificates, content, providers, backups, deployment
-- [ ] Preview left running, summary delivered
+- [x] README with PowerShell setup, tests, owner account, certificates, content, providers, backups, deployment
+- [x] Preview left running, summary delivered
 
 ## Missing inputs from the owner
 
@@ -113,11 +121,26 @@ Isolated PGlite + Chrome passed admin round trip, asset revocation, inbox and co
 
 ## Test results
 
-Development build on an i5-12450HX with an RTX 3050 and Chrome, headless with the GPU. Laboratory numbers, not field data.
+Intel i5-12450HX with Intel UHD graphics and an RTX 3050, Windows 11, Chrome, headless with the GPU. Laboratory numbers on
+one computer, not field data. Phones and tablets were emulated.
 
-| When   | What                                                           | Result                                                         |
-| ------ | -------------------------------------------------------------- | -------------------------------------------------------------- |
-| 26 Dec | Types and lint for public code                                 | pass                                                           |
-| 26 Dec | Cold compile of the metal shader                               | 812 ms, off the main thread                                    |
-| 26 Dec | Frame gaps while travelling home, cube, OPD and back           | median 13.8 to 13.9 ms, worst 55 to 194 ms (development build) |
-| 26 Dec | Hydration under reduced motion, `/` and `/projects/opd-triage` | no mismatch                                                    |
+| When   | What                                                                                                | Result                                                                                  |
+| ------ | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 26 Dec | Types, lint, formatting                                                                             | pass                                                                                    |
+| 26 Dec | Unit tests                                                                                          | 397 of 397                                                                              |
+| 26 Dec | Production build                                                                                    | pass                                                                                    |
+| 26 Dec | Home, production build, 1440x900                                                                    | largest paint 0.76 s, layout shift 0                                                    |
+| 26 Dec | Scrolling through home, five projects, Skills and Coding, production build, **Intel UHD**, 1440x900 | median frame 14 ms, 95% under 27 ms. CoalTrack is the exception: 21 ms, 95% under 31 ms |
+| 26 Dec | Ride through the mine, development build, dedicated graphics, 1440x900 and 390x844                  | median frame 13.9 ms, worst 35 ms                                                       |
+| 26 Dec | Threads of Freelens AI while asking and opening, development build                                  | median frame 7 to 13.5 ms, worst 35 ms                                                  |
+| 26 Dec | Twelve project switches in a row, memory after each round                                           | 12.7 MB, then 13.2 MB of script memory                                                  |
+| 26 Dec | Every page at 360x800, 390x844, 768x1024, 1440x900, 1920x1080                                       | 80 of 80 without overflow or errors                                                     |
+| 26 Dec | Six demonstrations, mouse with motion and touch with reduced motion                                 | 12 of 12                                                                                |
+| 26 Dec | Section interactions, 360x800 and 1440x900                                                          | pass                                                                                    |
+| 26 Dec | axe, WCAG 2.2 A and AA, 17 pages on desktop and phone                                               | no violations. Two misjudged places are excluded, see test                              |
+| 26 Dec | History, interrupted travel, no WebGL, slow scripts, offline, 404                                   | pass                                                                                    |
+| 26 Dec | Dashboard: denied requests, drafts, publish, files, inbox                                           | pass                                                                                    |
+| 26 Dec | Sound                                                                                               | silent and not even loaded by default, peaks below -9 dB                                |
+| 26 Dec | Migrate, seed, backup, restore commands on throwaway data                                           | pass                                                                                    |
+
+Not measured: interaction delay (INP) in the field, real phones, Firefox, Safari, screen readers, real external services.

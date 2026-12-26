@@ -1,0 +1,215 @@
+.opening {
+  position: relative;
+  height: calc(100svh + 340vh);
+}
+.pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+
+/* The words hold the lower left corner, the phone leans in from the right. */
+.words {
+  position: absolute;
+  left: var(--gutter);
+  bottom: calc(var(--dock-space) + 1.5rem);
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+  max-width: 46vw;
+}
+.words h1 {
+  max-width: 5.6em;
+  margin-left: -0.04em;
+  font-size: var(--text-display);
+  letter-spacing: var(--track-display);
+  line-height: 0.95;
+}
+.kicker {
+  margin-bottom: 1.1rem;
+  color: var(--quiet);
+}
+.headline {
+  margin-top: 1.6rem;
+  font-size: var(--text-heading);
+  letter-spacing: var(--track-heading);
+  font-weight: 520;
+}
+.role {
+  margin-top: 0.4rem;
+  color: var(--quiet);
+}
+.words > :last-child {
+  margin-top: 1.4rem;
+}
+.phone {
+  position: absolute;
+  left: 53%;
+  top: 9svh;
+  width: 38vw;
+  height: 80svh;
+  pointer-events: none;
+}
+
+.inside {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  background: #efeafb;
+}
+.inside[data-there='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.loose {
+  display: none;
+}
+
+@media (max-width: 47.99rem) {
+  .opening {
+    height: calc(100svh + 270vh);
+  }
+  .words {
+    max-width: none;
+    right: var(--gutter);
+    bottom: calc(var(--dock-space) + 0.25rem);
+  }
+  .words h1 {
+    max-width: none;
+    font-size: clamp(2.5rem, 12.6vw, 3.4rem);
+  }
+  .kicker {
+    margin-bottom: 0.4rem;
+    font-size: var(--text-small);
+  }
+  .headline {
+    margin-top: 0.75rem;
+    font-size: 1.25rem;
+  }
+  .role {
+    margin-top: 0.1rem;
+    font-size: var(--text-small);
+  }
+  .words > :last-child {
+    margin-top: 0.7rem;
+  }
+  .phone {
+    left: 12vw;
+    width: 76vw;
+    top: calc(var(--header-height) + 2.6rem);
+    height: calc(100svh - var(--header-height) - var(--dock-space) - 19.5rem);
+    min-height: 10rem;
+  }
+}
+
+/*
+ * Without the journey the two screens simply follow each other. The same holds without live 3D, where the prints
+ * around the phone are ordinary pictures.
+ */
+:global(html:is([data-stage='static'], :not([data-stage]), [data-motion='reduced'])) .opening,
+:global(html:is([data-stage='static'], :not([data-stage]), [data-motion='reduced'])) .pin {
+  position: relative;
+  height: auto;
+  overflow: visible;
+}
+:global(html:is([data-stage='static'], :not([data-stage]), [data-motion='reduced'])) .pin {
+  padding-top: 100svh;
+}
+:global(html:is([data-stage='static'], :not([data-stage]), [data-motion='reduced'])) .words {
+  bottom: auto;
+  top: calc(100svh - var(--dock-space) - 1.5rem);
+  /* Not a transform: the page script owns that one. */
+  translate: 0 -100%;
+}
+:global(html:is([data-stage='static'], :not([data-stage]), [data-motion='reduced'])) .inside {
+  position: relative;
+  opacity: 1;
+  pointer-events: auto;
+  height: 100svh;
+}
+
+:global(html:is([data-stage='static'], :not([data-stage]))) .loose {
+  display: block;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  overflow: clip;
+  pointer-events: none;
+}
+.loose img {
+  position: absolute;
+  width: clamp(5rem, 11vw, 11rem);
+  height: auto;
+  border: 4px solid #f7f4ff;
+  border-radius: 10px;
+  box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.7);
+}
+.loose img:nth-child(1) {
+  left: 87%;
+  top: 9%;
+  width: 17vw;
+  rotate: 9deg;
+}
+.loose img:nth-child(2) {
+  left: 49%;
+  top: 14%;
+  rotate: -9deg;
+}
+.loose img:nth-child(3) {
+  left: 52%;
+  top: 62%;
+  rotate: 7deg;
+}
+.loose img:nth-child(4) {
+  left: 84%;
+  top: 62%;
+  rotate: -7deg;
+}
+.loose img:nth-child(5) {
+  left: 79%;
+  top: 34%;
+  width: 7vw;
+  rotate: 14deg;
+}
+.loose img:nth-child(6) {
+  left: 94%;
+  top: 42%;
+  rotate: -12deg;
+}
+.loose img:nth-child(7) {
+  left: 47%;
+  top: 40%;
+  width: 7vw;
+  rotate: 4deg;
+}
+@media (max-width: 47.99rem) {
+  .loose img {
+    width: 22vw;
+    border-width: 3px;
+  }
+  .loose img:nth-child(1) {
+    left: 76%;
+    top: 14%;
+    width: 30vw;
+  }
+  .loose img:nth-child(2) {
+    left: 1%;
+    top: 15%;
+    width: 27vw;
+  }
+  .loose img:nth-child(3) {
+    left: 6%;
+    top: 33%;
+  }
+  .loose img:nth-child(4) {
+    left: 74%;
+    top: 34%;
+  }
+  .loose img:nth-child(n + 5) {
+    display: none;
+  }
+}

@@ -21,7 +21,8 @@ async function open(options = {}) {
   page.setDefaultTimeout(18000);
   return page;
 }
-const shot = (page, id) => page.screenshot({ path: dir + '/' + id + '.jpg', quality: 78 });
+/* The default hides the text cursor by editing every field, which React then reports as a mismatch. */
+const shot = (page, id) => page.screenshot({ path: dir + '/' + id + '.jpg', quality: 78, caret: 'initial' });
 const slugs = ['opd-triage', 'gallery-organizer', 'freelens-ai', 'ledgerly', 'coaltrack-ai', 'digital-xerox'];
 const paths = [
   '/',
@@ -130,6 +131,7 @@ async function journey() {
     };
   });
   console.log('Home', report.perf);
+  assert(report.perf.cls < 0.1, `Layout shift ${report.perf.cls}`);
   const audio = page.getByRole('button', { name: 'Sound', exact: true });
   await expect(audio).toHaveAttribute('aria-pressed', 'false');
   await audio.click();
@@ -196,7 +198,7 @@ async function journey() {
   ])
     await page.keyboard.press(k);
   await page.getByRole('button', { name: 'Kick', exact: true }).click();
-  await page.getByText(/0 \/ 1/).waitFor();
+  await page.getByText(/^[01] of 1\./).waitFor();
   await shot(page, 'football');
   await page.keyboard.press('Escape');
   await page.keyboard.type('render');
@@ -243,11 +245,12 @@ async function journey() {
   await page.locator('[data-stage-marker=city]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(800);
   await shot(page, 'fixture-city');
-  await page.getByText('Show flat heatmap').click();
-  await page.getByLabel('Explore contributions').press('ArrowLeft');
-  await page.getByLabel('Terminal command').fill('sudo hire prudvi');
-  await page.getByLabel('Terminal command').press('Enter');
-  await page.getByText(/Permission granted/).waitFor();
+  /* Choose a building by its square, turn the town, and read the day. */
+  await page.getByRole('gridcell').last().click();
+  await expect(page.getByText('Wednesday, 31 December 2025').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Turn right' }).click();
+  await page.waitForTimeout(500);
+  await shot(page, 'fixture-city-turned');
   await page.goto('/does-not-exist');
   await page.getByText('This page melted.').waitFor();
   const previews = [];
@@ -268,6 +271,13 @@ async function journey() {
     const response = await page.request.get(url);
     console.log(url, response.status(), response.headers()['content-type']);
     if (response.status() !== 200) errors.push([url, response.status()]);
+  }
+  /* The service worker belongs to production builds only. */
+  const installed = await page.request.get('/').then((response) => response.text());
+  if (installed.includes('_next/static/chunks/src_') || installed.includes('hmr-client')) {
+    console.log('Development server: offline mode was not tested');
+    await page.close();
+    return;
   }
   await page.goto('/');
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);

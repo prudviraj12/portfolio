@@ -1,32 +1,86 @@
-import { useOpening } from '@/features/projects/shared/useOpening';
-import { DoubleSide } from 'three';
+'use client';
 
-export default function Press() {
-  const root = useOpening('digital-xerox', (group, t) => {
-    group.children.forEach((page, i) => {
-      const side = i === 0 ? 1 : -1;
-      page.scale.setScalar(Math.min(1, t * 4));
-      page.rotation.set(0.07 * (1 - t), side * (1 - t) * 1.32, side * (1 - t) * 0.25);
-      page.position.x = side * (0.32 + t * 0.42);
-      page.position.z = -0.45 + t * 0.37;
-    });
-  });
-  return (
-    <group ref={root} visible={false}>
-      {[1, -1].map((side) => (
-        <group key={side}>
-          <mesh position-x={side * 0.36}>
-            <planeGeometry args={[0.72, 1.97]} />
-            <meshBasicMaterial color={side === 1 ? '#f3ead8' : '#c8bca4'} side={DoubleSide} />
-          </mesh>
-          {Array.from({ length: 9 }, (_, i) => (
-            <mesh key={i} position={[side * 0.36, 0.76 - i * 0.16, 0.008]}>
-              <planeGeometry args={[i % 4 === 0 ? 0.34 : 0.51, i === 0 ? 0.12 : 0.03]} />
-              <meshBasicMaterial color="#1d3fd1" />
-            </mesh>
-          ))}
-        </group>
-      ))}
-    </group>
+import { useThree } from '@react-three/fiber';
+import { useEffect, useMemo } from 'react';
+import { Mesh, PlaneGeometry, ShaderMaterial, Vector2 } from 'three';
+import { smoothstep } from '@/lib/math';
+import { getProgress, useCompiled, useStageFrame } from '@/stage/hooks';
+import { linear } from '@/stage/metal/studioUniforms';
+import { stageState } from '@/stage/store';
+
+const DOTS = /* glsl */ `
+uniform vec2 uSize;
+uniform vec3 uInk;
+uniform float uAmount;
+uniform float uCell;
+uniform float uShift;
+void main() {
+  vec2 p = gl_FragCoord.xy / uSize;
+  p.y = 1.0 - p.y;
+  vec2 q = gl_FragCoord.xy / uCell;
+  float c = cos(0.35), s = sin(0.35);
+  q = mat2(c, s, -s, c) * q;
+  vec2 cell = floor(q);
+  /* One tone per dot, taken at its centre, like a real screen. */
+  vec2 middle = transpose(mat2(c, s, -s, c)) * (cell + 0.5) * uCell / uSize;
+  middle.y = 1.0 - middle.y;
+  float tone = clamp(middle.x * 0.62 + middle.y * 0.75 - 0.42 - uShift, 0.0, 1.0);
+  float d = length(q - cell - 0.5);
+  float r = sqrt(tone) * 0.6;
+  float a = smoothstep(r + 0.03, r - 0.03, d) * step(0.02, r);
+  gl_FragColor = vec4(uInk, a * uAmount);
+  #include <colorspace_fragment>
+}
+`;
+
+/** A field of ink dots behind the metal, printed on the cobalt. It thins out when the poster makes way. */
+export default function XeroxScene() {
+  const field = useMemo(() => {
+    const mesh = new Mesh(
+      new PlaneGeometry(2, 2),
+      new ShaderMaterial({
+        name: 'halftone-field',
+        vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.999, 1.0); }',
+        fragmentShader: DOTS,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        toneMapped: false,
+        uniforms: {
+          uSize: { value: new Vector2(1, 1) },
+          uInk: { value: linear('#142a9c') },
+          uAmount: { value: 0 },
+          uCell: { value: 25 },
+          uShift: { value: 0 },
+        },
+      }),
+    );
+    mesh.frustumCulled = false;
+    mesh.renderOrder = -10;
+    return mesh;
+  }, []);
+  const canvas = useThree((state) => state.gl.domElement);
+  const compiled = useCompiled(field);
+  useEffect(
+    () => () => {
+      field.geometry.dispose();
+      field.material.dispose();
+    },
+    [field],
   );
+
+  useStageFrame(({ dt, width, height }) => {
+    const u = field.material.uniforms;
+    const { phase, preview, motion } = stageState();
+    const wanted = compiled.current && phase !== 'departing' && !preview ? 1 : 0;
+    u.uAmount!.value +=
+      (wanted - (u.uAmount!.value as number)) * (motion === 'reduced' ? 1 : 1 - Math.exp(-7 * dt));
+    field.visible = u.uAmount!.value > 0.004;
+    if (!field.visible) return;
+    const ratio = canvas.width / Math.max(width, 1);
+    (u.uSize!.value as Vector2).set(canvas.width, canvas.height);
+    u.uCell!.value = (Math.max(width / 1600, height / 1000) * 25 * ratio) as number;
+    u.uShift!.value = motion === 'reduced' ? 0 : smoothstep(0.06, 0.3, getProgress('xerox-opening')) * 0.55;
+  });
+  return <primitive object={field} />;
 }

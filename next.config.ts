@@ -21,7 +21,8 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   agentRules: false,
   experimental: { agentUpgrade: false },
-  images: { formats: ['image/avif', 'image/webp'] },
+  /* Only the site's own pictures may be resized. Private and withdrawn files must never pass through a cache. */
+  images: { formats: ['image/avif', 'image/webp'], localPatterns: [{ pathname: '/media/**' }] },
   /* The brief and local owner data must never travel with a deployment. */
   outputFileTracingExcludes: {
     '/*': [
@@ -33,7 +34,7 @@ const nextConfig: NextConfig = {
       './docs/**',
     ],
   },
-  outputFileTracingIncludes: { '/*': ['./drizzle/**'] },
+  outputFileTracingIncludes: { '/*': ['./drizzle/**', './public/media/metal/*.webp', './src/fonts/*.ttf'] },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

@@ -67,7 +67,7 @@ function Certificate({ certificate }: { certificate: CertificateData }) {
             </>
           ) : null}
           <a href={source} target="_blank" rel="noopener">
-            Open {media === 'pdf' ? 'PDF' : 'original'} ↗
+            Open the {media === 'pdf' ? 'PDF' : 'original'}
           </a>
         </div>
         {image ? (
@@ -83,7 +83,7 @@ function Certificate({ certificate }: { certificate: CertificateData }) {
         ) : (
           <p>
             {certificate.alt}
-            {media === 'pdf' ? ' · Open the PDF in a new tab for full-screen viewing and zoom.' : ''}
+            {media === 'pdf' ? '. Open the PDF in a new tab for full-screen viewing and zoom.' : ''}
           </p>
         )}
       </dialog>
@@ -107,14 +107,14 @@ function Exhibit({
     >
       <article>
         <div className={styles.frame}>
-          <p>{event.startDate ? formatDateRange(event.startDate, event.endDate) : 'Undated participation'}</p>
+          <p>{event.startDate ? formatDateRange(event.startDate, event.endDate) : 'Date to be added'}</p>
           <h2>{event.title}</h2>
           <p>{event.subtitle}</p>
         </div>
         <p>{event.summary}</p>
-        <p className="label">{[event.venue, ...event.organisers].filter(Boolean).join(' · ')}</p>
+        <p className="label">{[event.venue, ...event.organisers].filter(Boolean).join(', ')}</p>
         {event.project && projectNames[event.project] ? (
-          <StageLink href={'/projects/' + event.project}>{projectNames[event.project]} ↗</StageLink>
+          <StageLink href={'/projects/' + event.project}>{projectNames[event.project]}</StageLink>
         ) : null}
         {event.certificates.map((certificate) => (
           <Certificate key={certificate.assetId} certificate={certificate} />

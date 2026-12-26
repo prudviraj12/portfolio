@@ -1,4 +1,3 @@
-import { publicDays } from '@/server/calendar';
 import { beforeAll, afterAll, beforeEach, it, expect, vi } from 'vitest';
 import { SMTPServer } from 'smtp-server';
 import { createTestDatabase, type TestDatabase } from '../../helpers/db';
@@ -6,6 +5,7 @@ import { apiRequest, routeContext } from '../../helpers/http';
 import { POST as contact } from '@/app/api/contact/route';
 import { POST as views } from '@/app/api/views/route';
 import { POST as ask } from '@/app/api/assistant/route';
+import { listMessages } from '@/server/contact';
 import { readStats, saveStats } from '@/server/stats';
 import { schema } from '@/server/db';
 import { seedMissing } from '@/server/content/seed';
@@ -112,12 +112,113 @@ it('preserves snapshots during GitHub rate limits', async () => {
   expect((await readStats(true)).github).toMatchObject({ stale: true, data: { repositories: 1 } });
   expect(statsImport.safeParse({ source: 'leetcode', data: { total: -1 } }).success).toBe(false);
 });
-it('reads exact public counts by ID and refuses missing tooltips', () => {
-  const markup = '<td data-date="2026-01-01" id="contribution-day-component-1-2"></td>';
-  expect(() => publicDays(markup)).toThrow();
-  expect(
-    publicDays(
-      markup + '<tool-tip for="contribution-day-component-1-2">1 contribution on January 1st.</tool-tip>',
+it('explains in plain words what is wrong with a letter', async () => {
+  const problems = async (change: object) => {
+    const answer = await send({ ...letter, ...change });
+    expect(answer.status).toBe(422);
+    return Object.values(((await answer.json()) as { error: { fields: object } }).error.fields).join(' ');
+  };
+  const wrong = { name: '', email: 'nobody', purpose: 'a\r\nBcc: x@example.org', body: 'Hi' };
+  for (const text of [await problems(wrong), await problems({ name: null, email: 1, purpose: 2, body: 3 })]) {
+    expect(text).not.toMatch(/Invalid|expected|pattern|undefined|Too small/);
+    expect(text).toMatch(/email address/);
+  }
+  expect(await fixture.db.select().from(schema.message)).toHaveLength(0);
+});
+it('refuses characters no database can store instead of failing', async () => {
+  const answer = await send({ ...letter, body: 'A letter with \u0000 in it' });
+  expect(answer.status).toBe(422);
+  expect(await fixture.db.select().from(schema.message)).toHaveLength(0);
+});
+it('lists the newest messages and says when there are more', async () => {
+  const row = (n: number) => ({
+    name: 'Test',
+    email: 'test@example.org',
+    purpose: 'Test',
+    body: String(n),
+    idempotencyKey: String(n),
+    contentHash: String(n),
+    createdAt: new Date(n * 1_000),
+  });
+  await fixture.db.insert(schema.message).values([row(1), row(3), row(2)]);
+  expect(await listMessages(2)).toMatchObject({ messages: [{ body: '3' }, { body: '2' }], more: true });
+  expect(await listMessages(3)).toMatchObject({ messages: [{}, {}, {}], more: false });
+});
+it('asks only the official API for statistics, and leaves out what it did not get', async () => {
+  const asked: string[] = [];
+  const answer = (url: string) =>
+    url.includes('/repos')
+      ? [{ private: false, language: 'Python', stargazers_count: 2 }]
+      : { public_repos: 1, followers: 3, email: 'person@example.org' };
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      asked.push(new URL(url).origin);
+      return Response.json(answer(url));
+    }),
+  );
+  /* A calendar from an earlier version of the site must not stop the other numbers from being refreshed. */
+  const calendar = [{ date: '2026-01-01', count: 4 }];
+  await saveStats(
+    { source: 'github', data: { repositories: 9, followers: 9, stars: 9, calendar, languages: {} } },
+    'api',
+  );
+  await fixture.db.update(schema.externalStat).set({ checkedAt: new Date(0) });
+  expect((await readStats(true)).github).toMatchObject({
+    stale: false,
+    data: { repositories: 1, followers: 3, stars: 2, languages: { Python: 1 }, calendar: [] },
+  });
+  expect(new Set(asked)).toEqual(new Set(['https://api.github.com']));
+  expect(JSON.stringify(await fixture.db.select().from(schema.externalStat))).not.toContain('person@');
+});
+it('understands a model that thinks before it answers', async () => {
+  await seedMissing(fixture.db);
+  vi.stubEnv('ASSISTANT_API_KEY', 'test');
+  vi.stubEnv('ASSISTANT_MODEL', 'test');
+  const asked = vi.fn(async (_url: unknown, _options: { body: string }) =>
+    Response.json({
+      content: [
+        { type: 'thinking', thinking: '', signature: '' },
+        { type: 'text', text: '[0]' },
+      ],
+    }),
+  );
+  vi.stubGlobal('fetch', asked);
+  const request = apiRequest('/api/assistant', {
+    method: 'POST',
+    body: { question: 'education', hosted: true },
+  });
+  expect(await (await ask(request, routeContext())).json()).toMatchObject({
+    mode: 'Model-selected excerpts',
+  });
+  /* Thinking counts towards the limit, so a tiny one leaves nothing for the answer. */
+  const { max_tokens: limit } = JSON.parse(asked.mock.calls[0]?.[1].body ?? '{}') as { max_tokens: number };
+  expect(limit).toBeGreaterThanOrEqual(1_000);
+});
+it('counts public commits per day without a token, and keeps nothing but the dates', async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const commit = (date: string) => ({
+    sha: 'abc',
+    commit: { author: { date, name: 'Somebody', email: 'person@example.org' }, message: 'Secret plan' },
+  });
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) =>
+      Response.json(
+        url.includes('/repos')
+          ? [{ private: false, language: null, stargazers_count: 0 }]
+          : url.includes('/search/commits')
+            ? { total_count: 3, items: [commit(`${today}T09:00:00Z`), commit(`${today}T08:00:00Z`)] }
+            : { public_repos: 1, followers: 0 },
+      ),
     ),
-  ).toEqual([{ date: '2026-01-01', count: 1 }]);
+  );
+  await fixture.db.delete(schema.externalStat);
+  const { github } = await readStats(true);
+  expect(github?.data.counts).toBe('commits');
+  expect(github?.data.calendar).toHaveLength(365);
+  expect(github?.data.calendar.at(-1)).toEqual({ date: today, count: 2 });
+  expect(github?.data.commits).toBe(2);
+  const stored = JSON.stringify(await fixture.db.select().from(schema.externalStat));
+  for (const secret of ['person@', 'Somebody', 'Secret']) expect(stored).not.toContain(secret);
 });

@@ -1,0 +1,63 @@
+.inside {
+  --ink: #1b1430;
+  --quiet: #584d75;
+  --focus: #4b2bbf;
+  position: relative;
+  background: #efeafb;
+  color: var(--ink);
+  color-scheme: light;
+}
+.problem {
+  display: grid;
+  gap: var(--gap-m);
+  padding: var(--gap-l) var(--gutter) 0;
+}
+.problem p {
+  max-width: 27em;
+  font-size: clamp(1.375rem, 2.5vw, 2.5rem);
+  line-height: 1.24;
+  letter-spacing: var(--track-heading);
+}
+.problem p:nth-child(even) {
+  justify-self: end;
+}
+
+.lessons {
+  padding: 0 var(--gutter) var(--gap-l);
+}
+.lessons h2 {
+  font-size: var(--text-heading);
+  letter-spacing: var(--track-heading);
+  color: var(--quiet);
+}
+.lessons article {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: var(--gap-m);
+}
+.lessons h3 {
+  max-width: 11em;
+  font-size: clamp(2.2rem, 6.4vw, 6.4rem);
+  letter-spacing: var(--track-display);
+  line-height: 0.98;
+}
+.lessons article p {
+  max-width: 28rem;
+  font-size: var(--text-lead);
+}
+.lessons article + article {
+  width: fit-content;
+  margin: var(--gap-xl) 0 0 auto;
+}
+.note {
+  margin-top: var(--gap-l);
+  color: var(--quiet);
+}
+@media (max-width: 47.99rem) {
+  .problem p:nth-child(even) {
+    justify-self: start;
+  }
+  .lessons article + article {
+    margin-top: var(--gap-l);
+  }
+}

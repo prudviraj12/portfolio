@@ -23,7 +23,7 @@ function Connections({ skill, skills }: { skill: Skill; skills: Skill[] }) {
       (other) => other !== skill && (other.related.includes(skill.id) || skill.related.includes(other.id)),
     )
     .map((other) => other.name);
-  return names.length ? <p className={s.related}>Connected to {names.join(' · ')}</p> : null;
+  return names.length ? <p className={s.related}>Works with {names.join(', ')}.</p> : null;
 }
 function Description({
   skill,
@@ -40,7 +40,7 @@ function Description({
           .filter((slug) => projectNames[slug])
           .map((slug) => (
             <StageLink key={slug} href={'/projects/' + slug}>
-              {projectNames[slug]} ↗
+              {projectNames[slug]}
             </StageLink>
           ))}
       </div>
@@ -102,32 +102,37 @@ function Network({ clusters, projectNames }: SkillsPageProps) {
       const positions = new Map(
         nodes.map((node) => {
           const b = node.getBoundingClientRect();
-          return [node.dataset.node, { x: b.x + b.width / 2 - rect.x, y: b.y + b.height / 2 - rect.y }];
+          return [
+            node.dataset.node,
+            {
+              x: b.x + b.width / 2 - rect.x,
+              y: b.y + b.height / 2 - rect.y,
+              w: b.width / 2,
+              h: b.height / 2,
+            },
+          ];
         }),
       );
       base.querySelectorAll('path').forEach((path) => {
-        const a = positions.get(path.dataset.from),
-          b = positions.get(path.dataset.to);
-        if (!a || !b) return;
-        const x = (a.x + b.x) / 2;
+        const from = positions.get(path.dataset.from);
+        const to = positions.get(path.dataset.to);
+        if (!from || !to) return;
+        /* A thread begins at the edge of a word and never runs through its letters. */
+        const edge = (p: typeof from, q: typeof from) => {
+          const [dx, dy] = [q.x - p.x, q.y - p.y];
+          const reach = Math.min(
+            p.w / Math.max(Math.abs(dx), 1),
+            (p.h * 0.86) / Math.max(Math.abs(dy), 1),
+            0.5,
+          );
+          return { x: p.x + dx * reach, y: p.y + dy * reach };
+        };
+        const [a, b] = [edge(from, to), edge(to, from)];
+        /* A slack thread: it leaves both words sideways and sags a little in between. */
+        const sag = Math.min(90, Math.abs(a.x - b.x) * 0.16);
         path.setAttribute(
           'd',
-          'M' +
-            a.x +
-            ' ' +
-            a.y +
-            ' C' +
-            x +
-            ' ' +
-            (a.y - 50) +
-            ' ' +
-            x +
-            ' ' +
-            (b.y + 50) +
-            ' ' +
-            b.x +
-            ' ' +
-            b.y,
+          `M${a.x} ${a.y}C${(a.x * 2 + b.x) / 3} ${a.y + sag} ${(a.x + b.x * 2) / 3} ${b.y + sag} ${b.x} ${b.y}`,
         );
       });
       stageLoop.poke();
@@ -155,13 +160,19 @@ function Network({ clusters, projectNames }: SkillsPageProps) {
           ))}
         </svg>
         {clusters.map((group, i) => (
-          <section key={group.slug} className={s.cluster}>
+          <section
+            key={group.slug}
+            className={s.cluster}
+            data-place={i}
+            data-cluster={group.items.some(connected) ? 'lit' : ''}
+          >
             <StageMarker id={'cluster-' + i} className={s.center} />
             <h2>{group.name}</h2>
             {group.items.map((skill) => (
               <button
                 key={skill.id}
                 data-node={skill.id}
+                data-large={skill.id === 'python' ? 'most' : skill.emphasis || undefined}
                 data-linked={connected(skill)}
                 aria-pressed={active.id === skill.id}
                 onPointerEnter={() => highlight(skill.id)}
@@ -189,7 +200,6 @@ function Network({ clusters, projectNames }: SkillsPageProps) {
         ))}
       </div>
       <aside id="skill-detail" tabIndex={-1} ref={panel} className={s.panel} aria-live="polite">
-        <span className="label">{clusters.find((cluster) => cluster.items.includes(active))?.summary}</span>
         <h2>{active.name}</h2>
         <Description skill={active} projectNames={projectNames} />
         <Connections skill={active} skills={skills} />
@@ -197,7 +207,7 @@ function Network({ clusters, projectNames }: SkillsPageProps) {
           className={s.return}
           onClick={() => region.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus()}
         >
-          Back to graph ↑
+          Back to the graph
         </button>
       </aside>
     </div>
@@ -214,18 +224,13 @@ export function SkillsPage(props: SkillsPageProps) {
   return (
     <div className={s.skills}>
       <header ref={hero} className={s.hero}>
-        <div>
-          <h1>{copy.title}</h1>
-          <p>{copy.introduction}</p>
-        </div>
-        <StageAnchor id="skills" theme="skills" className={s.metal} />
+        <StageAnchor id="skills" theme="skills" ground={0.4} className={s.metal} />
+        <h1>{copy.title}</h1>
+        <p>{copy.introduction}</p>
       </header>
       {clusters.length > 0 ? (
         <section className={s.explore}>
           <div className={s.controls}>
-            <span className="label">
-              {clusters.length} clusters · {clusters.reduce((total, c) => total + c.items.length, 0)} skills
-            </span>
             <div className="glass">
               <button aria-pressed={graph} onClick={() => set(true)}>
                 Graph

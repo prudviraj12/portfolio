@@ -18,7 +18,10 @@ import { ScriptError } from './run';
  * rows into JSON and back by itself, so dates and numbers survive without this code knowing their types.
  */
 
-/** Rows that must not come back: a restored session would sign somebody in who has signed out since. */
+/**
+ * Rows that are neither saved nor restored: a backup should not hold keys to the dashboard, and a restored session
+ * would sign somebody in who has signed out since.
+ */
 const SHORT_LIVED = new Set(['rate_limit_bucket', 'session', 'verification']);
 const ROWS_PER_INSERT = 500;
 
@@ -101,8 +104,11 @@ export async function createBackup({ storage, assets, parent }: BackupOptions): 
     async (tx) => {
       const found: [string, Row[]][] = [];
       for (const table of TABLES) {
-        const rows = await tx.select({ row: sql<Row>`to_jsonb(${table})` }).from(table);
-        found.push([getTableName(table), rows.map(({ row }) => row)]);
+        const name = getTableName(table);
+        const rows = SHORT_LIVED.has(name)
+          ? []
+          : await tx.select({ row: sql<Row>`to_jsonb(${table})` }).from(table);
+        found.push([name, rows.map(({ row }) => row)]);
       }
       return found;
     },

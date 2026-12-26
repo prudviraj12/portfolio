@@ -8,6 +8,7 @@
 export const STUDIO_UNIFORMS = /* glsl */ `
 uniform vec3 uKey;        /* section light, linear colour */
 uniform vec3 uFill;       /* quiet second colour, linear */
+uniform vec3 uRoom;       /* colour of the walls, black in the usual dark studio */
 uniform float uKeyGain;   /* strength of the coloured panels */
 uniform vec2 uLightShift; /* slow drift and pointer parallax */
 `;
@@ -36,6 +37,7 @@ vec3 studio(vec3 d, float rough) {
   /* The room. Bright scrim overhead falling into a dark floor, with a soft horizon. */
   float up = smoothstep(-0.12 - rough, 0.95, d.y);
   vec3 col = mix(vec3(0.0050), vec3(0.150, 0.154, 0.162), up * up);
+  col += uRoom * (0.62 + 0.38 * d.y - 0.22 * d.z);
 
   /* Broad key wrap from the upper left. This is what models curved surfaces. */
   float wrap = max(dot(d, vec3(-0.5145, 0.5880, 0.6242)), 0.0);

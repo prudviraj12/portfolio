@@ -2,22 +2,47 @@
   position: relative;
   overflow-wrap: anywhere;
 }
+/* Laid out like the book itself: a title above, a left page, a right page, and the spine between them. */
 .cover:not([hidden]) {
-  display: grid;
-  align-items: center;
-  min-height: 100svh;
-  padding: calc(var(--header-height) + 1rem) var(--gutter) var(--dock-space);
+  display: block;
+  height: 100svh;
+  min-height: 34rem;
 }
-.info {
-  display: grid;
-  gap: 0.5rem;
-  width: 46%;
-  font-size: var(--text-lead);
+.info > * {
+  position: absolute;
+  z-index: 1;
 }
 .info h1 {
-  font-size: var(--text-hero);
-  letter-spacing: var(--track-hero);
-  margin-bottom: 0.6rem;
+  left: 0;
+  right: 0;
+  top: calc(var(--header-height) + 0.5svh);
+  font-size: min(20vw, 32svh);
+  font-weight: 600;
+  letter-spacing: -0.07em;
+  line-height: 0.86;
+  text-align: center;
+}
+.info > div:nth-of-type(1),
+.info > div:nth-of-type(2) {
+  bottom: calc(var(--dock-space) + 4svh);
+  width: min(23vw, 19rem);
+}
+.info > div:nth-of-type(1) {
+  left: var(--gutter);
+}
+.info > div:nth-of-type(2) {
+  right: var(--gutter);
+  text-align: right;
+}
+.info > .start {
+  left: 50%;
+  bottom: calc(var(--dock-space) + 1svh);
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  translate: -50% 0;
+  text-align: center;
+  white-space: nowrap;
 }
 .info h2 {
   font-size: var(--text-heading);
@@ -42,8 +67,9 @@
     color 0.25s;
 }
 .info button {
-  margin-top: 0.75rem;
-  justify-self: start;
+  background: var(--accent);
+  color: #001e14;
+  font-weight: 600;
 }
 .info button:hover,
 .controls button:hover,
@@ -53,11 +79,12 @@
 }
 .anchor {
   position: absolute;
-  top: 50%;
-  right: var(--gutter);
-  width: min(45vw, 75svh);
+  left: 50%;
+  top: 25svh;
+  width: min(52vw, 61svh);
   aspect-ratio: 1;
-  transform: translateY(-55%);
+  translate: -50% 0;
+  pointer-events: none;
 }
 .cover[hidden] + .anchor {
   opacity: 0;
@@ -130,9 +157,8 @@
 }
 .contents ol {
   margin-top: 2rem;
-  list-style: decimal-leading-zero inside;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
+  list-style: none;
+  font-size: 1rem;
 }
 .contents li {
   border-top: 1px solid #715c453d;
@@ -163,7 +189,7 @@
   color: #1e2a20;
 }
 .page span {
-  font: 500 0.75rem var(--font-mono);
+  font-size: 0.9375rem;
   color: #40564d;
 }
 .page h2 {
@@ -192,7 +218,8 @@
   justify-content: center;
   align-items: center;
   gap: clamp(0.65rem, 2.3vw, 2rem);
-  font: 500 0.87rem var(--font-mono);
+  font-weight: 520;
+  font-variant-numeric: tabular-nums;
 }
 .controls button {
   min-width: 8rem;
@@ -295,5 +322,38 @@
   .controls button {
     min-width: 0;
     padding: 0.65rem 1rem;
+  }
+}
+
+/* On a phone the two pages stand below the book. */
+@media (max-width: 47.99rem) {
+  .cover:not([hidden]) {
+    min-height: 38rem;
+  }
+  .cover .info h1 {
+    top: calc(var(--header-height) + 1svh);
+    font-size: 23.5vw;
+  }
+  .cover + .anchor {
+    left: 50%;
+    right: auto;
+    top: calc(var(--header-height) + 15svh);
+    width: min(92vw, 44svh);
+    translate: -50% 0;
+    transform: none;
+  }
+  .cover .info > div:nth-of-type(1),
+  .cover .info > div:nth-of-type(2) {
+    bottom: calc(var(--dock-space) + 7.25rem);
+    width: calc(50vw - var(--gutter) - 0.5rem);
+    text-align: left;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+  .cover .info > div:nth-of-type(2) {
+    right: 0;
+  }
+  .cover .info h2 {
+    font-size: 1.2rem;
   }
 }

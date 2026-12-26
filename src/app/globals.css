@@ -153,6 +153,8 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     scrollbar-color: #3a3a3f transparent;
+    /* Whatever receives focus must not come to rest under the dock. */
+    scroll-padding-block: 1.5rem var(--dock-space);
     transition: background-color var(--slow) linear;
   }
 
@@ -290,10 +292,8 @@
   }
 
   .label {
-    font-family: var(--font-mono);
-    font-size: var(--text-label);
+    font-size: 0.9375rem;
     line-height: 1.4;
-    letter-spacing: var(--track-label);
     color: var(--quiet);
     font-weight: 450;
   }

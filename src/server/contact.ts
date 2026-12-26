@@ -1,24 +1,45 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
-import { and, eq, gte, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { StorageAbsentError } from './content/errors';
 import { getDb, schema } from './db';
 import { env } from './env';
 import { AppError } from './http';
-const field = z
-  .string()
-  .trim()
-  .min(1)
-  .max(100)
-  .regex(/^[^\r\n]+$/);
+/* The contact page shows these messages to visitors as they are. */
+const line = (what: string) =>
+  z
+    .string(`Enter ${what}.`)
+    .trim()
+    .min(1, `Enter ${what}.`)
+    .max(100, `Use at most 100 characters for ${what}.`)
+    .regex(/^[^\r\n]*$/, `Write ${what} on one line.`);
 export const letter = z.object({
-  name: field,
-  email: z.email().max(254),
-  purpose: field,
-  body: z.string().trim().min(5).max(4000),
-  website: z.literal(''),
-  key: z.uuid(),
+  name: line('your name'),
+  email: z.email('Enter a complete email address.').max(254, 'This email address is too long.'),
+  purpose: line('the purpose'),
+  body: z
+    .string('Write a message.')
+    .trim()
+    .min(5, 'Write a message with at least 5 characters.')
+    .max(4000, 'Use at most 4,000 characters for the message.'),
+  website: z.literal('', 'Leave the website field empty.'),
+  key: z.uuid('Reload the page, then send your message again.'),
 });
+
+/** For the inbox, newest first. The limit keeps a flooded inbox usable, and `more` says that it was reached. */
+export async function listMessages(limit = 500) {
+  const db = await getDb();
+  if (!db) throw new StorageAbsentError();
+  const { id, name, email, purpose, body, status, delivery, createdAt } = schema.message;
+  const messages = await db
+    .select({ id, name, email, purpose, body, status, delivery, createdAt })
+    .from(schema.message)
+    .orderBy(desc(createdAt))
+    .limit(limit + 1);
+  return { messages: messages.slice(0, limit), more: messages.length > limit };
+}
+
 export async function submitMessage({ name, email, purpose, body, key }: z.infer<typeof letter>) {
   const db = await getDb();
   if (!db) throw new AppError(503, 'offline', 'Inbox unavailable. Please use the email link.');

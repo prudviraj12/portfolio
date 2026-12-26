@@ -124,13 +124,13 @@ export function Menu({ open, onClose, contact }: { open: boolean; onClose: () =>
             </h2>
             <button
               type="button"
-              className={styles.close}
+              className={styles.ask}
               onClick={() => {
                 dialog.current?.close();
                 window.dispatchEvent(new Event('pr:ask'));
               }}
             >
-              Ask about Prudvi ?
+              Ask about Prudvi
             </button>
             <Switch
               label="Sound"

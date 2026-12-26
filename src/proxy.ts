@@ -47,15 +47,14 @@ export function proxy(request: NextRequest): NextResponse {
   return response;
 }
 
+/* offline.html has no scripts, and its inline style would be blocked: the stored copy cannot get a new nonce. */
 export const config = {
   matcher: [
     {
       source:
-        '/((?!api|_next/static|_next/image|media|icons|favicon.ico|sw.js|robots.txt|sitemap.xml|manifest.webmanifest).*)',
-      missing: [
-        { type: 'header', key: 'next-router-prefetch' },
-        { type: 'header', key: 'purpose', value: 'prefetch' },
-      ],
+        '/((?!api/|_next/static|_next/image|media/|icons/|favicon.ico|sw.js|offline.html|robots.txt|sitemap.xml|manifest.webmanifest).*)',
+      /* Only the router's own data requests. A document that a browser loads ahead of time needs its policy too. */
+      missing: [{ type: 'header', key: 'next-router-prefetch' }],
     },
   ],
 };

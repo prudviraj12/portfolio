@@ -3,7 +3,7 @@ import { unstable_rethrow } from 'next/navigation';
 import type { NextRequest } from 'next/server';
 import { checkSession, type Owner } from '../auth/session';
 import { authStatus, describeMissing } from '../auth/status';
-import { describeFailure, isConnectionError } from '../db/errors';
+import { describeFailure, errorCode, isConnectionError } from '../db/errors';
 import { AppError } from './errors';
 import { assertSameOrigin } from './origin';
 import { problem } from './responses';
@@ -30,9 +30,15 @@ type Route<P> = (request: NextRequest, context: RouteContext<P>) => Promise<Resp
 
 const PRIVATE = 'private, no-store';
 
+/** PostgreSQL keeps no NUL characters, neither in text (22021) nor in JSON (22P05). */
+const UNSTORABLE_TEXT = new Set<string | null>(['22021', '22P05']);
+
 function toProblem(error: unknown, request: Request): Response {
   if (error instanceof AppError) {
     return problem(error.status, error.code, error.message, error.fields, error.headers);
+  }
+  if (UNSTORABLE_TEXT.has(errorCode(error))) {
+    return problem(422, 'invalid', 'The text contains a character that cannot be saved. Type it again.');
   }
   console.error(`[api] ${request.method} ${new URL(request.url).pathname} failed: ${describeFailure(error)}`);
   if (isConnectionError(error)) {

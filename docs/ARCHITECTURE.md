@@ -57,6 +57,8 @@ the database. It returns published content, or drafts when the signed-in owner h
 
 `next build` never opens the database. One Drizzle schema and one migration folder serve both drivers.
 
+Link previews are drawn by `@/server/preview` for the home page and every project.
+
 Tables: Better Auth's `user`, `session`, `account`, `verification`; `content_entry`, `asset`, `message`,
 `rate_limit_bucket`, `external_stat`, `analytics_daily`.
 
@@ -80,10 +82,9 @@ Other code may import only what is listed here.
 | `@/server/http`               | `adminRoute()`, `publicRoute()`, `json()`, `problem()`, `readJson()`, `assertSameOrigin()`, `clientKey()` |
 | `@/server/rate-limit`         | `consume({ key, limit, windowSeconds })`                                                                  |
 | `@/server/assets`             | upload validation, storage adapter, published-file lookup                                                 |
-| `@/server/contact`            | `submitMessage()`, `contactCapabilities()`, inbox queries                                                 |
-| `@/server/stats`              | `getGithubStats()`, `getLeetcodeStats()`, refresh and import                                              |
-| `@/server/assistant`          | `answerLocally()`, `answerWithModel()`, `assistantCapabilities()`                                         |
-| `@/server/analytics`          | `recordView()`, `analyticsSummary()`                                                                      |
+| `@/server/contact`            | `submitMessage()`, `listMessages()`, the `letter` schema                                                  |
+| `@/server/stats`              | `readStats()`, `saveStats()`                                                                              |
+| `@/server/assistant`          | `answerLocally()`, `answerWithModel()`                                                                    |
 
 ### HTTP rules
 
@@ -123,21 +124,24 @@ scene, `simulation.ts` for rules that can be tested without a browser. What a pa
 
 The canvas is fixed behind the page. HTML is always in front of it. The page says where things are, the scene draws there.
 
-| Need                                   | Use                                                                                                                        |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| The metal belongs here                 | `<StageAnchor id theme shape? scale? rotation? ground? priority? hidden? poster? className />`. Changing `shape` morphs it |
-| A scene draws here, without the metal  | `<StageMarker id className />`                                                                                             |
-| Read a place in a scene                | `placeOf(id)`, `readRect(element)`, `useAnchoredGroup(id, group, { fit, scale })`                                          |
-| Scroll position of a region, 0 to 1    | Page: `useScrollProgress(name, ref, { start, end, onChange })`. Scene: `getProgress(name)`                                 |
-| Code on every rendered frame           | `useStageFrame(({ time, dt, width, height, unitsPerPixel }) => …)`                                                         |
-| Keep rendering, or render for a moment | `useContinuous(reason, on)`, `stageLoop.poke(ms)`                                                                          |
-| Compile before drawing                 | `useCompiled(root, version?)`. Keep the object invisible until the flag is true                                            |
-| A detailed object replaces the metal   | `useTakeover({ shape, ready, wanted, how })` in `src/stage/takeover.ts`                                                    |
-| The metal dissolves with scrolling     | `stage.dissolve = () => 0..1`, and `PEEL_GLSL` to know when each point opens                                               |
-| Particles that start on a form         | `useForm(shape)` and `SURFACE_GLSL`. Example: `src/scenes/achievements`                                                    |
-| A heartbeat or other swelling          | `stage.pulse = (time) => amount`. Clear it when the scene unmounts                                                         |
-| Metal for ordinary meshes              | `createChromeMaterial({ tint, rough, brushed, dome, mask, glow, doubleSide, transparent })`                                |
-| Opaque page areas                      | `data-stage-cover`, or `data-stage-cover="light"` on light ones, so the canvas rests and the dock stays readable           |
+| Need                                      | Use                                                                                                                        |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| The metal belongs here                    | `<StageAnchor id theme shape? scale? rotation? ground? priority? hidden? poster? className />`. Changing `shape` morphs it |
+| A scene draws here, without the metal     | `<StageMarker id className />`                                                                                             |
+| Read a place in a scene                   | `placeOf(id)`, `readRect(element)`, `useAnchoredGroup(id, group, { fit, scale })`                                          |
+| Scroll position of a region, 0 to 1       | Page: `useScrollProgress(name, ref, { start, end, onChange })`. Scene: `getProgress(name)`                                 |
+| Code on every rendered frame              | `useStageFrame(({ time, dt, width, height, unitsPerPixel }) => …)`                                                         |
+| Keep rendering, or render for a moment    | `useContinuous(reason, on)`, `stageLoop.poke(ms)`                                                                          |
+| Compile before drawing                    | `useCompiled(root, version?)`. Keep the object invisible until the flag is true                                            |
+| A detailed object replaces the metal      | `useTakeover({ shape, ready, wanted, how })` in `src/stage/takeover.ts`                                                    |
+| The metal dissolves with scrolling        | `stage.dissolve = () => 0..1`, and `PEEL_GLSL` to know when each point opens                                               |
+| Particles that start on a form            | `useForm(shape)` and `SURFACE_GLSL`. Example: `src/scenes/achievements`                                                    |
+| A heartbeat or other swelling             | `stage.pulse = (time) => amount`. Clear it when the scene unmounts                                                         |
+| Metal for ordinary meshes                 | `createChromeMaterial({ tint, rough, brushed, dome, mask, glow, doubleSide, transparent })`                                |
+| The metal is a tool here, not a sculpture | `<StageAnchor steady />`: no idle motion and no lean towards the pointer. Example: the scanner bar in Ledgerly             |
+| The page has a bright background          | `room` in `themes.ts` colours the walls of the studio, `quiet` replaces the grey that would be too weak on it              |
+| The scene draws what the page says        | Read the words and their places from the DOM. Example: `src/scenes/ledgerly/paper.ts` prints the receipt of the page       |
+| Opaque page areas                         | `data-stage-cover`, or `data-stage-cover="light"` on light ones, so the canvas rests and the dock stays readable           |
 
 The plane `z = 0` matches CSS pixels exactly (`unitsPerPixel`). Scenes that mount before the metal exists must not assume
 `stage.director`. Everything a scene creates is disposed when it unmounts, and creating it twice must work, because
@@ -171,7 +175,7 @@ compile through `useCompiled`. A shader that takes longer than a second to compi
 
 ### Pictures
 
-`node scripts/posters/render.mjs` renders posters, link preview images and app icons from the live metal. Run it after
+`node scripts/posters/render.mjs` renders posters and app icons from the live metal. Run it after
 changing a form or a light. Every other picture has its source or generator in `scripts` and an entry on `/credits`.
 
 ## Security headers

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useRef, useState } from 'react';
 import type { Education, SiteCopy } from '@/content/schema';
@@ -31,7 +31,7 @@ function Graduation({ education }: { education: Education }) {
   const remaining = date && today ? daysBetween(today, date) : null;
   return (
     <p>
-      Expected graduation · {date ? formatDateRange(date) : education.endYear}
+      Expected graduation: {date ? formatDateRange(date) : education.endYear}
       {remaining !== null && remaining >= 0 ? (
         <strong>
           {remaining === 0 ? 'Today' : remaining + (remaining === 1 ? ' day left' : ' days left')}
@@ -54,7 +54,7 @@ function Page({ chapter, projectNames }: { chapter: Chapter; projectNames: Recor
           <h3>{topic.name}</h3>
           <p>{topic.note}</p>
           {topic.project && projectNames[topic.project] ? (
-            <StageLink href={'/projects/' + topic.project}>{projectNames[topic.project]} ↗</StageLink>
+            <StageLink href={'/projects/' + topic.project}>{projectNames[topic.project]}</StageLink>
           ) : null}
         </section>
       ))}
@@ -154,20 +154,27 @@ export function EducationPage({ education: e, copy, projectNames }: EducationPag
     >
       <header className={s.cover} hidden={!!current}>
         <div className={s.info}>
-          <p className="label">
-            {e.startYear} – {e.endYear} / {e.degree}
-          </p>
           <h1>{copy.title}</h1>
-          <h2>{e.institution}</h2>
-          <p>{e.branch}</p>
-          <p>
-            {e.year} · {e.semester}
-          </p>
-          <Graduation education={e} />
-          <p>{copy.introduction}</p>
-          <button ref={button} onClick={() => turn(0)}>
-            {closed ? 'Read again' : 'Open book'} <span aria-hidden>↗</span>
-          </button>
+          <div>
+            <h2>{e.institution}</h2>
+            <p>
+              {e.degree}, {e.branch}
+            </p>
+            <p>
+              {e.startYear} to {e.endYear}
+            </p>
+          </div>
+          <div>
+            <h2>{e.year}</h2>
+            <p>{e.semester}</p>
+            <Graduation education={e} />
+          </div>
+          <div className={s.start}>
+            <button ref={button} onClick={() => turn(0)}>
+              {closed ? 'Read again' : 'Open the book'}
+            </button>
+            <p>{copy.introduction}</p>
+          </div>
         </div>
       </header>
       <StageAnchor
@@ -198,7 +205,7 @@ export function EducationPage({ education: e, copy, projectNames }: EducationPag
               <div className={s.title}>{copy.title}</div>
               <p>{e.institution}</p>
               <p>
-                {e.degree} · {e.branch}
+                {e.degree}, {e.branch}
               </p>
               <ol>
                 {e.chapters.map((chapter, i) => (
@@ -212,7 +219,7 @@ export function EducationPage({ education: e, copy, projectNames }: EducationPag
             </div>
             <article className={s.page} aria-live="polite">
               <span>
-                {e.year} · {e.semester}
+                {e.year}, {e.semester.toLowerCase()}
               </span>
               <Page chapter={current} projectNames={projectNames} />
               {last ? <Graduation education={e} /> : null}
@@ -222,7 +229,7 @@ export function EducationPage({ education: e, copy, projectNames }: EducationPag
           <nav aria-label="Book pages" className={s.controls}>
             <button onClick={() => turn(index - 1)}>{index === 0 ? 'Cover' : 'Previous'}</button>
             <output>
-              {index + 1} / {e.chapters.length}
+              {index + 1} of {e.chapters.length}
             </output>
             <button onClick={() => turn(index + 1)}>{last ? 'Close book' : 'Next'}</button>
           </nav>

@@ -217,6 +217,15 @@ describe('collections', () => {
     expect(row?.deletedAt).toBeInstanceOf(Date);
   });
 
+  it('really removes the text of a deleted entry, because the dashboard promises it', async () => {
+    await saveDraft('project', slug, { ...firstProject, headline: 'Something private' }, 1);
+    await deleteEntry('project', slug, slug);
+    const rows = await database.db.select().from(contentEntry).where(eq(contentEntry.slug, slug));
+    expect(rows).toHaveLength(1);
+    expect(JSON.stringify(rows)).not.toContain('Something private');
+    expect(JSON.stringify(rows)).not.toContain(firstProject.summary);
+  });
+
   it('can use the address of a deleted entry again, starting unpublished', async () => {
     await deleteEntry('project', slug, slug);
     const { entry } = await createEntry('project', edited);

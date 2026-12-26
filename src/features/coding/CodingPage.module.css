@@ -1,0 +1,165 @@
+.page {
+  position: relative;
+}
+/* The sign hangs over the empty lot. The town will stand where the title is. */
+.hero {
+  position: relative;
+  display: grid;
+  align-content: end;
+  height: 100svh;
+  padding: 0 var(--gutter) calc(var(--dock-space) + 2svh);
+}
+.sign {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--header-height) + 1svh);
+  width: min(76vw, 56svh);
+  height: min(76vw, 56svh);
+  translate: -50% 0;
+  pointer-events: none;
+}
+.hero h1 {
+  position: relative;
+  font-size: min(23vw, 38svh);
+  font-weight: 600;
+  letter-spacing: -0.075em;
+  line-height: 0.76;
+  margin-left: -0.05em;
+}
+.hero p {
+  position: absolute;
+  right: var(--gutter);
+  bottom: calc(var(--dock-space) + 2svh);
+  width: min(26vw, 21rem);
+  font-size: var(--text-lead);
+}
+
+.github {
+  padding: 0 var(--gutter);
+}
+.facts {
+  display: grid;
+  gap: 1rem;
+  margin-top: var(--gap-l);
+}
+.numbers {
+  max-width: 18em;
+  font-size: clamp(1.7rem, 4.6vw, 4.8rem);
+  font-weight: 540;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.origin {
+  max-width: 44rem;
+  color: var(--quiet);
+}
+.languages {
+  margin-top: var(--gap-xl);
+}
+.languages h3 {
+  color: var(--quiet);
+  font-size: var(--text-lead);
+  font-weight: 450;
+  letter-spacing: 0;
+}
+/* The size of a word is its share. The number stands beside it. */
+.languages ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.7em;
+  margin: 1rem 0 1.25rem;
+  font-size: clamp(2.6rem, 9vw, 9.5rem);
+  letter-spacing: -0.055em;
+  line-height: 1.02;
+}
+.languages li {
+  font-size: calc(var(--share) * 1em);
+  font-weight: 560;
+}
+.languages small {
+  color: #7ee6f5;
+  font-size: max(0.24em, 1rem);
+  font-weight: 560;
+  letter-spacing: 0;
+  vertical-align: 1.1em;
+}
+.languages p {
+  color: var(--quiet);
+}
+.profile {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 1rem;
+  font-size: var(--text-lead);
+  font-weight: 560;
+  text-decoration: underline;
+  text-decoration-color: #46e2f7;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+.leetcode {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr);
+  gap: var(--gap-m) var(--gap-l);
+  padding: var(--gap-xl) var(--gutter) 0;
+}
+.leetcode h2,
+.shell h2 {
+  font-size: var(--text-display);
+  letter-spacing: var(--track-display);
+  line-height: 0.96;
+}
+.leetcode .numbers {
+  max-width: 21em;
+  font-size: var(--text-title);
+}
+.levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+  margin-block: 1.5rem;
+}
+.levels dt {
+  color: var(--quiet);
+}
+.levels dd {
+  font-size: var(--text-heading);
+  font-weight: 560;
+}
+
+.shell {
+  padding: var(--gap-xl) var(--gutter) calc(var(--dock-space) + var(--gap-l));
+}
+.shell > p {
+  margin-top: 1rem;
+  font-size: var(--text-lead);
+}
+
+@media (min-width: 48rem) and (max-width: 74.99rem) {
+  .hero h1 {
+    font-size: 20vw;
+  }
+}
+@media (max-width: 47.99rem) {
+  .hero h1 {
+    font-size: 29vw;
+    margin-bottom: 6.5rem;
+  }
+  .hero p {
+    left: var(--gutter);
+    width: auto;
+    bottom: calc(var(--dock-space) + 1rem);
+  }
+  .sign {
+    top: calc(var(--header-height) + 5svh);
+    width: min(84vw, 44svh);
+    height: min(84vw, 44svh);
+  }
+  .leetcode {
+    grid-template-columns: 1fr;
+  }
+}

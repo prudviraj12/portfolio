@@ -14,6 +14,8 @@ export interface AnchorOptions {
   priority?: number;
   /** Hide the metal here because a detailed mesh has taken over. Read every frame. */
   hidden?: () => boolean;
+  /** No idle motion and no lean towards the pointer, for forms that are used as a tool. */
+  steady?: boolean;
   /** Strength of the shadow and reflection on the floor, 0 to 1. Defaults to 1. */
   ground?: number;
 }

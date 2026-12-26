@@ -103,6 +103,8 @@ export class MetalDirector {
   private readonly fillTarget = this.fill.clone();
   private readonly tintTarget = this.tint.clone();
 
+  /** 1 while the form may sway and lean, 0 where the page uses it as a tool. */
+  private loose = 1;
   /** Distance from the anchor. Decays to zero, so scrolling is followed exactly. */
   private readonly offsetX = new Spring(0, 9.5);
   private readonly offsetY = new Spring(0, 9.5);
@@ -476,8 +478,10 @@ export class MetalDirector {
         idleY = this.spin + Math.sin(time * idle.speed) * idle.amount;
       }
     }
-    const leanX = this.calm ? 0 : pointer.y * -0.14;
-    const leanY = this.calm ? 0 : pointer.x * 0.24;
+    this.loose = damp(this.loose, active?.anchor.steady ? 0 : 1, 6, dt);
+    idleY *= this.loose;
+    const leanX = this.calm ? 0 : pointer.y * -0.14 * this.loose;
+    const leanY = this.calm ? 0 : pointer.x * 0.24 * this.loose;
     this.tiltX.step(pose[0] + leanX, dt);
     this.tiltY.step(pose[1] + leanY, dt);
     this.tiltZ.step(pose[2], dt);

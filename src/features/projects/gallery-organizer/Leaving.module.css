@@ -1,0 +1,77 @@
+/*
+ * The phone has its final size from the start and is scaled up so far that its screen covers the window.
+ * Scrolling only takes that scale away, which is cheap and works backwards.
+ */
+.leaving {
+  --out: 0;
+  --tall: min(74svh, 40rem);
+  --wide: calc(var(--tall) * 0.49);
+  position: relative;
+  height: calc(100svh + 90vh);
+  margin-top: -30svh;
+  background: linear-gradient(#efeafb 0 50svh, transparent 50svh);
+}
+.pin {
+  position: sticky;
+  top: 0;
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  padding-bottom: calc(var(--dock-space) * 0.5);
+  overflow: clip;
+}
+.phone {
+  /* Enough to cover any window, whatever its proportions. */
+  --cover: calc(1 + (1 - var(--out)) * (1 - var(--out)) * 9);
+  width: var(--wide);
+  height: var(--tall);
+  padding: calc(var(--wide) * 0.026);
+  border-radius: calc(var(--wide) * 0.155);
+  background: #0c0914;
+  box-shadow:
+    inset 0 0 0 1.5px #cfc5e8,
+    inset 0 0 0 3px #4a4260,
+    0 0 120px rgb(91 70 168 / 0.45);
+  transform: scale(var(--cover));
+}
+.screen {
+  display: grid;
+  align-content: center;
+  gap: 1.4rem;
+  height: 100%;
+  padding: 1.5rem 0.9rem;
+  border-radius: calc(var(--wide) * 0.13);
+  background: #efeafb;
+  color: #1b1430;
+}
+.screen p {
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+.screen > div {
+  opacity: clamp(0, calc((var(--out) - 0.12) * 4), 1);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: 0.5rem;
+}
+.grid img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+}
+:global(html[data-motion='reduced']) .leaving {
+  --out: 1;
+  height: auto;
+  margin-top: 0;
+  background: none;
+}
+:global(html[data-motion='reduced']) .pin {
+  position: relative;
+  height: auto;
+  padding-block: var(--gap-l);
+}

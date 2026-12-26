@@ -19,8 +19,14 @@ export default function Credits() {
       <h2>Earth and gallery</h2>
       <p>
         Land boundaries from Natural Earth via{' '}
-        <a href="https://github.com/topojson/world-atlas">World Atlas</a>. Sample document lettering uses
-        Kalam, Patrick Hand, Caveat and STIX Two Text under SIL Open Font License 1.1.
+        <a href="https://github.com/topojson/world-atlas">World Atlas</a>. The lettering on sample documents
+        uses Kalam, Patrick Hand, Caveat and STIX Two Text under SIL Open Font License 1.1.
+      </p>
+      <h2>Software</h2>
+      <p>
+        Built with Next.js, React, Three.js, React Three Fiber, Zustand, Zod, Better Auth and node-postgres
+        (MIT), Drizzle ORM, PGlite and sharp (Apache 2.0), Nodemailer (MIT-0) and GSAP (standard no-charge
+        licence).
       </p>
       <h2>Typefaces</h2>
       <ul>
