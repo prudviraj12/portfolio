@@ -13,9 +13,25 @@ import { Silhouette } from '../Silhouette';
 import styles from './Menu.module.css';
 import { SECTIONS, sectionOf } from './sections';
 
-function Switch({ label, detail, checked, onChange }: { label: string; detail: string; checked: boolean; onChange: (on: boolean) => void }) {
+function Switch({
+  label,
+  detail,
+  checked,
+  onChange,
+}: {
+  label: string;
+  detail: string;
+  checked: boolean;
+  onChange: (on: boolean) => void;
+}) {
   return (
-    <button type="button" role="switch" aria-checked={checked} className={styles.switch} onClick={() => onChange(!checked)}>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      className={styles.switch}
+      onClick={() => onChange(!checked)}
+    >
       <span>
         <span className={styles.switchLabel}>{label}</span>
         <span className={styles.switchDetail}>{detail}</span>
@@ -106,7 +122,22 @@ export function Menu({ open, onClose, contact }: { open: boolean; onClose: () =>
             <h2 id="menu-settings" className="label">
               Settings
             </h2>
-            <Switch label="Sound" detail={sound.on ? 'On' : 'Off'} checked={sound.on} onChange={sound.toggle} />
+            <button
+              type="button"
+              className={styles.close}
+              onClick={() => {
+                dialog.current?.close();
+                window.dispatchEvent(new Event('pr:ask'));
+              }}
+            >
+              Ask about Prudvi ?
+            </button>
+            <Switch
+              label="Sound"
+              detail={sound.on ? 'On' : 'Off'}
+              checked={sound.on}
+              onChange={sound.toggle}
+            />
             <Switch
               label="Motion"
               detail={reduced ? 'Reduced' : 'Full'}
@@ -115,7 +146,13 @@ export function Menu({ open, onClose, contact }: { open: boolean; onClose: () =>
             />
             <Switch
               label="Live 3D"
-              detail={staticReason === 'no-webgl' ? 'Not available on this device' : preferences.scenes === 'on' ? 'On' : 'Still images'}
+              detail={
+                staticReason === 'no-webgl'
+                  ? 'Not available on this device'
+                  : preferences.scenes === 'on'
+                    ? 'On'
+                    : 'Still images'
+              }
               checked={preferences.scenes === 'on' && staticReason !== 'no-webgl'}
               onChange={(on) => {
                 setPreference('scenes', on ? 'on' : 'off');

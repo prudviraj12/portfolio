@@ -25,12 +25,21 @@ const LAST_STEP = 3;
 const STEP_AT = [420, 1050, 1700];
 const levels = [1, 2, 3, 4, 5] as const;
 
-const reading: Record<VitalKey, { label: string; unit: string; show: (patient: Patient) => string | null }> = {
-  oxygen: { label: 'Oxygen', unit: '%', show: ({ vitals }) => vitals.oxygen?.toString() ?? null },
-  pulse: { label: 'Pulse', unit: 'per min', show: ({ vitals }) => vitals.pulse?.toString() ?? null },
-  pressure: { label: 'Blood pressure', unit: 'mmHg', show: ({ vitals }) => vitals.pressure?.join('/') ?? null },
-  temperature: { label: 'Temperature', unit: '°C', show: ({ vitals }) => vitals.temperature?.toFixed(1) ?? null },
-};
+const reading: Record<VitalKey, { label: string; unit: string; show: (patient: Patient) => string | null }> =
+  {
+    oxygen: { label: 'Oxygen', unit: '%', show: ({ vitals }) => vitals.oxygen?.toString() ?? null },
+    pulse: { label: 'Pulse', unit: 'per min', show: ({ vitals }) => vitals.pulse?.toString() ?? null },
+    pressure: {
+      label: 'Blood pressure',
+      unit: 'mmHg',
+      show: ({ vitals }) => vitals.pressure?.join('/') ?? null,
+    },
+    temperature: {
+      label: 'Temperature',
+      unit: '°C',
+      show: ({ vitals }) => vitals.temperature?.toFixed(1) ?? null,
+    },
+  };
 
 export function LevelMark({ level, children }: { level: Level; children?: ReactNode }) {
   return (
@@ -69,7 +78,15 @@ function Trace({ result, step, run }: { result: Assessment; step: number; run: s
   const path = useMemo(() => traceFor(result.by), [result.by]);
   return (
     <div className={styles.trace}>
-      <svg key={run} viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-by={result.by} data-running={step < LAST_STEP || undefined}>
+      <svg
+        key={run}
+        viewBox="0 0 1000 120"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        focusable="false"
+        data-by={result.by}
+        data-running={step < LAST_STEP || undefined}
+      >
         <path d={path.drawn} />
         {path.skipped ? <path d={path.skipped} className={styles.skipped} /> : null}
       </svg>
@@ -118,7 +135,10 @@ function Intake({ patient, findings, checked }: { patient: Patient; findings: Fi
               : contradicts
                 ? 'Contradicts itself, not used'
                 : finding
-                  ? finding.text.replace(/^(Oxygen saturation|Pulse|Systolic pressure|Temperature)( of)? /, '')
+                  ? finding.text.replace(
+                      /^(Oxygen saturation|Pulse|Systolic pressure|Temperature)( of)? /,
+                      '',
+                    )
                   : 'No limit crossed';
           const state = value === null || contradicts ? 'missing' : finding ? 'alert' : 'fine';
           return (
@@ -175,7 +195,13 @@ function ChangeForm({
         <div className={styles.levels}>
           {levels.map((value) => (
             <label key={value} data-level={value}>
-              <input type="radio" name={`${id}-level`} value={value} checked={level === value} onChange={() => setLevel(value)} />
+              <input
+                type="radio"
+                name={`${id}-level`}
+                value={value}
+                checked={level === value}
+                onChange={() => setLevel(value)}
+              />
               <b>{value}</b>
               <span>{LEVELS[value]}</span>
             </label>
@@ -197,7 +223,12 @@ function ChangeForm({
         <legend>Reason</legend>
         {REASONS.map((text) => (
           <label key={text}>
-            <input type="radio" name={`${id}-reason`} checked={reason === text} onChange={() => setReason(text)} />
+            <input
+              type="radio"
+              name={`${id}-reason`}
+              checked={reason === text}
+              onChange={() => setReason(text)}
+            />
             <span>{text}</span>
           </label>
         ))}
@@ -224,14 +255,24 @@ function Queue({ decisions }: { decisions: Decision[] }) {
   return (
     <section className={styles.queue} aria-labelledby="desk-queue">
       <h3 id="desk-queue">The queue</h3>
-      {queue.length === 0 ? <p className={styles.empty}>Empty. It fills as you decide, most urgent first.</p> : null}
+      {queue.length === 0 ? (
+        <p className={styles.empty}>Empty. It fills as you decide, most urgent first.</p>
+      ) : null}
       {/* One element per patient that keeps its identity, so a change of place is a movement. */}
       <ol style={{ '--count': queue.length } as React.CSSProperties}>
         {queue
-          .map((decision, place) => ({ decision, place, patient: PATIENTS.find((item) => item.id === decision.patient)! }))
+          .map((decision, place) => ({
+            decision,
+            place,
+            patient: PATIENTS.find((item) => item.id === decision.patient)!,
+          }))
           .sort((a, b) => a.patient.id.localeCompare(b.patient.id))
           .map(({ decision, place, patient }) => (
-            <li key={patient.id} data-level={decision.level} style={{ '--place': place } as React.CSSProperties}>
+            <li
+              key={patient.id}
+              data-level={decision.level}
+              style={{ '--place': place } as React.CSSProperties}
+            >
               <i aria-hidden="true">{place + 1}</i>
               <strong>
                 <span className="visually-hidden">Place {place + 1}: </span>
@@ -262,7 +303,9 @@ export function Desk({ demo }: { demo: Project['demo'] }) {
   const patient = PATIENTS.find((item) => item.id === currentId)!;
   const result = useMemo(() => assess(patient), [patient]);
   const decision = decisions.find((item) => item.patient === patient.id);
-  const next = PATIENTS.find((item) => item.id !== patient.id && !decisions.some((made) => made.patient === item.id));
+  const next = PATIENTS.find(
+    (item) => item.id !== patient.id && !decisions.some((made) => made.patient === item.id),
+  );
   const finished = decisions.length === PATIENTS.length;
   const ready = step >= LAST_STEP;
 
@@ -331,12 +374,19 @@ export function Desk({ demo }: { demo: Project['demo'] }) {
             const made = decisions.find((entry) => entry.patient === item.id);
             return (
               <label key={item.id}>
-                <input type="radio" name={name} checked={item.id === currentId} onChange={() => open(item.id)} />
+                <input
+                  type="radio"
+                  name={name}
+                  checked={item.id === currentId}
+                  onChange={() => open(item.id)}
+                />
                 <span className={styles.who}>
                   <strong>{item.name}</strong>
                   <span>{item.arrival}</span>
                 </span>
-                <span className={styles.status}>{made ? `Level ${made.level}, ${made.reason ? 'changed' : 'confirmed'}` : 'Not reviewed'}</span>
+                <span className={styles.status}>
+                  {made ? `Level ${made.level}, ${made.reason ? 'changed' : 'confirmed'}` : 'Not reviewed'}
+                </span>
               </label>
             );
           })}
@@ -358,13 +408,21 @@ export function Desk({ demo }: { demo: Project['demo'] }) {
                   <p>{decision.reason ? `Changed. ${decision.reason}.` : 'Confirmed as suggested.'}</p>
                   {finished ? (
                     <p className={styles.closing}>
-                      All three are decided. {PATIENTS.find((item) => item.id === orderQueue(decisions)[0]!.patient)!.name} is seen first
-                      {orderQueue(decisions)[0]!.patient === 'suresh' ? ', although Suresh arrived last' : ''}.
+                      All three are decided.{' '}
+                      {PATIENTS.find((item) => item.id === orderQueue(decisions)[0]!.patient)!.name} is seen
+                      first
+                      {orderQueue(decisions)[0]!.patient === 'suresh' ? ', although Suresh arrived last' : ''}
+                      .
                     </p>
                   ) : null}
                   <div className={styles.actions}>
                     {next ? (
-                      <button ref={after} type="button" className={styles.primary} onClick={() => open(next.id)}>
+                      <button
+                        ref={after}
+                        type="button"
+                        className={styles.primary}
+                        onClick={() => open(next.id)}
+                      >
                         Next: {next.name}
                       </button>
                     ) : (
@@ -391,16 +449,32 @@ export function Desk({ demo }: { demo: Project['demo'] }) {
                   ) : result.by === 'model' ? (
                     <p>No rule was triggered, so the model rated the visit. It found no warning signs.</p>
                   ) : (
-                    <p>The complaint says little, two readings are missing and one contradicts itself. The system does not guess. You decide.</p>
+                    <p>
+                      The complaint says little, two readings are missing and one contradicts itself. The
+                      system does not guess. You decide.
+                    </p>
                   )}
                   {changing || result.by === 'abstained' ? (
-                    <ChangeForm key={patient.id} patient={patient} suggested={result} onSave={decide} onCancel={result.by === 'abstained' ? null : () => setChanging(false)} />
+                    <ChangeForm
+                      key={patient.id}
+                      patient={patient}
+                      suggested={result}
+                      onSave={decide}
+                      onCancel={result.by === 'abstained' ? null : () => setChanging(false)}
+                    />
                   ) : (
                     <div className={styles.actions}>
                       <button
                         type="button"
                         className={styles.primary}
-                        onClick={() => decide({ patient: patient.id, level: result.level!, department: result.department!, reason: null })}
+                        onClick={() =>
+                          decide({
+                            patient: patient.id,
+                            level: result.level!,
+                            department: result.department!,
+                            reason: null,
+                          })
+                        }
                       >
                         Confirm Level {result.level}
                       </button>

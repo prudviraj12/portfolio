@@ -2,13 +2,20 @@
 export function wave(position: number): number {
   const p = position - Math.floor(position);
   const bump = (centre: number, width: number): number => Math.exp(-(((p - centre) / width) ** 2));
-  return 0.105 * bump(0.15, 0.03) - 0.13 * bump(0.262, 0.009) + bump(0.286, 0.0115) - 0.3 * bump(0.312, 0.0115) + 0.235 * bump(0.53, 0.046);
+  return (
+    0.105 * bump(0.15, 0.03) -
+    0.13 * bump(0.262, 0.009) +
+    bump(0.286, 0.0115) -
+    0.3 * bump(0.312, 0.0115) +
+    0.235 * bump(0.53, 0.046)
+  );
 }
 
 /** The same curve as a drawing: five beats on 1000 units, one unit high, the line at zero. */
 export const monitorLine = (beats = 5): string => {
   const points: string[] = [];
-  for (let i = 0; i <= beats * 110; i++) points.push(`${((i / (beats * 110)) * 1000).toFixed(1)} ${(-wave(i / 110)).toFixed(3)}`);
+  for (let i = 0; i <= beats * 110; i++)
+    points.push(`${((i / (beats * 110)) * 1000).toFixed(1)} ${(-wave(i / 110)).toFixed(3)}`);
   return `M${points.join('L')}`;
 };
 
@@ -26,10 +33,16 @@ const beat = (x: number, height: number): string =>
 export function traceFor(by: 'rules' | 'model' | 'abstained'): { drawn: string; skipped: string | null } {
   const start = `M0 ${BASE}${beat(STOPS[0], 16)}`;
   if (by === 'rules') {
-    return { drawn: `${start}${beat(STOPS[1], 64)}L490 ${BASE}M770 ${BASE}${beat(STOPS[3], 12)}L1000 ${BASE}`, skipped: `M490 ${BASE}L770 ${BASE}` };
+    return {
+      drawn: `${start}${beat(STOPS[1], 64)}L490 ${BASE}M770 ${BASE}${beat(STOPS[3], 12)}L1000 ${BASE}`,
+      skipped: `M490 ${BASE}L770 ${BASE}`,
+    };
   }
   if (by === 'model') {
-    return { drawn: `${start}${beat(STOPS[1], 12)}${beat(STOPS[2], 58)}${beat(STOPS[3], 12)}L1000 ${BASE}`, skipped: null };
+    return {
+      drawn: `${start}${beat(STOPS[1], 12)}${beat(STOPS[2], 58)}${beat(STOPS[3], 12)}L1000 ${BASE}`,
+      skipped: null,
+    };
   }
   return { drawn: `${start}${beat(STOPS[1], 12)}${beat(STOPS[3], 58)}L1000 ${BASE}`, skipped: null };
 }

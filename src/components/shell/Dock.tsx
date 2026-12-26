@@ -13,7 +13,11 @@ export function Dock({ onOpenMenu, menuOpen }: { onOpenMenu: () => void; menuOpe
   const pathname = usePathname();
   const active = sectionOf(pathname);
   const list = useRef<HTMLUListElement>(null);
-  const [lens, setLens] = useState<{ x: number; width: number; visible: boolean }>({ x: 0, width: 0, visible: false });
+  const [lens, setLens] = useState<{ x: number; width: number; visible: boolean }>({
+    x: 0,
+    width: 0,
+    visible: false,
+  });
   const pointed = useRef<HTMLElement | null>(null);
 
   /* The lens slides under whatever is hovered or focused and rests on the current section. */
@@ -57,14 +61,19 @@ export function Dock({ onOpenMenu, menuOpen }: { onOpenMenu: () => void; menuOpe
           {SECTIONS.map((section) => {
             const current = active?.key === section.key;
             return (
-              <li key={section.key} className={section.compact ? styles.item : `${styles.item} ${styles.wide}`}>
+              <li
+                key={section.key}
+                className={section.compact ? styles.item : `${styles.item} ${styles.wide}`}
+              >
                 <StageLink
                   href={section.href}
                   preview
                   className={styles.link}
                   aria-current={current ? (pathname === section.href ? 'page' : 'true') : undefined}
                   onPointerEnter={(event) => event.pointerType !== 'touch' && point(event.currentTarget)}
-                  onFocus={(event) => event.currentTarget.matches(':focus-visible') && point(event.currentTarget)}
+                  onFocus={(event) =>
+                    event.currentTarget.matches(':focus-visible') && point(event.currentTarget)
+                  }
                   onBlur={() => point(null)}
                   style={{ '--item-light': STAGE_THEMES[section.key].accent } as React.CSSProperties}
                 >

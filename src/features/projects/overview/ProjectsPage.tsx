@@ -24,7 +24,13 @@ export interface OverviewProject {
 
 const themeOf = (slug: string) => STAGE_THEMES[isProjectKey(slug) ? slug : 'projects'];
 
-export function ProjectsPage({ copy, projects }: { copy: SiteCopy['projects']; projects: OverviewProject[] }) {
+export function ProjectsPage({
+  copy,
+  projects,
+}: {
+  copy: SiteCopy['projects'];
+  projects: OverviewProject[];
+}) {
   const track = useRef<HTMLUListElement>(null);
   const [selected, setSelected] = useState(projects[0]?.slug ?? '');
   const phase = useOverview((state) => state.phase);
@@ -38,7 +44,9 @@ export function ProjectsPage({ copy, projects }: { copy: SiteCopy['projects']; p
     const previous = route === 'projects' ? cameFrom : route;
     const from = isProjectKey(previous) ? previous : null;
     const remembered = from ?? rememberedProject();
-    const restore = projects.some((item) => item.slug === remembered) ? remembered! : (projects[0]?.slug ?? '');
+    const restore = projects.some((item) => item.slug === remembered)
+      ? remembered!
+      : (projects[0]?.slug ?? '');
     const calm = stageState().motion === 'reduced';
     useOverview.setState({
       phase: from || calm ? 'open' : 'cube',
@@ -47,7 +55,9 @@ export function ProjectsPage({ copy, projects }: { copy: SiteCopy['projects']; p
     });
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the remembered project is only known in the browser
     setSelected(restore);
-    track.current?.querySelector(`[data-cell="${restore}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
+    track.current
+      ?.querySelector(`[data-cell="${restore}"]`)
+      ?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'instant' });
     return () => {
       useOverview.setState({ phase: 'cube', from: null, selected: null });
     };
@@ -130,7 +140,14 @@ export function ProjectsPage({ copy, projects }: { copy: SiteCopy['projects']; p
     event.preventDefault();
   };
 
-  if (!project) return null;
+  if (!project)
+    return (
+      <section style={{ padding: '20vh var(--gutter)' }}>
+        <h1>Projects</h1>
+        <p>No projects are published right now.</p>
+        <StageLink href="/">Back home</StageLink>
+      </section>
+    );
   const theme = themeOf(project.slug);
   const index = projects.indexOf(project);
 
@@ -143,10 +160,19 @@ export function ProjectsPage({ copy, projects }: { copy: SiteCopy['projects']; p
         </header>
 
         <div className={styles.cube}>
-          {phase === 'open' && live ? null : <StageAnchor id="projects-cube" theme="projects" poster={false} className={styles.fill} />}
+          {phase === 'open' && live ? null : (
+            <StageAnchor id="projects-cube" theme="projects" poster={false} className={styles.fill} />
+          )}
         </div>
 
-        <ul role="list" ref={track} className={styles.net} aria-label="Projects" onKeyDown={onKeyDown} data-phase={phase}>
+        <ul
+          role="list"
+          ref={track}
+          className={styles.net}
+          aria-label="Projects"
+          onKeyDown={onKeyDown}
+          data-phase={phase}
+        >
           {projects.map((item, position) => {
             const itemTheme = themeOf(item.slug);
             const current = item.slug === project.slug;
@@ -164,7 +190,13 @@ export function ProjectsPage({ copy, projects }: { copy: SiteCopy['projects']; p
                   <span className={styles.face} data-plate-face={item.slug}>
                     <Silhouette shape={itemTheme.shape} size="52%" className={styles.symbol} />
                     {current && phase === 'open' && isProjectKey(item.slug) ? (
-                      <StageAnchor id={`form-${item.slug}`} theme={item.slug} ground={0} poster={false} className={styles.form} />
+                      <StageAnchor
+                        id={`form-${item.slug}`}
+                        theme={item.slug}
+                        ground={0}
+                        poster={false}
+                        className={styles.form}
+                      />
                     ) : null}
                   </span>
                   <span className={styles.name}>{item.name}</span>
@@ -178,7 +210,14 @@ export function ProjectsPage({ copy, projects }: { copy: SiteCopy['projects']; p
           <div className={styles.pager}>
             <button type="button" onClick={() => go(-1, false)} aria-label="Previous project">
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-                <path d="m14.500 5.500-6.500 6.500 6.500 6.500" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="m14.500 5.500-6.500 6.500 6.500 6.500"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.200"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </button>
             <p className={styles.count}>
@@ -186,7 +225,14 @@ export function ProjectsPage({ copy, projects }: { copy: SiteCopy['projects']; p
             </p>
             <button type="button" onClick={() => go(1, false)} aria-label="Next project">
               <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-                <path d="m9.500 5.500 6.500 6.500-6.500 6.500" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="m9.500 5.500 6.500 6.500-6.500 6.500"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.200"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </button>
           </div>
@@ -194,10 +240,21 @@ export function ProjectsPage({ copy, projects }: { copy: SiteCopy['projects']; p
             <h2>{project.headline}</h2>
             <p>{project.summary}</p>
           </div>
-          <StageLink href={`/projects/${project.slug}`} className={styles.open} onClick={() => rememberProject(project.slug)}>
+          <StageLink
+            href={`/projects/${project.slug}`}
+            className={styles.open}
+            onClick={() => rememberProject(project.slug)}
+          >
             Open {project.name}
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-              <path d="M4 12h15m-6-6.500L19.500 12 13 18.500" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" />
+              <path
+                d="M4 12h15m-6-6.500L19.500 12 13 18.500"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.200"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
             </svg>
           </StageLink>
         </div>
@@ -223,7 +280,8 @@ export function ProjectsPage({ copy, projects }: { copy: SiteCopy['projects']; p
               <p className={styles.stack}>{item.stack.join(', ')}</p>
               {item.repository ? (
                 <a className={styles.source} href={item.repository} target="_blank" rel="noopener">
-                  Source<span className="visually-hidden"> of {item.name} on GitHub (opens in a new tab)</span>
+                  Source
+                  <span className="visually-hidden"> of {item.name} on GitHub (opens in a new tab)</span>
                 </a>
               ) : (
                 <span className={styles.closed}>Private source</span>

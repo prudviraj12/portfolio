@@ -12,15 +12,34 @@ const station = (index: number): number => index * 200 + 8;
 
 /** Where a visit can leave the main line. Drawn only while the published steps still carry these names. */
 const ROUTES = [
-  { from: 'Safety rules', over: 'Model', to: 'Nurse review', label: 'Critical: the model is not asked', kind: 'critical', lift: 140 },
+  {
+    from: 'Safety rules',
+    over: 'Model',
+    to: 'Nurse review',
+    label: 'Critical: the model is not asked',
+    kind: 'critical',
+    lift: 140,
+  },
   { from: 'Model', over: 'Model', to: 'Nurse review', label: 'Unclear: no guess', kind: 'unclear', lift: 62 },
 ] as const;
 
 /** Three visits, in the order they arrive. The last one ends up first. */
 const VISITS = [
   { kind: 'clear', path: 'M-24 120H888', rest: 888, begin: 0, seconds: 3 },
-  { kind: 'unclear', path: `M-24 120H${station(2)}C448 58 568 58 ${station(3)} 120H924`, rest: 924, begin: 0.55, seconds: 3.1 },
-  { kind: 'critical', path: `M-24 120H${station(1)}C268 -20 548 -20 ${station(3)} 120H852C872 90 940 90 960 120`, rest: 960, begin: 1.15, seconds: 3.2 },
+  {
+    kind: 'unclear',
+    path: `M-24 120H${station(2)}C448 58 568 58 ${station(3)} 120H924`,
+    rest: 924,
+    begin: 0.55,
+    seconds: 3.1,
+  },
+  {
+    kind: 'critical',
+    path: `M-24 120H${station(1)}C268 -20 548 -20 ${station(3)} 120H852C872 90 940 90 960 120`,
+    rest: 960,
+    begin: 1.15,
+    seconds: 3.2,
+  },
 ] as const;
 
 function Mark({ kind }: { kind: (typeof VISITS)[number]['kind'] }) {
@@ -47,7 +66,11 @@ export function Flow({ steps }: { steps: Step[] }) {
         if (!now) return;
         setMoving(true);
         /* The markers lose their resting place in the same frame in which they start to travel. */
-        requestAnimationFrame(() => node.querySelectorAll<SVGAnimateMotionElement>('animateMotion').forEach((motion) => motion.beginElement()));
+        requestAnimationFrame(() =>
+          node
+            .querySelectorAll<SVGAnimateMotionElement>('animateMotion')
+            .forEach((motion) => motion.beginElement()),
+        );
       },
       { threshold: 0.6 },
     );
@@ -64,7 +87,14 @@ export function Flow({ steps }: { steps: Step[] }) {
             const from = station(at(route.from));
             const to = station(at(route.to));
             const bend = (to - from) * (route.kind === 'critical' ? 0.15 : 0.2);
-            return <path key={route.kind} d={`M${from} 120C${from + bend} ${120 - route.lift} ${to - bend} ${120 - route.lift} ${to} 120`} className={styles.route} data-kind={route.kind} />;
+            return (
+              <path
+                key={route.kind}
+                d={`M${from} 120C${from + bend} ${120 - route.lift} ${to - bend} ${120 - route.lift} ${to} 120`}
+                className={styles.route}
+                data-kind={route.kind}
+              />
+            );
           })}
           {VISITS.map((visit) => (
             <g key={visit.kind} transform={moving ? undefined : `translate(${visit.rest} 120)`}>
@@ -90,11 +120,7 @@ export function Flow({ steps }: { steps: Step[] }) {
             <li key={step.name} style={{ '--i': i } as React.CSSProperties}>
               <strong>{step.name}</strong>
               <span>{step.detail}</span>
-              {route ? (
-                <em data-kind={route.kind}>
-                  {route.label}
-                </em>
-              ) : null}
+              {route ? <em data-kind={route.kind}>{route.label}</em> : null}
             </li>
           );
         })}

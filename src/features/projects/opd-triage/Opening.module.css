@@ -108,7 +108,10 @@
   z-index: 3;
   background: #fff;
   color: var(--ink);
-  clip-path: inset(calc(var(--line) * (1 - var(--open)) + 1px * (1 - var(--open))) 0 calc((100% - var(--line)) * (1 - var(--open))) 0);
+  clip-path: inset(
+    calc(var(--line) * (1 - var(--open)) + 1px * (1 - var(--open))) 0
+      calc((100% - var(--line)) * (1 - var(--open))) 0
+  );
 }
 .problem {
   position: absolute;

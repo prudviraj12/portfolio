@@ -21,7 +21,13 @@ const BEAD = 46;
  */
 const spike = (t: number): number => {
   const bump = (centre: number, width: number): number => Math.exp(-(((t - centre) / width) ** 2));
-  return 0.1 * bump(0.075, 0.026) - 0.05 * bump(0.162, 0.011) + bump(0.203, 0.02) - 0.25 * bump(0.25, 0.016) + 0.19 * bump(0.45, 0.055);
+  return (
+    0.1 * bump(0.075, 0.026) -
+    0.05 * bump(0.162, 0.011) +
+    bump(0.203, 0.02) -
+    0.25 * bump(0.25, 0.016) +
+    0.19 * bump(0.45, 0.055)
+  );
 };
 
 /**
@@ -69,7 +75,9 @@ export function Opening({ project }: { project: Project }) {
       const jump = calm ? 1 : easeInOutCubic(progressBetween(progress, 0.56, 0.84));
       const people = line.querySelectorAll<HTMLElement>('[data-person]');
       people.forEach((person, i) => {
-        const shown = calm ? 1 : smoothstep(0, 1, progressBetween(progress, 0.27 + i * 0.014, 0.33 + i * 0.014));
+        const shown = calm
+          ? 1
+          : smoothstep(0, 1, progressBetween(progress, 0.27 + i * 0.014, 0.33 + i * 0.014));
         person.style.setProperty('--shown', shown.toFixed(3));
         if (i === URGENT) return;
         const makeRoom = i < URGENT ? smoothstep(0.42, 0.96, jump) : 0;
@@ -83,7 +91,10 @@ export function Opening({ project }: { project: Project }) {
         urgent.style.setProperty('--y', `${(at.y - start.y).toFixed(1)}px`);
         urgent.style.setProperty('--jump', jump.toFixed(3));
         /* The label rests while its owner passes the others. */
-        urgent.style.setProperty('--label', (1 - smoothstep(0, 0.05, jump) + smoothstep(0.93, 1, jump)).toFixed(3));
+        urgent.style.setProperty(
+          '--label',
+          (1 - smoothstep(0, 0.05, jump) + smoothstep(0.93, 1, jump)).toFixed(3),
+        );
         trail.current.style.strokeDashoffset = String(trailLength * (1 - jump));
       }
       line.style.setProperty('--ghost', String(smoothstep(0.02, 0.2, jump)));
@@ -154,11 +165,24 @@ export function Opening({ project }: { project: Project }) {
           </div>
         </div>
         {/* Stands in for the live trace when there is no live 3D. */}
-        <svg className={styles.still} viewBox="0 -1 1000 1.4" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <svg
+          className={styles.still}
+          viewBox="0 -1 1000 1.4"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          focusable="false"
+        >
           <path d={monitorLine()} />
         </svg>
         <div ref={heart} className={styles.heart}>
-          <StageAnchor id="opd-heart" theme="opd-triage" shape={bead ? 'drop' : 'heart'} poster="heart" ground={bead || narrow ? 0 : 0.7} className={styles.fill} />
+          <StageAnchor
+            id="opd-heart"
+            theme="opd-triage"
+            shape={bead ? 'drop' : 'heart'}
+            poster="heart"
+            ground={bead || narrow ? 0 : 0.7}
+            className={styles.fill}
+          />
         </div>
         <StageMarker id="opd-line" className={styles.line} />
 
@@ -166,7 +190,12 @@ export function Opening({ project }: { project: Project }) {
           <h2 id="problem" className={styles.problem}>
             {project.problem.title}
           </h2>
-          <div ref={queue} className={styles.queue} role="img" aria-label="Eight people wait in order of arrival. The seventh has chest pain and is sweating, and moves to the front.">
+          <div
+            ref={queue}
+            className={styles.queue}
+            role="img"
+            aria-label="Eight people wait in order of arrival. The seventh has chest pain and is sweating, and moves to the front."
+          >
             <svg className={styles.trail} aria-hidden="true" focusable="false">
               <path ref={trail} />
             </svg>

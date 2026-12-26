@@ -6,7 +6,8 @@ import { damp } from '@/lib/math';
 import { prefersReducedMotion } from '@/lib/preferences';
 import styles from './Cursor.module.css';
 
-const TEXT = 'input, textarea, select, [contenteditable], p, h1, h2, h3, h4, li, dd, dt, td, th, code, pre, label, figcaption, blockquote';
+const TEXT =
+  'input, textarea, select, [contenteditable], p, h1, h2, h3, h4, li, dd, dt, td, th, code, pre, label, figcaption, blockquote';
 const TARGET = 'a, button, [role="button"], [role="switch"], [role="tab"], [data-magnetic]';
 
 /**

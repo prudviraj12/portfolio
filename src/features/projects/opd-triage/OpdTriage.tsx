@@ -23,9 +23,16 @@ function EmergencyChart() {
   const columns = Math.ceil(marks.length / ROWS);
   return (
     <figure className={styles.chart}>
-      <svg viewBox={`0 0 ${columns * 20} ${ROWS * 20}`} role="img" aria-label="85 emergencies, one mark each. 72 were rated Level 1 or 2, 5 were sent to a nurse for review and 8 were missed.">
+      <svg
+        viewBox={`0 0 ${columns * 20} ${ROWS * 20}`}
+        role="img"
+        aria-label="85 emergencies, one mark each. 72 were rated Level 1 or 2, 5 were sent to a nurse for review and 8 were missed."
+      >
         {marks.map((kind, i) => (
-          <g key={`${kind}-${i}`} transform={`translate(${Math.floor(i / ROWS) * 20 + 10} ${(i % ROWS) * 20 + 10})`}>
+          <g
+            key={`${kind}-${i}`}
+            transform={`translate(${Math.floor(i / ROWS) * 20 + 10} ${(i % ROWS) * 20 + 10})`}
+          >
             <OutcomeMark kind={kind} />
           </g>
         ))}

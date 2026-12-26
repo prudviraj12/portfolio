@@ -27,8 +27,10 @@ export const projects: Project[] = [
     },
     demo: {
       title: 'Take a shift at the desk',
-      introduction: 'Pick one of three fictional patients. Follow how the intake becomes a suggestion, then decide as the nurse.',
-      notice: 'Simulation with fictional patients and simplified rules. Not medical advice, and not for real symptoms.',
+      introduction:
+        'Pick one of three fictional patients. Follow how the intake becomes a suggestion, then decide as the nurse.',
+      notice:
+        'Simulation with fictional patients and simplified rules. Not medical advice, and not for real symptoms.',
     },
     build: {
       title: 'Rules first. Then a model. Then a nurse.',
@@ -49,17 +51,24 @@ export const projects: Project[] = [
         { name: 'Safety rules', detail: 'Critical readings and red-flag phrases, checked first.' },
         { name: 'Model', detail: 'Suggests a level, a department and warning signs.' },
         { name: 'Nurse review', detail: 'Confirms the suggestion, or changes it with a written reason.' },
-        { name: 'Queue', detail: 'Emergencies first, then visits that need a nurse and the most urgent levels. Arrival time breaks ties.' },
+        {
+          name: 'Queue',
+          detail:
+            'Emergencies first, then visits that need a nurse and the most urgent levels. Arrival time breaks ties.',
+        },
       ],
     },
     evidence: {
       title: 'What the evaluation showed',
-      body: ['The baseline finished below the project’s own target of 95% emergency recall, so the eight missed cases matter more here than the percentage.'],
+      body: [
+        'The baseline finished below the project’s own target of 95% emergency recall, so the eight missed cases matter more here than the percentage.',
+      ],
       figures: [
         {
           value: '90.59%',
           label: 'Baseline emergency recall',
-          detail: '77 of 85 emergencies flagged, 8 missed. Five of the 77 were flagged by sending the visit to nurse review.',
+          detail:
+            '77 of 85 emergencies flagged, 8 missed. Five of the 77 were flagged by sending the visit to nurse review.',
         },
         {
           value: '96.76%',
@@ -87,7 +96,8 @@ export const projects: Project[] = [
     repository: repo('OPD_triage'),
     seo: {
       title: 'OPD Triage Assistant',
-      description: 'A nurse-in-the-loop research prototype that suggests priority, department and warning signs for outpatient visits. Interactive simulation.',
+      description:
+        'A nurse-in-the-loop research prototype that suggests priority, department and warning signs for outpatient visits. Interactive simulation.',
     },
   },
   {
@@ -97,7 +107,8 @@ export const projects: Project[] = [
     kicker: 'Offline Android app',
     role: SOLO,
     headline: 'Find the notes between the memories.',
-    summary: 'An Android app that separates study documents from personal photos, on the phone itself and without going online.',
+    summary:
+      'An Android app that separates study documents from personal photos, on the phone itself and without going online.',
     problem: {
       title: 'Two libraries in one gallery.',
       body: [
@@ -107,7 +118,8 @@ export const projects: Project[] = [
     },
     demo: {
       title: 'Sort a small gallery',
-      introduction: 'Ten sample pictures. Send the study documents to the archive, keep the memories, and undo anything you change your mind about.',
+      introduction:
+        'Ten sample pictures. Send the study documents to the archive, keep the memories, and undo anything you change your mind about.',
       notice: 'Simulation with original sample pictures. This page never asks for access to your photos.',
     },
     build: {
@@ -148,7 +160,8 @@ export const projects: Project[] = [
     repository: { name: null, url: null, checkedOn: null },
     seo: {
       title: 'Gallery Organizer',
-      description: 'An offline Android app that separates study documents from personal photos, with archive verification and recovery. Interactive simulation.',
+      description:
+        'An offline Android app that separates study documents from personal photos, with archive verification and recovery. Interactive simulation.',
     },
   },
   {
@@ -158,7 +171,8 @@ export const projects: Project[] = [
     kicker: 'Agency memory workspace',
     role: SOLO,
     headline: 'An agency that remembers.',
-    summary: 'A workspace for freelance agencies. It keeps what the team knows in a memory of its own and answers questions from it.',
+    summary:
+      'A workspace for freelance agencies. It keeps what the team knows in a memory of its own and answers questions from it.',
     problem: {
       title: 'The answer is in somebody’s old chat.',
       body: [
@@ -168,8 +182,10 @@ export const projects: Project[] = [
     },
     demo: {
       title: 'Ask the agency',
-      introduction: 'Choose a brief. The documents it depends on light up, and the example answer shows which of them it used.',
-      notice: 'Simulation. The agency, its documents and the answers are fictional and written in advance. No model is called.',
+      introduction:
+        'Choose a brief. The documents it depends on light up, and the example answer shows which of them it used.',
+      notice:
+        'Simulation. The agency, its documents and the answers are fictional and written in advance. No model is called.',
     },
     build: {
       title: 'Three stores, three jobs.',
@@ -195,7 +211,9 @@ export const projects: Project[] = [
     },
     evidence: {
       title: 'Where it stands',
-      body: ['Chat, memory and separate banks for each agency work. File upload, inviting teammates and structured records for clients and contracts are still ahead.'],
+      body: [
+        'Chat, memory and separate banks for each agency work. File upload, inviting teammates and structured records for clients and contracts are still ahead.',
+      ],
       figures: [],
       source: null,
     },
@@ -212,7 +230,8 @@ export const projects: Project[] = [
     repository: repo('Freelens-AI'),
     seo: {
       title: 'Freelens AI / HindsightOps',
-      description: 'A workspace that gives a freelance agency its own memory and answers questions from it. Built with FastAPI, PostgreSQL and Hindsight.',
+      description:
+        'A workspace that gives a freelance agency its own memory and answers questions from it. Built with FastAPI, PostgreSQL and Hindsight.',
     },
   },
   {
@@ -222,7 +241,8 @@ export const projects: Project[] = [
     kicker: 'Expense claims, checked',
     role: SOLO,
     headline: 'From receipt to reimbursement, with reasons.',
-    summary: 'An expense claim system. A Python service reads the receipts and points out concerns, and people make every decision.',
+    summary:
+      'An expense claim system. A Python service reads the receipts and points out concerns, and people make every decision.',
     problem: {
       title: 'Pay first. Prove it later.',
       body: [
@@ -232,7 +252,8 @@ export const projects: Project[] = [
     },
     demo: {
       title: 'Follow one receipt',
-      introduction: 'Scan a sample receipt, read what the checks say, then approve it as the manager and as finance.',
+      introduction:
+        'Scan a sample receipt, read what the checks say, then approve it as the manager and as finance.',
       notice: 'Simulation with invented receipts and people. No money moves, here or in the project itself.',
     },
     build: {
@@ -257,7 +278,9 @@ export const projects: Project[] = [
     },
     evidence: {
       title: 'What I would fix next',
-      body: ['The API stores every warning with a reason and a suggested fix, but the review screen does not show them yet. Advice only helps when it reaches the person deciding.'],
+      body: [
+        'The API stores every warning with a reason and a suggested fix, but the review screen does not show them yet. Advice only helps when it reaches the person deciding.',
+      ],
       figures: [],
       source: null,
     },
@@ -274,7 +297,8 @@ export const projects: Project[] = [
     repository: repo('enterprise_expence_validation'),
     seo: {
       title: 'Ledgerly',
-      description: 'Expense claims with receipt reading, policy checks and human approval. React, Express, PostgreSQL and a Python analysis service.',
+      description:
+        'Expense claims with receipt reading, policy checks and human approval. React, Express, PostgreSQL and a Python analysis service.',
     },
   },
   {
@@ -284,7 +308,8 @@ export const projects: Project[] = [
     kicker: 'Mine safety portal prototype',
     role: SOLO,
     headline: 'What is happening down there?',
-    summary: 'A role-based portal prototype that brings a coal mine’s inspections, deadlines, staffing and zone risk together. It runs on demo data.',
+    summary:
+      'A role-based portal prototype that brings a coal mine’s inspections, deadlines, staffing and zone risk together. It runs on demo data.',
     problem: {
       title: 'One mine, scattered across registers.',
       body: [
@@ -294,8 +319,10 @@ export const projects: Project[] = [
     },
     demo: {
       title: 'Switch on the lamp',
-      introduction: 'Look around the mine, find the sensors and change a reading. When a zone crosses its limit, the alert says so.',
-      notice: 'Simulation. The mine, its sensors, readings and limits are all invented. Nothing here is safety guidance.',
+      introduction:
+        'Look around the mine, find the sensors and change a reading. When a zone crosses its limit, the alert says so.',
+      notice:
+        'Simulation. The mine, its sensors, readings and limits are all invented. Nothing here is safety guidance.',
     },
     build: {
       title: 'One mine, five views.',
@@ -319,7 +346,9 @@ export const projects: Project[] = [
     },
     evidence: {
       title: 'What is real, and what is not',
-      body: ['No sensor is connected. Every reading is a stored demo value, and the insights shown in the interface were written by hand to test the layout, not produced by a model.'],
+      body: [
+        'No sensor is connected. Every reading is a stored demo value, and the insights shown in the interface were written by hand to test the layout, not produced by a model.',
+      ],
       figures: [],
       source: null,
     },
@@ -336,7 +365,8 @@ export const projects: Project[] = [
     repository: repo('coal_mine_monitoring_system'),
     seo: {
       title: 'CoalTrack AI',
-      description: 'A role-based coal mine safety portal prototype running on demo data, with an interactive cutaway mine and simulated sensors.',
+      description:
+        'A role-based coal mine safety portal prototype running on demo data, with an interactive cutaway mine and simulated sensors.',
     },
   },
   {
@@ -346,7 +376,8 @@ export const projects: Project[] = [
     kicker: 'College print ordering',
     role: SOLO,
     headline: 'Skip the queue, keep the print.',
-    summary: 'A college print-ordering app. Students send documents to a print desk, and staff work through one shared queue.',
+    summary:
+      'A college print-ordering app. Students send documents to a print desk, and staff work through one shared queue.',
     problem: {
       title: 'Standing in line to ask a price.',
       body: [
@@ -356,7 +387,8 @@ export const projects: Project[] = [
     },
     demo: {
       title: 'Place a print order',
-      introduction: 'Choose sample pages, set the options, watch the total change, then follow your token to the counter.',
+      introduction:
+        'Choose sample pages, set the options, watch the total change, then follow your token to the counter.',
       notice: 'Simulation with sample pages and example rates. No files are uploaded and nothing is ordered.',
     },
     build: {
@@ -384,7 +416,9 @@ export const projects: Project[] = [
     },
     evidence: {
       title: 'What I learned from it',
-      body: ['The API can estimate a price, but the order form does not show it before you submit yet. The demo above does what the app should do next.'],
+      body: [
+        'The API can estimate a price, but the order form does not show it before you submit yet. The demo above does what the app should do next.',
+      ],
       figures: [],
       source: null,
     },
@@ -401,7 +435,8 @@ export const projects: Project[] = [
     repository: repo('digital_Xerox_-Ordering-_system'),
     seo: {
       title: 'Digital Xerox',
-      description: 'A college print-ordering app: choose a desk, send documents, follow the queue. Built with React, FastAPI, DynamoDB and S3.',
+      description:
+        'A college print-ordering app: choose a desk, send documents, follow the queue. Built with React, FastAPI, DynamoDB and S3.',
     },
   },
 ];

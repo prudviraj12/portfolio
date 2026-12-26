@@ -13,8 +13,8 @@ class StageLoop {
   private last = 0;
   private running = false;
   private covered = false;
-  /** Frames faster than this are skipped, so a 144 Hz panel does not double the GPU work. */
-  minInterval = 1000 / 76;
+  /** Frames faster than this are skipped, so very fast displays stay within the rendering budget. */
+  minInterval = 1000 / 144;
   rendered = 0;
 
   start(): void {
@@ -36,6 +36,7 @@ class StageLoop {
 
   /** Keep rendering while `on` is true for this reason. */
   hold(reason: string, on: boolean): void {
+    if (this.holds.has(reason) === on) return;
     if (on) this.holds.add(reason);
     else this.holds.delete(reason);
     this.poke();

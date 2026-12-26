@@ -48,3 +48,14 @@
   background: var(--paper);
   color: var(--ink);
 }
+
+.text {
+  animation: resolve 0.85s var(--ease-out) both;
+}
+@keyframes resolve {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(8px);
+  }
+}

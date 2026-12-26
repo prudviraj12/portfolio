@@ -357,7 +357,11 @@ export class MetalDirector {
 
   get transform(): { position: Vector3; scale: number; rotation: Vector3 } {
     const { x, y, z } = this.metal.rotation;
-    return { position: this.position, scale: this.metal.scale.x, rotation: this.scratch.set(x, y, z).clone() };
+    return {
+      position: this.position,
+      scale: this.metal.scale.x,
+      rotation: this.scratch.set(x, y, z).clone(),
+    };
   }
 
   /**
@@ -377,7 +381,13 @@ export class MetalDirector {
     this.position.y += (clamp(this.position.y, -limitY, limitY) - this.position.y) * amount;
   }
 
-  update(time: number, dt: number, active: ActiveAnchor | null, view: ViewMetrics, camera: PerspectiveCamera): void {
+  update(
+    time: number,
+    dt: number,
+    active: ActiveAnchor | null,
+    view: ViewMetrics,
+    camera: PerspectiveCamera,
+  ): void {
     const material = this.metal.material;
     const u = material.uniforms;
     const upp = view.unitsPerPixel;
@@ -387,7 +397,8 @@ export class MetalDirector {
       const { rect, anchor } = active;
       const targetX = (rect.x - view.width / 2) * upp;
       const targetY = -(rect.y - view.height / 2) * upp;
-      const targetSize = ((Math.min(rect.width, rect.height) * upp) / 2.1) * this.theme.weight * (anchor.scale ?? 1);
+      const targetSize =
+        ((Math.min(rect.width, rect.height) * upp) / 2.1) * this.theme.weight * (anchor.scale ?? 1);
       if (this.snapNext) {
         this.offsetX.snap(0);
         this.offsetY.snap(0);
@@ -438,8 +449,18 @@ export class MetalDirector {
     studioUniforms.uKeyGain.value = damp(studioUniforms.uKeyGain.value, this.theme.gain, 6, dt);
     const drift = this.calm ? 0 : 1;
     studioUniforms.uLightShift.value.set(
-      damp(studioUniforms.uLightShift.value.x, pointer.x * 0.55 + Math.sin(time * 0.21) * 0.35 * drift, 3, dt),
-      damp(studioUniforms.uLightShift.value.y, pointer.y * -0.3 + Math.cos(time * 0.17) * 0.25 * drift, 3, dt),
+      damp(
+        studioUniforms.uLightShift.value.x,
+        pointer.x * 0.55 + Math.sin(time * 0.21) * 0.35 * drift,
+        3,
+        dt,
+      ),
+      damp(
+        studioUniforms.uLightShift.value.y,
+        pointer.y * -0.3 + Math.cos(time * 0.17) * 0.25 * drift,
+        3,
+        dt,
+      ),
     );
 
     /* Orientation: resting pose, idle motion, and a lean towards the pointer. */

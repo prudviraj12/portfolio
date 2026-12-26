@@ -14,22 +14,22 @@ does; this file explains where things live and which rules every part follows.
 
 ## Folders
 
-| Path | What lives there |
-| --- | --- |
-| `src/app/(site)` | Public routes. Thin server components: read content, set metadata, render a feature |
-| `src/app/admin` | Private dashboard. Every page calls `requireOwnerPage()` itself |
-| `src/app/api` | Route handlers. Public ones and `api/admin/**` |
-| `src/content` | `schema.ts` (Zod, the shape of everything editable) and `seed/` (approved starting content) |
-| `src/features/<section>` | Page components, CSS Modules and section logic |
-| `src/scenes/<key>` | React Three Fiber scene for a route. Default export, loaded only on that route |
-| `src/stage` | Persistent canvas, liquid metal, navigation, quality control. See "Stage" |
-| `src/server` | Server-only code. Every file starts with `import 'server-only'` |
-| `src/components` | Shell (dock, header, menu, cursor) and shared UI |
-| `src/lib` | Small pure helpers usable on both sides |
-| `drizzle` | Generated SQL migrations. Never edited by hand after release |
-| `scripts` | Command line tools: migrate, seed, owner account, backup, media rendering |
-| `tests/unit`, `tests/e2e` | Vitest and Playwright. Fixtures stay in `tests/fixtures`, never in public content |
-| `data` | Local database and private uploads. Ignored by git |
+| Path                      | What lives there                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------- |
+| `src/app/(site)`          | Public routes. Thin server components: read content, set metadata, render a feature         |
+| `src/app/admin`           | Private dashboard. Every page calls `requireOwnerPage()` itself                             |
+| `src/app/api`             | Route handlers. Public ones and `api/admin/**`                                              |
+| `src/content`             | `schema.ts` (Zod, the shape of everything editable) and `seed/` (approved starting content) |
+| `src/features/<section>`  | Page components, CSS Modules and section logic                                              |
+| `src/scenes/<key>`        | React Three Fiber scene for a route. Default export, loaded only on that route              |
+| `src/stage`               | Persistent canvas, liquid metal, navigation, quality control. See "Stage"                   |
+| `src/server`              | Server-only code. Every file starts with `import 'server-only'`                             |
+| `src/components`          | Shell (dock, header, menu, cursor) and shared UI                                            |
+| `src/lib`                 | Small pure helpers usable on both sides                                                     |
+| `drizzle`                 | Generated SQL migrations. Never edited by hand after release                                |
+| `scripts`                 | Command line tools: migrate, seed, owner account, backup, media rendering                   |
+| `tests/unit`, `tests/e2e` | Vitest and Playwright. Fixtures stay in `tests/fixtures`, never in public content           |
+| `data`                    | Local database and private uploads. Ignored by git                                          |
 
 Conventions: TypeScript strict with `noUncheckedIndexedAccess`, CSS Modules, no Tailwind, no new dependencies without
 a reason written in the pull request. Prettier (110 columns) and ESLint must pass with zero warnings. Comments say why,
@@ -49,10 +49,10 @@ the database. It returns published content, or drafts when the signed-in owner h
 
 `src/server/db` chooses a driver:
 
-| Setting | Result |
-| --- | --- |
-| `DATABASE_URL` set | PostgreSQL through `pg` |
-| Not set | PGlite on disk in `DATA_DIR` (default `./data`), one process at a time, migrated on open |
+| Setting               | Result                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------- |
+| `DATABASE_URL` set    | PostgreSQL through `pg`                                                                        |
+| Not set               | PGlite on disk in `DATA_DIR` (default `./data`), one process at a time, migrated on open       |
 | Neither can be opened | Storage is **absent**. Public pages use the seed, the contact form offers email, admin refuses |
 
 `next build` never opens the database. One Drizzle schema and one migration folder serve both drivers.
@@ -71,19 +71,19 @@ approved seed text, because the site cannot render without it. The dashboard say
 
 Other code may import only what is listed here.
 
-| Module | Exports |
-| --- | --- |
-| `@/server/db` | `getDb()`, `storageStatus()`, `schema`, `type Database` |
-| `@/server/content` | `getContent()`, `getProject(slug)` |
-| `@/server/content/repository` | entry CRUD, publish, unpublish, discard, reorder, delete; typed errors |
-| `@/server/auth` | `auth`, `authStatus()`, `getOwner()`, `requireOwnerPage()` |
-| `@/server/http` | `adminRoute()`, `publicRoute()`, `json()`, `problem()`, `readJson()`, `assertSameOrigin()`, `clientKey()` |
-| `@/server/rate-limit` | `consume({ key, limit, windowSeconds })` |
-| `@/server/assets` | upload validation, storage adapter, published-file lookup |
-| `@/server/contact` | `submitMessage()`, `contactCapabilities()`, inbox queries |
-| `@/server/stats` | `getGithubStats()`, `getLeetcodeStats()`, refresh and import |
-| `@/server/assistant` | `answerLocally()`, `answerWithModel()`, `assistantCapabilities()` |
-| `@/server/analytics` | `recordView()`, `analyticsSummary()` |
+| Module                        | Exports                                                                                                   |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `@/server/db`                 | `getDb()`, `storageStatus()`, `schema`, `type Database`                                                   |
+| `@/server/content`            | `getContent()`, `getProject(slug)`                                                                        |
+| `@/server/content/repository` | entry CRUD, publish, unpublish, discard, reorder, delete; typed errors                                    |
+| `@/server/auth`               | `auth`, `authStatus()`, `getOwner()`, `requireOwnerPage()`                                                |
+| `@/server/http`               | `adminRoute()`, `publicRoute()`, `json()`, `problem()`, `readJson()`, `assertSameOrigin()`, `clientKey()` |
+| `@/server/rate-limit`         | `consume({ key, limit, windowSeconds })`                                                                  |
+| `@/server/assets`             | upload validation, storage adapter, published-file lookup                                                 |
+| `@/server/contact`            | `submitMessage()`, `contactCapabilities()`, inbox queries                                                 |
+| `@/server/stats`              | `getGithubStats()`, `getLeetcodeStats()`, refresh and import                                              |
+| `@/server/assistant`          | `answerLocally()`, `answerWithModel()`, `assistantCapabilities()`                                         |
+| `@/server/analytics`          | `recordView()`, `analyticsSummary()`                                                                      |
 
 ### HTTP rules
 
@@ -123,21 +123,21 @@ scene, `simulation.ts` for rules that can be tested without a browser. What a pa
 
 The canvas is fixed behind the page. HTML is always in front of it. The page says where things are, the scene draws there.
 
-| Need | Use |
-| --- | --- |
-| The metal belongs here | `<StageAnchor id theme shape? scale? rotation? ground? priority? hidden? poster? className />`. Changing `shape` morphs it |
-| A scene draws here, without the metal | `<StageMarker id className />` |
-| Read a place in a scene | `placeOf(id)`, `readRect(element)`, `useAnchoredGroup(id, group, { fit, scale })` |
-| Scroll position of a region, 0 to 1 | Page: `useScrollProgress(name, ref, { start, end, onChange })`. Scene: `getProgress(name)` |
-| Code on every rendered frame | `useStageFrame(({ time, dt, width, height, unitsPerPixel }) => …)` |
-| Keep rendering, or render for a moment | `useContinuous(reason, on)`, `stageLoop.poke(ms)` |
-| Compile before drawing | `useCompiled(root, version?)`. Keep the object invisible until the flag is true |
-| A detailed object replaces the metal | `useTakeover({ shape, ready, wanted, how })` in `src/stage/takeover.ts` |
-| The metal dissolves with scrolling | `stage.dissolve = () => 0..1`, and `PEEL_GLSL` to know when each point opens |
-| Particles that start on a form | `useForm(shape)` and `SURFACE_GLSL`. Example: `src/scenes/achievements` |
-| A heartbeat or other swelling | `stage.pulse = (time) => amount`. Clear it when the scene unmounts |
-| Metal for ordinary meshes | `createChromeMaterial({ tint, rough, brushed, dome, mask, glow, doubleSide, transparent })` |
-| Opaque page areas | `data-stage-cover`, or `data-stage-cover="light"` on light ones, so the canvas rests and the dock stays readable |
+| Need                                   | Use                                                                                                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| The metal belongs here                 | `<StageAnchor id theme shape? scale? rotation? ground? priority? hidden? poster? className />`. Changing `shape` morphs it |
+| A scene draws here, without the metal  | `<StageMarker id className />`                                                                                             |
+| Read a place in a scene                | `placeOf(id)`, `readRect(element)`, `useAnchoredGroup(id, group, { fit, scale })`                                          |
+| Scroll position of a region, 0 to 1    | Page: `useScrollProgress(name, ref, { start, end, onChange })`. Scene: `getProgress(name)`                                 |
+| Code on every rendered frame           | `useStageFrame(({ time, dt, width, height, unitsPerPixel }) => …)`                                                         |
+| Keep rendering, or render for a moment | `useContinuous(reason, on)`, `stageLoop.poke(ms)`                                                                          |
+| Compile before drawing                 | `useCompiled(root, version?)`. Keep the object invisible until the flag is true                                            |
+| A detailed object replaces the metal   | `useTakeover({ shape, ready, wanted, how })` in `src/stage/takeover.ts`                                                    |
+| The metal dissolves with scrolling     | `stage.dissolve = () => 0..1`, and `PEEL_GLSL` to know when each point opens                                               |
+| Particles that start on a form         | `useForm(shape)` and `SURFACE_GLSL`. Example: `src/scenes/achievements`                                                    |
+| A heartbeat or other swelling          | `stage.pulse = (time) => amount`. Clear it when the scene unmounts                                                         |
+| Metal for ordinary meshes              | `createChromeMaterial({ tint, rough, brushed, dome, mask, glow, doubleSide, transparent })`                                |
+| Opaque page areas                      | `data-stage-cover`, or `data-stage-cover="light"` on light ones, so the canvas rests and the dock stays readable           |
 
 The plane `z = 0` matches CSS pixels exactly (`unitsPerPixel`). Scenes that mount before the metal exists must not assume
 `stage.director`. Everything a scene creates is disposed when it unmounts, and creating it twice must work, because

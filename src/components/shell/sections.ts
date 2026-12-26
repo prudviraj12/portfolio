@@ -22,5 +22,8 @@ export const SECTIONS: readonly Section[] = [
 
 export function sectionOf(pathname: string): Section | undefined {
   if (pathname === '/') return SECTIONS[0];
-  return SECTIONS.find((section) => section.href !== '/' && (pathname === section.href || pathname.startsWith(`${section.href}/`)));
+  return SECTIONS.find(
+    (section) =>
+      section.href !== '/' && (pathname === section.href || pathname.startsWith(`${section.href}/`)),
+  );
 }

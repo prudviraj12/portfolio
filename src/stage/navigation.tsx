@@ -80,7 +80,8 @@ export function StageNavigationProvider({ children }: { children: ReactNode }) {
       prepare(href);
       stage.depart(routeKeyFromPath(path));
       setPhase('departing');
-      const wait = stageState().motion === 'reduced' || stageState().mode !== 'webgl' ? 90 : TIMING.depart * 1000;
+      const wait =
+        stageState().motion === 'reduced' || stageState().mode !== 'webgl' ? 90 : TIMING.depart * 1000;
       timer.current = window.setTimeout(() => {
         if (mine !== token.current) return;
         inFlight.current = true;
@@ -127,7 +128,8 @@ export function StageNavigationProvider({ children }: { children: ReactNode }) {
         : null;
       const target = origin ?? document.querySelector<HTMLElement>('main h1');
       if (!target) return;
-      if (!target.matches('a,button') && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      if (!target.matches('a,button') && !target.hasAttribute('tabindex'))
+        target.setAttribute('tabindex', '-1');
       target.focus({ preventScroll: true });
     });
     return () => {
@@ -155,7 +157,17 @@ type StageLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> &
   };
 
 /** A real link that also drives the metal. Works as a plain link when scripts are unavailable. */
-export function StageLink({ href, preview = false, children, onPointerEnter, onFocus, onBlur, onPointerLeave, onPointerDown, ...rest }: StageLinkProps) {
+export function StageLink({
+  href,
+  preview = false,
+  children,
+  onPointerEnter,
+  onFocus,
+  onBlur,
+  onPointerLeave,
+  onPointerDown,
+  ...rest
+}: StageLinkProps) {
   const { navigate, prepare } = useStageNavigation();
   const key = routeKeyFromPath(href);
   return (

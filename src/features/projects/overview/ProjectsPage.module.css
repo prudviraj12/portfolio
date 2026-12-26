@@ -4,7 +4,10 @@
 
 /* The formation is the net of an unfolded cube. Words sit in the cells that a net leaves empty. */
 .overview {
-  --cell: min(calc((100svh - var(--header-height) - var(--dock-space) - 8.25rem) / 3), calc((100vw - var(--gutter) * 2 - 3.75rem) / 4.75));
+  --cell: min(
+    calc((100svh - var(--header-height) - var(--dock-space) - 8.25rem) / 3),
+    calc((100vw - var(--gutter) * 2 - 3.75rem) / 4.75)
+  );
   --name: 2.25rem;
   position: relative;
   display: grid;

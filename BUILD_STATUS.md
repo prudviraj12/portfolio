@@ -16,16 +16,16 @@ In progress on main from 9c48a87. Clean handoff. Tasks below track verification.
 
 ## Decisions made
 
-| Topic | Decision | Why |
-| --- | --- | --- |
-| Framework | Next.js 16.5 App Router, React 19.3, TypeScript 6.0 strict | TypeScript 7 is not supported by typescript-eslint yet |
-| Styling | CSS Modules and global tokens | Every project needs its own visual grammar |
-| 3D | Three.js 0.188, React Three Fiber 9.8, GSAP 3.15 with ScrollTrigger, no smooth-scroll library | Native scroll first |
-| Signature metal | Raymarched implicit surface. Each silhouette is a GLSL distance function baked to a small 3D texture, so any two forms blend, interrupt and reverse without popping | The brief asks for a shared implicit surface |
-| Database | Drizzle ORM. PGlite on disk locally, PostgreSQL in production, one migration set | One SQL dialect for both |
-| Assets | Local private folder adapter, S3-compatible adapter for production | |
-| Auth | Better Auth, email and password with sign-up disabled, owner allowlist, optional GitHub sign-in | Maintained library, no public registration |
-| Git | Local commits on main | Left to the owner |
+| Topic           | Decision                                                                                                                                                            | Why                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Framework       | Next.js 16.5 App Router, React 19.3, TypeScript 6.0 strict                                                                                                          | TypeScript 7 is not supported by typescript-eslint yet |
+| Styling         | CSS Modules and global tokens                                                                                                                                       | Every project needs its own visual grammar             |
+| 3D              | Three.js 0.188, React Three Fiber 9.8, GSAP 3.15 with ScrollTrigger, no smooth-scroll library                                                                       | Native scroll first                                    |
+| Signature metal | Raymarched implicit surface. Each silhouette is a GLSL distance function baked to a small 3D texture, so any two forms blend, interrupt and reverse without popping | The brief asks for a shared implicit surface           |
+| Database        | Drizzle ORM. PGlite on disk locally, PostgreSQL in production, one migration set                                                                                    | One SQL dialect for both                               |
+| Assets          | Local private folder adapter, S3-compatible adapter for production                                                                                                  |                                                        |
+| Auth            | Better Auth, email and password with sign-up disabled, owner allowlist, optional GitHub sign-in                                                                     | Maintained library, no public registration             |
+| Git             | Local commits on main                                                                                                                                               | Left to the owner                                      |
 
 ## Verified external facts
 
@@ -115,10 +115,9 @@ Isolated PGlite + Chrome passed admin round trip, asset revocation, inbox and co
 
 Development build on an i5-12450HX with an RTX 3050 and Chrome, headless with the GPU. Laboratory numbers, not field data.
 
-| When | What | Result |
-| --- | --- | --- |
-| 26 Dec | Types and lint for public code | pass |
-| 26 Dec | Cold compile of the metal shader | 812 ms, off the main thread |
-| 26 Dec | Frame gaps while travelling home, cube, OPD and back | median 13.8 to 13.9 ms, worst 55 to 194 ms (development build) |
-| 26 Dec | Hydration under reduced motion, `/` and `/projects/opd-triage` | no mismatch |
-
+| When   | What                                                           | Result                                                         |
+| ------ | -------------------------------------------------------------- | -------------------------------------------------------------- |
+| 26 Dec | Types and lint for public code                                 | pass                                                           |
+| 26 Dec | Cold compile of the metal shader                               | 812 ms, off the main thread                                    |
+| 26 Dec | Frame gaps while travelling home, cube, OPD and back           | median 13.8 to 13.9 ms, worst 55 to 194 ms (development build) |
+| 26 Dec | Hydration under reduced motion, `/` and `/projects/opd-triage` | no mismatch                                                    |

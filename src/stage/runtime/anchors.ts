@@ -79,7 +79,12 @@ export function placeOf(id: string): HTMLElement | undefined {
 
 export function readRect(element: HTMLElement): AnchorRect {
   const rect = element.getBoundingClientRect();
-  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, width: rect.width, height: rect.height };
+  return {
+    x: rect.left + rect.width / 2,
+    y: rect.top + rect.height / 2,
+    width: rect.width,
+    height: rect.height,
+  };
 }
 
 function presence(rect: AnchorRect, width: number, height: number): number {
@@ -111,7 +116,9 @@ export function activeAnchor(width: number, height: number): ActiveAnchor | null
     if (rect.width === 0 || rect.height === 0) continue;
     const seen = presence(rect, width, height);
     if (seen === 0) {
-      const gap = Math.max(-(rect.y + rect.height / 2), rect.y - rect.height / 2 - height, 0) - (anchor.id === current ? 40 : 0);
+      const gap =
+        Math.max(-(rect.y + rect.height / 2), rect.y - rect.height / 2 - height, 0) -
+        (anchor.id === current ? 40 : 0);
       if (gap < nearestGap) {
         nearest = { anchor, rect, presence: 0 };
         nearestGap = gap;

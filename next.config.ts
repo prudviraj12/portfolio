@@ -14,8 +14,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  distDir:process.env.NEXT_DIST_DIR === '.next-admin'? '.next-admin':'.next',
-reactStrictMode: true,
+  distDir: process.env.NEXT_DIST_DIR === '.next-admin' ? '.next-admin' : '.next',
+  reactStrictMode: true,
   poweredByHeader: false,
   serverExternalPackages: ['@electric-sql/pglite', 'pg', 'nodemailer', 'sharp'],
   devIndicators: false,
@@ -24,7 +24,14 @@ reactStrictMode: true,
   images: { formats: ['image/avif', 'image/webp'] },
   /* The brief and local owner data must never travel with a deployment. */
   outputFileTracingExcludes: {
-    '/*': ['./Prudvi-Portfolio-Claude.md', './spec/**', './data/**', './backups/**', './tests/**', './docs/**'],
+    '/*': [
+      './Prudvi-Portfolio-Claude.md',
+      './spec/**',
+      './data/**',
+      './backups/**',
+      './tests/**',
+      './docs/**',
+    ],
   },
   outputFileTracingIncludes: { '/*': ['./drizzle/**'] },
   async headers() {

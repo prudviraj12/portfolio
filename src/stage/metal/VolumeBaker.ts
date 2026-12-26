@@ -75,7 +75,9 @@ export class VolumeBaker {
   /** True when the context can render to half-float volumes. Callers fall back to SVG when it cannot. */
   static isSupported(renderer: WebGLRenderer): boolean {
     const gl = renderer.getContext();
-    return Boolean(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+    return Boolean(
+      gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'),
+    );
   }
 
   private createTarget(): WebGL3DRenderTarget {
@@ -114,7 +116,12 @@ void main() {
     });
   }
 
-  private renderLayers(target: WebGL3DRenderTarget, material: ShaderMaterial, from: number, to: number): void {
+  private renderLayers(
+    target: WebGL3DRenderTarget,
+    material: ShaderMaterial,
+    from: number,
+    to: number,
+  ): void {
     const { renderer } = this;
     const previousTarget = renderer.getRenderTarget();
     const previousLayer = renderer.getActiveCubeFace();
@@ -205,7 +212,13 @@ void main() {
   }
 
   /** Freeze the blend currently on screen into a volume of its own. */
-  freeze(a: Texture, b: Texture, mix: number, direction: { x: number; y: number; z: number }, bridge: number): Volume {
+  freeze(
+    a: Texture,
+    b: Texture,
+    mix: number,
+    direction: { x: number; y: number; z: number },
+    bridge: number,
+  ): Volume {
     this.freezeMaterial ??= new ShaderMaterial({
       name: 'bake:freeze',
       glslVersion: GLSL3,

@@ -17,7 +17,11 @@ export function StandardProject({ project }: ProjectViewProps) {
           <p className={styles.role}>{project.role}</p>
           <ProjectLinks project={project} />
         </div>
-        <StageAnchor id={`hero-${project.slug}`} theme={isRouteKey(project.slug) ? project.slug : 'projects'} className={styles.form} />
+        <StageAnchor
+          id={`hero-${project.slug}`}
+          theme={isRouteKey(project.slug) ? project.slug : 'projects'}
+          className={styles.form}
+        />
       </header>
 
       <section className={styles.section} aria-labelledby="problem">

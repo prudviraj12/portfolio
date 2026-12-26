@@ -68,11 +68,11 @@ While scrolling, the prints fly into the phone's screen and take their places in
 visitor and grows until its screen is the window. Now the visitor is inside, and nothing leaves the phone from here on.
 The thumbnails on the screen are the thumbnails of the page. At the end the page shrinks back into the phone.
 
-- *Before and after*: a range slider sorts the mixed gallery into two places. Pictures travel between both layouts, so
+- _Before and after_: a range slider sorts the mixed gallery into two places. Pictures travel between both layouts, so
   dragging back and forth is the comparison.
-- *Sort*: one picture at a time, large. Send it to the archive or keep it, by dragging, by button or by key. Undo is
+- _Sort_: one picture at a time, large. Send it to the archive or keep it, by dragging, by button or by key. Undo is
   always one press away. Then the archive is checked file by file, and anything in it can be brought back.
-- *Built*: a phone lying on its side holds all five steps. Outside it there is only a network that is not connected.
+- _Built_: a phone lying on its side holds all five steps. Outside it there is only a network that is not connected.
 - Ten original pictures made for this site. Five study documents, five memories. No faces, no brands, no real names.
 
 ### Freelens AI / HindsightOps: a memory with walls
@@ -80,12 +80,12 @@ The thumbnails on the screen are the thumbnails of the page. At the end the page
 Black and electric violet. Symmetrical opening like a title card: the core alone in the middle, name below it, statement
 and actions left and right. While scrolling, its shells open and threads reach out to documents.
 
-- *Ask the agency*: choose one of three briefs. Threads run from the core to the documents that matter, the sentence that
+- _Ask the agency_: choose one of three briefs. Threads run from the core to the documents that matter, the sentence that
   was used lights up in each, and the example answer is written with references that lead back to them. One brief has no
   answer in memory. The assistant says so, the visitor adds the missing fact, and asking again works. Those are the three
   real verbs: retain, recall, reflect.
 - A second agency has its own memory. Switching to it makes the first one's documents unreachable, which is the point.
-- *Built*: a cross-section of the core. Membership in PostgreSQL is the outer wall, memory in Hindsight is the inside.
+- _Built_: a cross-section of the core. Membership in PostgreSQL is the outer wall, memory in Hindsight is the inside.
   Object storage is drawn dashed, because upload is not built yet.
 
 ### Ledgerly: one receipt runs down the page
@@ -94,10 +94,10 @@ Charcoal desk, ivory paper, emerald ink. The coin turns on its edge and becomes 
 down an ivory receipt while the visitor scrolls, and every field it passes is copied into a ruled ledger beside it.
 Vertical composition: paper on one side, ledger on the other, all the way down.
 
-- *Follow one receipt*: three samples. One is clean, one is over the policy limit, one has been claimed before. The checks
+- _Follow one receipt_: three samples. One is clean, one is over the policy limit, one has been claimed before. The checks
   say pass or review, with a reason. Then the visitor acts as manager and as finance. Only valid next steps are offered,
   an override needs a written reason, and the ledger keeps every entry. At the end the coin comes back as the payment.
-- *Built*: a sequence drawing on ledger lines. Four columns, time runs down, one claim travels between them.
+- _Built_: a sequence drawing on ledger lines. Four columns, time runs down, one claim travels between them.
 
 ### CoalTrack AI: it is dark until you look
 
@@ -105,10 +105,10 @@ Graphite, warm black, amber lamp light. The helmet's lamp follows the pointer or
 comes forward and passes over the visitor's head: now the lamp is theirs. A cutaway mine descends past a depth scale, and
 the lamp reveals rock, coal seam, props and rails.
 
-- *Switch on the lamp*: sensors are buttons, always visible. Choose one, change its reading, and when the risk score
+- _Switch on the lamp_: sensors are buttons, always visible. Choose one, change its reading, and when the risk score
   passes the invented limit the zone and the message change. A role selector shows what each of the five roles is told.
 - Severity has one scale in the whole page: low, medium, high, critical. Each has a word, a shape and a colour.
-- *Built*: one fact, seen by five people. Choosing a role redacts what that role may not see.
+- _Built_: one fact, seen by five people. Choosing a role redacts what that role may not see.
 - "Simulation" is written on the mine itself, not only under it.
 
 ### Digital Xerox: a poster that folds into an order
@@ -117,10 +117,10 @@ Flat and graphic, two inks: cobalt `#1D3FD1`-like and warm paper `#F3EAD8`-like,
 misregistration are the texture. The only page that opens on a full field of colour. The metal sheet settles flat, turns
 into paper and unfolds into the order form.
 
-- *Place a print order*: three sample documents with real page artwork. Black and white becomes a true halftone, colour
+- _Place a print order_: three sample documents with real page artwork. Black and white becomes a true halftone, colour
   prints in inks. Copies change the total, and the sum is written out so it can be checked. Placing the order tears off a
   token. The queue moves: pending can be cancelled, printing cannot, completed is collected at the counter.
-- *Built*: a leaflet that unfolds into six panels, one step on each.
+- _Built_: a leaflet that unfolds into six panels, one step on each.
 
 ### About: a card that opens
 

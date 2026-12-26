@@ -9,7 +9,10 @@ export default defineConfig([
   prettier,
   {
     rules: {
-      '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports', fixStyle: 'inline-type-imports' }],
+      '@typescript-eslint/consistent-type-imports': [
+        'error',
+        { prefer: 'type-imports', fixStyle: 'inline-type-imports' },
+      ],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
       'no-console': ['error', { allow: ['warn', 'error'] }],
       eqeqeq: ['error', 'smart'],
@@ -21,5 +24,16 @@ export default defineConfig([
     rules: { 'react-hooks/immutability': 'off', 'react-hooks/refs': 'off' },
   },
   { files: ['scripts/**', 'tests/**'], rules: { 'no-console': 'off' } },
-  globalIgnores(['.next-admin/**','.next/**', 'out/**', 'data/**', 'backups/**', 'public/**', 'next-env.d.ts', 'drizzle/**', 'playwright-report/**', 'test-results/**']),
+  globalIgnores([
+    '.next-admin/**',
+    '.next/**',
+    'out/**',
+    'data/**',
+    'backups/**',
+    'public/**',
+    'next-env.d.ts',
+    'drizzle/**',
+    'playwright-report/**',
+    'test-results/**',
+  ]),
 ]);

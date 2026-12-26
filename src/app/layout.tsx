@@ -8,11 +8,15 @@ import './globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { profile } = await getContent();
-  const description = `${profile.displayName} (${profile.fullName}) is a ${profile.roles.join(', ').toLowerCase()} in ${profile.city}, ${profile.country}. Six projects, each with an interactive demonstration.`;
+  const description = `${profile.displayName} (${profile.fullName}) is a ${profile.roles.join(', ').toLowerCase()} in ${profile.city}, ${profile.country}. Explore interactive project demonstrations.`;
   return {
     metadataBase: new URL(SITE_URL),
     applicationName: SITE_NAME,
-    title: { default: `${profile.displayName} · ${profile.roles.slice(0, 2).join(' and ')}`, template: `%s · ${profile.displayName}` },
+    icons: { apple: '/icons/apple-touch-icon.png' },
+    title: {
+      default: `${profile.displayName} · ${profile.roles.slice(0, 2).join(' and ')}`,
+      template: `%s · ${profile.displayName}`,
+    },
     description,
     authors: [{ name: profile.fullName }],
     creator: profile.fullName,

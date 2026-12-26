@@ -95,7 +95,13 @@ class Stage {
 
   /** The requested page, or one reached through browser history, is in the document. */
   arrive(key: RouteKey): void {
-    setStage({ route: key, cameFrom: stageState().route, destination: null, phase: 'arriving', preview: null });
+    setStage({
+      route: key,
+      cameFrom: stageState().route,
+      destination: null,
+      phase: 'arriving',
+      preview: null,
+    });
     this.director?.setPresence(true, 'cut');
     this.anchored = null;
     this.show(this.resting(), TIMING.morphOnTravel);

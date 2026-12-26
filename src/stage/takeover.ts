@@ -65,4 +65,3 @@ export function useTakeover({ shape, ready, wanted, how = 'peel' }: Options): Re
   });
   return amount;
 }
-

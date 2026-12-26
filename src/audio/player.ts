@@ -76,7 +76,10 @@ export function watchSound(): () => void {
   const firstPress = (): void => sync();
   /* Buttons that say nothing themselves still answer. Runs after their own handlers. */
   const onClick = (event: MouseEvent): void => {
-    const control = event.target instanceof Element ? event.target.closest('button, [role="radio"], [role="switch"], summary') : null;
+    const control =
+      event.target instanceof Element
+        ? event.target.closest('button, [role="radio"], [role="switch"], summary')
+        : null;
     if (control && performance.now() - lastCue > 60) playCue('tick');
   };
   document.addEventListener('visibilitychange', sync);

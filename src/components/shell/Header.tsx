@@ -47,7 +47,13 @@ export function Header({ availability }: { availability: Availability }) {
                 fill="none"
               />
             ) : (
-              <path d="m15.500 9.500 5 5m0-5-5 5" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" fill="none" />
+              <path
+                d="m15.500 9.500 5 5m0-5-5 5"
+                stroke="currentColor"
+                strokeWidth="1.800"
+                strokeLinecap="round"
+                fill="none"
+              />
             )}
           </svg>
         </button>

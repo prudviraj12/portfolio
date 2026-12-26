@@ -173,7 +173,7 @@ export const env = {
     };
   },
 
-  /** Optional. Only raises GitHub's rate limit and unlocks the contribution calendar. */
+  /** Optional. Enables GraphQL and higher rate limits. Use a public-only token. */
   get githubToken(): string | null {
     return read('GITHUB_TOKEN');
   },

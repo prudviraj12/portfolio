@@ -13,7 +13,12 @@ export const profile: Profile = {
   strongestLanguage: 'Python',
   introduction:
     'I build full-stack projects, and Python is my strongest language. I am interested in AI and machine learning, and I want to become an excellent full-stack developer who uses AI thoughtfully.',
-  statement: ['I’m Prudvi.', 'A student by designation.', 'A developer by passion.', 'Always hungry for opportunities.'],
+  statement: [
+    'I’m Prudvi.',
+    'A student by designation.',
+    'A developer by passion.',
+    'Always hungry for opportunities.',
+  ],
   story: [
     {
       id: 'notes',
@@ -48,7 +53,12 @@ export const contact: Contact = {
   email: 'prudvirajreddy98@gmail.com',
   links: [
     { id: 'github', label: 'GitHub', handle: 'prudviraj12', url: 'https://github.com/prudviraj12' },
-    { id: 'linkedin', label: 'LinkedIn', handle: 'prudvi-raj-reddy', url: 'https://www.linkedin.com/in/prudvi-raj-reddy/' },
+    {
+      id: 'linkedin',
+      label: 'LinkedIn',
+      handle: 'prudvi-raj-reddy',
+      url: 'https://www.linkedin.com/in/prudvi-raj-reddy/',
+    },
     { id: 'leetcode', label: 'LeetCode', handle: 'reddy__1600', url: 'https://leetcode.com/u/reddy__1600/' },
   ],
 };
@@ -66,7 +76,10 @@ export const education: Education = {
     {
       id: 'college',
       title: 'The college',
-      body: ['I study at MLR Institute of Technology in Hyderabad.', 'It is also where I have joined most of my hackathons and coding events so far.'],
+      body: [
+        'I study at MLR Institute of Technology in Hyderabad.',
+        'It is also where I have joined most of my hackathons and coding events so far.',
+      ],
       topics: [],
     },
     {
@@ -106,7 +119,10 @@ export const education: Education = {
     {
       id: 'ambition',
       title: 'What comes next',
-      body: ['I want to become an excellent full-stack developer who uses AI thoughtfully.', 'The rest of this book is still blank, which is the part I like.'],
+      body: [
+        'I want to become an excellent full-stack developer who uses AI thoughtfully.',
+        'The rest of this book is still blank, which is the part I like.',
+      ],
       topics: [],
     },
   ],
@@ -120,7 +136,8 @@ export const copy: SiteCopy = {
   },
   skills: {
     title: 'What I work with',
-    introduction: 'Python, full-stack development and putting AI to work inside a product. Pick a tool to see where I have used it.',
+    introduction:
+      'Python, full-stack development and putting AI to work inside a product. Pick a tool to see where I have used it.',
   },
   achievements: {
     title: 'Showing up',
@@ -128,6 +145,9 @@ export const copy: SiteCopy = {
     closing: 'The next milestone is still being written.',
   },
   education: { title: 'Education', introduction: 'Five short chapters. Turn the pages.' },
-  coding: { title: 'Coding', introduction: 'Public activity from GitHub and LeetCode, and a terminal to poke at.' },
+  coding: {
+    title: 'Coding',
+    introduction: 'Public activity from GitHub and LeetCode, and a terminal to poke at.',
+  },
   notFound: { title: 'This page melted.', body: 'The link may be old, or the address has a typo.' },
 };

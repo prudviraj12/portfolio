@@ -13,12 +13,15 @@ const identifier = z
   .min(1)
   .max(64)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and single hyphens');
-export const slugSchema=identifier.min(2);
+export const slugSchema = identifier.min(2);
 const isoDate = z.iso.date();
 const hexColour = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a six digit hex colour');
 const httpsUrl = z.url({ protocol: /^https$/, message: 'Use a full https:// address' }).max(300);
 /** A path inside this site. Never an external or script address. */
-const sitePath = z.string().max(200).regex(/^\/(?!\/)[\w\-/#?=&.]*$/, 'Use a path that starts with /');
+const sitePath = z
+  .string()
+  .max(200)
+  .regex(/^\/(?!\/)[\w\-/#?=&.]*$/, 'Use a path that starts with /');
 
 export const profileSchema = z.object({
   displayName: line(40),
@@ -34,7 +37,10 @@ export const profileSchema = z.object({
   introduction: line(400),
   /** The oversized scroll lines, in order. */
   statement: z.array(line(80)).min(1).max(6),
-  story: z.array(z.object({ id: slugSchema, title: line(80), body: line(500) })).min(1).max(6),
+  story: z
+    .array(z.object({ id: slugSchema, title: line(80), body: line(500) }))
+    .min(1)
+    .max(6),
   motto: line(160),
 });
 
@@ -50,9 +56,7 @@ export const contactSchema = z.object({
   heading: line(120),
   introduction: line(300),
   email: z.email().max(120),
-  links: z
-    .array(z.object({ id: slugSchema, label: line(30), handle: line(60), url: httpsUrl }))
-    .max(8),
+  links: z.array(z.object({ id: slugSchema, label: line(30), handle: line(60), url: httpsUrl })).max(8),
 });
 
 export const educationSchema = z.object({
@@ -71,9 +75,7 @@ export const educationSchema = z.object({
         id: slugSchema,
         title: line(60),
         body: paragraphs(4),
-        topics: z
-          .array(z.object({ name: line(60), note: line(240), project: slugSchema.nullable() }))
-          .max(8),
+        topics: z.array(z.object({ name: line(60), note: line(240), project: slugSchema.nullable() })).max(8),
       }),
     )
     .min(1)

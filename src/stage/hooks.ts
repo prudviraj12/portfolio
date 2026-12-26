@@ -58,7 +58,10 @@ function retainPrograms(gl: WebGLRenderer, root: Object3D): void {
  * Compile everything under `root` on the driver's own threads. The flag turns true when it can be drawn without
  * stalling the page, so keep the group invisible until then. `version` recompiles after materials change.
  */
-export function useCompiled(root: RefObject<Object3D | null> | Object3D, version: unknown = 0): RefObject<boolean> {
+export function useCompiled(
+  root: RefObject<Object3D | null> | Object3D,
+  version: unknown = 0,
+): RefObject<boolean> {
   const gl = useThree((state) => state.gl);
   const camera = useThree((state) => state.camera);
   const scene = useThree((state) => state.scene);
@@ -96,7 +99,8 @@ export function useForm(shape: ShapeId): RefObject<Texture | null> {
     const baker = stage.director?.baker;
     /* Looking it up every frame also marks it as used, so it is never recycled while particles read it. */
     texture.current = baker?.peek(shape)?.texture ?? null;
-    if (!baker || texture.current || (asked.current?.baker === baker && asked.current.shape === shape)) return;
+    if (!baker || texture.current || (asked.current?.baker === baker && asked.current.shape === shape))
+      return;
     asked.current = { baker, shape };
     baker
       .request(shape)
@@ -125,7 +129,8 @@ export function useAnchoredGroup(
     const upp = frameInfo.unitsPerPixel;
     node.position.x = (rect.x - size.width / 2) * upp;
     node.position.y = -(rect.y - size.height / 2) * upp;
-    const side = fit === 'width' ? rect.width : fit === 'height' ? rect.height : Math.min(rect.width, rect.height);
+    const side =
+      fit === 'width' ? rect.width : fit === 'height' ? rect.height : Math.min(rect.width, rect.height);
     node.scale.setScalar(Math.max((side / 2) * upp * scale, 1e-4));
   });
 }

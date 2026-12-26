@@ -97,6 +97,7 @@ function StageRuntime() {
       return;
     }
     const startTier = guessTier(rendererName(gl), coarse);
+    stageLoop.minInterval = 1000 / (startTier === 'high' ? 144 : 76);
     setStage({ tier: startTier });
 
     const director = new MetalDirector(gl, startTier);
@@ -194,13 +195,15 @@ function StageRuntime() {
         );
 
         /* Idle motion needs frames only while the metal can be seen. */
-        const live = stageState().motion === 'full' && active !== null && active.presence > 0 && director.metal.visible;
+        const live =
+          stageState().motion === 'full' && active !== null && active.presence > 0 && director.metal.visible;
         stageLoop.hold('metal', live);
 
         const now = performance.now();
         if (lastFrame > 0) governor.sample(now - lastFrame);
         lastFrame = now;
         advance(time);
+        if (gl.domElement.hasAttribute('data-sample')) performance.mark('pr:frame');
       });
 
       stageLoop.start();
@@ -219,9 +222,22 @@ function StageRuntime() {
       document.addEventListener('visibilitychange', visibility);
 
       /* Prepare the other forms while the visitor is reading. */
-      const order = [prepared, 'idle', 'cube', 'heart', 'pr', 'nodes', 'trophy', 'book', 'brackets', 'envelope'] as const;
+      const order = [
+        prepared,
+        'idle',
+        'cube',
+        'heart',
+        'pr',
+        'nodes',
+        'trophy',
+        'book',
+        'brackets',
+        'envelope',
+      ] as const;
       const projects = PROJECT_KEYS.map((key) => STAGE_THEMES[key].shape);
-      const wanted = [...new Set([...order, ...(startTier === 'low' ? [] : projects)])].filter((id) => SHAPE_IDS.includes(id));
+      const wanted = [...new Set([...order, ...(startTier === 'low' ? [] : projects)])].filter((id) =>
+        SHAPE_IDS.includes(id),
+      );
       void director.warm(wanted, idle);
 
       return () => {
@@ -289,7 +305,8 @@ class SceneBoundary extends Component<{ children: ReactNode; name: string }, { f
     console.error(`Scene "${this.props.name}" stopped`, error);
   }
   override componentWillUnmount(): void {
-    if (document.documentElement.dataset.sceneFailed === this.props.name) delete document.documentElement.dataset.sceneFailed;
+    if (document.documentElement.dataset.sceneFailed === this.props.name)
+      delete document.documentElement.dataset.sceneFailed;
   }
   override render(): ReactNode {
     return this.state.failed ? null : this.props.children;

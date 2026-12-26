@@ -144,7 +144,7 @@ export class SoundEngine {
       wave.frequency.value = rate;
       amount.gain.value = depth;
       wave.connect(amount).connect(target);
-      wave.start(now, 0);
+      wave.start(now);
       sources.push(wave);
     };
     lfo(tone.frequency, 0.037, bed.cutoff * 0.3);
@@ -181,7 +181,9 @@ export class SoundEngine {
         source.loop = true;
         const filter = context.createBiquadFilter();
         filter.type = 'bandpass';
-        const [centre, q, level] = { air: [2600, 0.5, 0.014], wind: [340, 1.1, 0.075], hum: [98, 5, 0.12] }[texture] as [number, number, number];
+        const [centre, q, level] = { air: [2600, 0.5, 0.014], wind: [340, 1.1, 0.075], hum: [98, 5, 0.12] }[
+          texture
+        ] as [number, number, number];
         filter.frequency.value = centre;
         filter.Q.value = q;
         const gain = context.createGain();
@@ -219,12 +221,28 @@ export class SoundEngine {
       const notes = bed.chord.slice(-3);
       return frequency(notes[Math.floor(this.random() * notes.length)]! + from);
     };
-    each('drops', () => 1.4 + this.random() * 4.2, (at) => this.pluck(at, note(24), 0.03, 1.1, out));
-    each('bells', () => 2.6 + this.random() * 5.5, (at) => this.bell(at, note(24), 0.022, out));
-    each('paper', () => 5 + this.random() * 9, (at) => this.brush(at, 0.022, 0.5, 2400, out));
-    each('pulse', () => 0.36, (at) => {
-      if (this.random() < 0.42) this.pluck(at, note(12), 0.014 + this.random() * 0.012, 0.32, out);
-    });
+    each(
+      'drops',
+      () => 1.4 + this.random() * 4.2,
+      (at) => this.pluck(at, note(24), 0.03, 1.1, out),
+    );
+    each(
+      'bells',
+      () => 2.6 + this.random() * 5.5,
+      (at) => this.bell(at, note(24), 0.022, out),
+    );
+    each(
+      'paper',
+      () => 5 + this.random() * 9,
+      (at) => this.brush(at, 0.022, 0.5, 2400, out),
+    );
+    each(
+      'pulse',
+      () => 0.36,
+      (at) => {
+        if (this.random() < 0.42) this.pluck(at, note(12), 0.014 + this.random() * 0.012, 0.32, out);
+      },
+    );
 
     if (bed.textures.includes('heart')) {
       /* Lub at 0.08 and dub at 0.27 of every beat, as in `heartbeat()` of the metal. */
@@ -252,7 +270,14 @@ export class SoundEngine {
     return gain;
   }
 
-  private tone(type: OscillatorType, from: number, to: number, at: number, seconds: number, target: AudioNode): void {
+  private tone(
+    type: OscillatorType,
+    from: number,
+    to: number,
+    at: number,
+    seconds: number,
+    target: AudioNode,
+  ): void {
     const wave = this.context.createOscillator();
     wave.type = type;
     wave.frequency.setValueAtTime(from, at);
@@ -265,7 +290,14 @@ export class SoundEngine {
   private pluck(at: number, hertz: number, level: number, seconds: number, to: AudioNode): void {
     const gain = this.envelope(at, level, 0.006, seconds, to);
     this.tone('sine', hertz, hertz, at, seconds, gain);
-    this.tone('triangle', hertz * 2.004, hertz * 2.004, at, seconds * 0.5, this.envelope(at, level * 0.22, 0.004, seconds * 0.4, to));
+    this.tone(
+      'triangle',
+      hertz * 2.004,
+      hertz * 2.004,
+      at,
+      seconds * 0.5,
+      this.envelope(at, level * 0.22, 0.004, seconds * 0.4, to),
+    );
   }
 
   /** Struck metal: a few partials that do not line up. */
@@ -273,7 +305,14 @@ export class SoundEngine {
     [1, 2.76, 5.4, 8.93].forEach((partial, i) => {
       const seconds = 2.6 / (1 + i * 0.9);
       const pitch = Math.min(hertz * partial, 9000);
-      this.tone('sine', pitch, pitch, at, seconds, this.envelope(at, level / (1 + i * 1.7), 0.003, seconds, to));
+      this.tone(
+        'sine',
+        pitch,
+        pitch,
+        at,
+        seconds,
+        this.envelope(at, level / (1 + i * 1.7), 0.003, seconds, to),
+      );
     });
   }
 
@@ -282,7 +321,14 @@ export class SoundEngine {
   }
 
   /** Noise through a moving filter: paper, cloth, air rushing past. */
-  private brush(at: number, level: number, seconds: number, hertz: number, to: AudioNode, towards = hertz * 0.6): void {
+  private brush(
+    at: number,
+    level: number,
+    seconds: number,
+    hertz: number,
+    to: AudioNode,
+    towards = hertz * 0.6,
+  ): void {
     const source = this.context.createBufferSource();
     source.buffer = this.noise;
     source.loop = true;
@@ -327,7 +373,9 @@ export class SoundEngine {
         break;
       case 'arrive':
         this.brush(at, 0.11, 0.7, 1300, out, 240);
-        chord.slice(-3).forEach((midi, i) => this.pluck(at + 0.09 * i, frequency(midi + 12), 0.045, 1.5, out));
+        chord
+          .slice(-3)
+          .forEach((midi, i) => this.pluck(at + 0.09 * i, frequency(midi + 12), 0.045, 1.5, out));
         break;
       case 'tick':
         this.pluck(at, top * 2, 0.042, 0.1, out);

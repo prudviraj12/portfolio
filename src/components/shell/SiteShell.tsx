@@ -8,13 +8,28 @@ import { StageNavigationProvider } from '@/stage/navigation';
 import { StageHost } from '@/stage/StageHost';
 import { useStage } from '@/stage/store';
 import { routeKeyFromPath, STAGE_THEMES } from '@/stage/themes';
+import { Extras } from './Extras';
 import { Cursor } from './Cursor';
 import { Dock } from './Dock';
 import { Header } from './Header';
 import { Menu } from './Menu';
 
 /** Persistent frame around every public page: stage, header, dock, menu. */
-export function SiteShell({ children, availability, contact }: { children: ReactNode; availability: Availability; contact: Contact }) {
+export function SiteShell({
+  children,
+  availability,
+  contact,
+  analytics,
+  assistant,
+  preview,
+}: {
+  analytics: boolean;
+  assistant: boolean;
+  preview: boolean;
+  children: ReactNode;
+  availability: Availability;
+  contact: Contact;
+}) {
   const pathname = usePathname();
   const key = routeKeyFromPath(pathname);
   const theme = STAGE_THEMES[key];
@@ -45,6 +60,7 @@ export function SiteShell({ children, availability, contact }: { children: React
         </main>
         <Dock onOpenMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
         <Menu open={menuOpen} onClose={() => setMenuOpen(false)} contact={contact} />
+        <Extras analytics={analytics} hosted={assistant} preview={preview} />
         <Cursor />
       </div>
     </StageNavigationProvider>

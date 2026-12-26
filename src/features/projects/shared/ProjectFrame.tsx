@@ -62,21 +62,49 @@ export function ProjectFrame({
         <p className={styles.count} aria-label={`Project ${index + 1} of ${total}`}>
           {index + 1}/{total}
         </p>
-        <StageLink href={previousHref} className={styles.step} aria-label={`Previous project: ${previous.name}`} title={previous.name}>
+        <StageLink
+          href={previousHref}
+          className={styles.step}
+          aria-label={`Previous project: ${previous.name}`}
+          title={previous.name}
+        >
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-            <path d="m14.5 5.5-6.5 6.5 6.5 6.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="m14.5 5.5-6.5 6.5 6.5 6.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </StageLink>
-        <StageLink href={nextHref} className={styles.step} aria-label={`Next project: ${next.name}`} title={next.name}>
+        <StageLink
+          href={nextHref}
+          className={styles.step}
+          aria-label={`Next project: ${next.name}`}
+          title={next.name}
+        >
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-            <path d="m9.5 5.5 6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="m9.5 5.5 6.5 6.5-6.5 6.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </StageLink>
       </nav>
 
       <article data-project={slug}>{children}</article>
 
-      <nav className={styles.end} aria-label="More projects" style={{ '--light': nextTheme.accent } as React.CSSProperties}>
+      <nav
+        className={styles.end}
+        aria-label="More projects"
+        style={{ '--light': nextTheme.accent } as React.CSSProperties}
+      >
         <StageLink href={nextHref} className={styles.next}>
           <span className={styles.nextText}>
             <span className={styles.nextLabel}>Next project</span>

@@ -1,7 +1,18 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
-import { AdditiveBlending, CanvasTexture, ClampToEdgeWrapping, LinearFilter, Mesh, NoColorSpace, PlaneGeometry, RepeatWrapping, ShaderMaterial, Vector3 } from 'three';
+import {
+  AdditiveBlending,
+  CanvasTexture,
+  ClampToEdgeWrapping,
+  LinearFilter,
+  Mesh,
+  NoColorSpace,
+  PlaneGeometry,
+  RepeatWrapping,
+  ShaderMaterial,
+  Vector3,
+} from 'three';
 import { wave } from '@/features/projects/opd-triage/trace';
 import { clamp, smoothstep } from '@/lib/math';
 import { getProgress, placeOf, readRect, stage, useCompiled, useStageFrame } from '@/stage/hooks';
@@ -88,7 +99,8 @@ class BeatTexture {
     const base = (MARGIN + peak) * ratio;
     const path = new Path2D();
     const step = Math.max(0.25, 0.4 / ratio);
-    for (let x = -period * 0.3; x <= period * 1.3; x += step) path.lineTo(x * ratio, base - wave(x / period) * amplitude * ratio);
+    for (let x = -period * 0.3; x <= period * 1.3; x += step)
+      path.lineTo(x * ratio, base - wave(x / period) * amplitude * ratio);
 
     context.globalCompositeOperation = 'source-over';
     context.fillStyle = '#000';
@@ -171,7 +183,8 @@ export default function OpdTriageScene() {
   const compiled = useCompiled(trace.mesh);
 
   useEffect(() => {
-    const beat = (time: number): number => heartbeat(time, BPM) * 0.034 * (1 - smoothstep(0.1, 0.2, getProgress('opd-opening')));
+    const beat = (time: number): number =>
+      heartbeat(time, BPM) * 0.034 * (1 - smoothstep(0.1, 0.2, getProgress('opd-opening')));
     stage.pulse = beat;
     return () => {
       if (stage.pulse === beat) stage.pulse = null;

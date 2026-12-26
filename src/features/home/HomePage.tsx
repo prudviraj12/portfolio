@@ -39,7 +39,14 @@ export function HomePage({ profile, copy }: { profile: Profile; copy: SiteCopy['
         <StageLink href={copy.actionHref} preview className={styles.primary}>
           {copy.action}
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
-            <path d="M4 12h15m-6-6.500L19.500 12 13 18.500" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M4 12h15m-6-6.500L19.500 12 13 18.500"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.200"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </StageLink>
       </div>
@@ -49,7 +56,10 @@ export function HomePage({ profile, copy }: { profile: Profile; copy: SiteCopy['
         <ul role="list">
           {SECTIONS.filter((section) => section.key !== 'home').map((section) => (
             <li key={section.key}>
-              <StageLink href={section.href} style={{ '--item-light': STAGE_THEMES[section.key].accent } as React.CSSProperties}>
+              <StageLink
+                href={section.href}
+                style={{ '--item-light': STAGE_THEMES[section.key].accent } as React.CSSProperties}
+              >
                 <Silhouette shape={STAGE_THEMES[section.key].shape} size={34} />
                 {section.name}
               </StageLink>

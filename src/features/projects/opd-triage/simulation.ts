@@ -88,21 +88,32 @@ export interface Finding {
 }
 
 /** A systolic value at or below the diastolic one is a typing mistake, so neither is used. */
-export const pressureContradicts = (pressure: Vitals['pressure']): boolean => pressure !== null && pressure[0] <= pressure[1];
+export const pressureContradicts = (pressure: Vitals['pressure']): boolean =>
+  pressure !== null && pressure[0] <= pressure[1];
 
 export function checkRules(patient: Patient): Finding[] {
   const { oxygen, pulse, pressure, temperature } = patient.vitals;
   const said = new Set(patient.complaint.flatMap((part) => (part.flag ? [part.flag] : [])));
   const findings: Finding[] = [];
-  if (said.has('chest-pain') && said.has('sweating')) findings.push({ id: 'phrase', text: 'Chest pain with sweating', floor: 2 });
-  if (oxygen !== null && oxygen < 85) findings.push({ id: 'oxygen', text: 'Oxygen saturation below 85%', floor: 1, vital: 'oxygen' });
-  else if (oxygen !== null && oxygen < 92) findings.push({ id: 'oxygen', text: 'Oxygen saturation below 92%', floor: 2, vital: 'oxygen' });
-  if (pulse !== null && pulse >= 131) findings.push({ id: 'pulse', text: 'Pulse of 131 or more', floor: 2, vital: 'pulse' });
-  else if (pulse !== null && pulse >= 111) findings.push({ id: 'pulse', text: 'Pulse above 110', floor: 3, vital: 'pulse' });
+  if (said.has('chest-pain') && said.has('sweating'))
+    findings.push({ id: 'phrase', text: 'Chest pain with sweating', floor: 2 });
+  if (oxygen !== null && oxygen < 85)
+    findings.push({ id: 'oxygen', text: 'Oxygen saturation below 85%', floor: 1, vital: 'oxygen' });
+  else if (oxygen !== null && oxygen < 92)
+    findings.push({ id: 'oxygen', text: 'Oxygen saturation below 92%', floor: 2, vital: 'oxygen' });
+  if (pulse !== null && pulse >= 131)
+    findings.push({ id: 'pulse', text: 'Pulse of 131 or more', floor: 2, vital: 'pulse' });
+  else if (pulse !== null && pulse >= 111)
+    findings.push({ id: 'pulse', text: 'Pulse above 110', floor: 3, vital: 'pulse' });
   if (pressure && !pressureContradicts(pressure) && pressure[0] <= 90)
     findings.push({ id: 'pressure', text: 'Systolic pressure of 90 or less', floor: 2, vital: 'pressure' });
   if (temperature !== null && temperature <= 35)
-    findings.push({ id: 'temperature', text: 'Temperature of 35 °C or less', floor: 2, vital: 'temperature' });
+    findings.push({
+      id: 'temperature',
+      text: 'Temperature of 35 °C or less',
+      floor: 2,
+      vital: 'temperature',
+    });
   return findings;
 }
 
@@ -117,7 +128,10 @@ export interface Assessment {
 /** Rules first, then the model, and no guess when there is too little to go on. */
 export function assess(patient: Patient): Assessment {
   const findings = checkRules(patient);
-  const floor = findings.reduce<Level>((lowest, finding) => (finding.floor < lowest ? finding.floor : lowest), 5);
+  const floor = findings.reduce<Level>(
+    (lowest, finding) => (finding.floor < lowest ? finding.floor : lowest),
+    5,
+  );
   if (floor <= 2) return { by: 'rules', level: floor, department: EMERGENCY, findings };
   if (!patient.model) return { by: 'abstained', level: null, department: null, findings };
   /* The model may agree with a rule or be more careful. It can never lower the urgency. */
@@ -142,7 +156,9 @@ export interface Decision {
 /** Most urgent first. Arrival time breaks ties. */
 export function orderQueue(decisions: readonly Decision[]): Decision[] {
   const arrival = (id: string): string => PATIENTS.find((patient) => patient.id === id)?.arrival ?? '';
-  return [...decisions].sort((a, b) => a.level - b.level || arrival(a.patient).localeCompare(arrival(b.patient)));
+  return [...decisions].sort(
+    (a, b) => a.level - b.level || arrival(a.patient).localeCompare(arrival(b.patient)),
+  );
 }
 
 /** The waiting line in the opening. Fictional, in order of arrival. Exactly one of them can not wait. */

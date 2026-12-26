@@ -2,7 +2,16 @@
 
 import { useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { Euler, Group, Matrix4, Mesh, Quaternion, Vector3, type ExtrudeGeometry, type ShaderMaterial } from 'three';
+import {
+  Euler,
+  Group,
+  Matrix4,
+  Mesh,
+  Quaternion,
+  Vector3,
+  type ExtrudeGeometry,
+  type ShaderMaterial,
+} from 'three';
 import { clamp, damp, easeInOutCubic, easeOutCubic, lerp, smoothstep, Spring } from '@/lib/math';
 import { isProjectKey, useOverview } from '@/features/projects/overview/overviewStore';
 import { createPlateGeometry } from '@/stage/geometry/plate';
@@ -47,10 +56,23 @@ const ORIGIN = new Vector3();
 function createPlates(): { group: Group; plates: Plate[]; geometry: ExtrudeGeometry } {
   const group = new Group();
   const geometry = createPlateGeometry(HALF, HALF, 0.085, THICKNESS, 0.038, 12);
-  const order = ['ledgerly', 'freelens-ai', 'coaltrack-ai', 'digital-xerox', 'opd-triage', 'gallery-organizer'];
+  const order = [
+    'ledgerly',
+    'freelens-ai',
+    'coaltrack-ai',
+    'digital-xerox',
+    'opd-triage',
+    'gallery-organizer',
+  ];
   const plates = PROJECT_KEYS.map((key): Plate => {
     const theme = STAGE_THEMES[key];
-    const material = createChromeMaterial({ tint: '#E9EAEE', rough: 0.05, brushed: 0.3, dome: 0.34, glow: theme.accent });
+    const material = createChromeMaterial({
+      tint: '#E9EAEE',
+      rough: 0.05,
+      brushed: 0.3,
+      dome: 0.34,
+      glow: theme.accent,
+    });
     material.uniforms.uMaskScale!.value.set(0.78 / HALF / 1.12, 0.78 / HALF / 1.12);
     const mesh = new Mesh(geometry, material);
     mesh.frustumCulled = false;
@@ -225,7 +247,11 @@ export default function ProjectsScene() {
       const leanX = calm ? 0 : pointer.y * -0.1 + y * 0.018;
       const leanY = calm ? 0 : pointer.x * 0.16 - x * 0.034;
       restRotation.setFromEuler(
-        euler.set(leanX * (1 - 0.4 * plate.chosen), leanY * (1 - 0.4 * plate.chosen) - away * 0.95 * swipe, 0),
+        euler.set(
+          leanX * (1 - 0.4 * plate.chosen),
+          leanY * (1 - 0.4 * plate.chosen) - away * 0.95 * swipe,
+          0,
+        ),
       );
       /*
        * The chosen plate steps back to make room for the form that rises out of it. Moving in depth must not
@@ -233,7 +259,11 @@ export default function ProjectsScene() {
        */
       const depth = -0.62 * size * lift - Math.abs(away) * 1.4 * swipe;
       const lens = (CAMERA.distance - depth) / CAMERA.distance;
-      restPosition.set(camera.position.x + (x - camera.position.x) * lens, camera.position.y + (y - camera.position.y) * lens, depth);
+      restPosition.set(
+        camera.position.x + (x - camera.position.x) * lens,
+        camera.position.y + (y - camera.position.y) * lens,
+        depth,
+      );
       const restScale = size * (1 + 0.03 * lift) * lerp(lens, 1, swipe * Math.abs(away));
 
       let amount: number;
@@ -258,7 +288,11 @@ export default function ProjectsScene() {
         const apart = smoothstep(0, 0.34, progress);
         amount = easeInOutCubic(clamp((progress - 0.16) / 0.84));
         outward.copy(plate.facePosition).multiplyScalar(1 + apart * 0.62);
-        startPosition.copy(outward).multiplyScalar(cubeScale.current).applyQuaternion(cubeRotation).add(cubePosition);
+        startPosition
+          .copy(outward)
+          .multiplyScalar(cubeScale.current)
+          .applyQuaternion(cubeRotation)
+          .add(cubePosition);
         startRotation.copy(cubeRotation).multiply(plate.faceRotation);
         plate.mesh.position.lerpVectors(startPosition, restPosition, amount);
         plate.mesh.position.z += Math.sin(amount * Math.PI) * 0.9;

@@ -2,19 +2,32 @@
 
 import { useThree } from '@react-three/fiber';
 import { useEffect, useState } from 'react';
-import { BackSide, Mesh, PMREMGenerator, Scene, ShaderMaterial, SphereGeometry, type Texture, type WebGLRenderer } from 'three';
+import {
+  BackSide,
+  Mesh,
+  PMREMGenerator,
+  Scene,
+  ShaderMaterial,
+  SphereGeometry,
+  type Texture,
+  type WebGLRenderer,
+} from 'three';
 import { STUDIO_FUNCTION, STUDIO_UNIFORMS } from '../metal/glsl/studio';
 import { linear, studioUniforms } from '../metal/studioUniforms';
 import { stageLoop } from '../runtime/loop';
 import { STAGE_THEMES, type RouteKey } from '../themes';
 
 /** Photograph the studio into a prefiltered map, so that standard and glass materials share its light. */
-export function buildStudioEnvironment(renderer: WebGLRenderer, key: RouteKey): { texture: Texture; dispose: () => void } {
+export function buildStudioEnvironment(
+  renderer: WebGLRenderer,
+  key: RouteKey,
+): { texture: Texture; dispose: () => void } {
   const theme = STAGE_THEMES[key];
   const scene = new Scene();
   const material = new ShaderMaterial({
     side: BackSide,
-    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    vertexShader:
+      'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `varying vec3 vDir;
 float sat(float x) { return clamp(x, 0.0, 1.0); }
 ${STUDIO_UNIFORMS}

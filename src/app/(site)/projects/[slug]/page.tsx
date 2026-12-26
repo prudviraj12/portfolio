@@ -1,3 +1,4 @@
+import { Structured } from '@/components/Structured';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ProjectFrame } from '@/features/projects/shared/ProjectFrame';
@@ -16,7 +17,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: project.seo.title,
     description: project.seo.description,
     alternates: { canonical: `/projects/${project.slug}` },
-    openGraph: { type: 'article', title: project.seo.title, description: project.seo.description, url: `/projects/${project.slug}` },
+    openGraph: {
+      type: 'article',
+      title: project.seo.title,
+      description: project.seo.description,
+      url: `/projects/${project.slug}`,
+    },
   };
 }
 
@@ -30,7 +36,14 @@ export default async function ProjectPage({ params }: Props) {
     return { slug: other.slug, name: other.name, headline: other.headline };
   };
   return (
-    <ProjectFrame slug={project.slug} index={index} total={projects.length} previous={neighbour(-1)} next={neighbour(1)}>
+    <ProjectFrame
+      slug={project.slug}
+      index={index}
+      total={projects.length}
+      previous={neighbour(-1)}
+      next={neighbour(1)}
+    >
+      <Structured profile={profile} project={project} />
       <ProjectView project={project} author={profile.displayName} />
     </ProjectFrame>
   );

@@ -17,9 +17,12 @@ export function checkCovers(): void {
     const rect = node.getBoundingClientRect();
     if (rect.left > 1 || rect.right < innerWidth - 20) continue;
     covered ||= rect.top <= 0 && rect.bottom >= innerHeight;
-    light ||= node.dataset.stageCover === 'light' && rect.top <= innerHeight - DOCK && rect.bottom >= innerHeight - DOCK;
+    light ||=
+      node.dataset.stageCover === 'light' &&
+      rect.top <= innerHeight - DOCK &&
+      rect.bottom >= innerHeight - DOCK;
   }
-  stageLoop.setCovered(covered);
+  stageLoop.setCovered(covered && !document.documentElement.dataset.play);
   document.documentElement.toggleAttribute('data-over-light', light);
 }
 
