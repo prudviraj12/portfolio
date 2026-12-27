@@ -1,4 +1,4 @@
-import { Vector2, Vector3, Vector4 } from 'three';
+import { Vector2, type Vector3, Vector4 } from 'three';
 
 /**
  * The room: cobalt drafting film with the press drawn on it. Fine lines, wheels with their centre lines, the web of

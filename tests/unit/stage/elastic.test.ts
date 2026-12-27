@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { CUT_SPEED, Elastic, wrapAngle, type Touch } from '@/stage/metal/Elastic';
 
 const away: Touch = { at: [0, 0, 0], speed: [0, 0, 0], near: 0, drift: [0, 0, 0], held: false };
-const run = (metal: Elastic, touch: Partial<Touch>, seconds: number, idle: number | null = null, step = 1 / 60) => {
+const run = (
+  metal: Elastic,
+  touch: Partial<Touch>,
+  seconds: number,
+  idle: number | null = null,
+  step = 1 / 60,
+) => {
   for (let t = 0; t < seconds; t += step) metal.update({ ...away, ...touch }, step, idle, false, 1);
 };
 
@@ -37,7 +43,13 @@ describe('elastic metal', () => {
 
   it('parts under a quick stroke, across the stroke and where the pointer went through', () => {
     const metal = new Elastic();
-    metal.update({ ...away, near: 1, at: [0.1, 0.3, 0.4], speed: [CUT_SPEED * 2, 0, 0] }, 1 / 60, null, false, 1);
+    metal.update(
+      { ...away, near: 1, at: [0.1, 0.3, 0.4], speed: [CUT_SPEED * 2, 0, 0] },
+      1 / 60,
+      null,
+      false,
+      1,
+    );
     expect(metal.axis.map(Math.abs)).toEqual([0, 1, 0]);
     expect(metal.cutAt).toBeCloseTo(0.3);
     run(metal, {}, 0.12);

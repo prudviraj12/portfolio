@@ -21,7 +21,8 @@ export function wayThrough(corners: readonly Corner[], radius = 22): number[] {
   corners.slice(0, -1).forEach((from, i) => {
     const to = corners[i + 1]!;
     const length = Math.hypot(to.x - from.x, to.y - from.y);
-    if (length < 1) return;
+    /* While a page is being taken down its measures can be missing. A length that is no number would never end. */
+    if (!(length >= 1 && length < Infinity)) return;
     const dx = (to.x - from.x) / length;
     const dy = (to.y - from.y) / length;
     const next = corners[i + 2];
@@ -37,7 +38,7 @@ export function wayThrough(corners: readonly Corner[], radius = 22): number[] {
     }
     if (!next) return;
     const after = Math.hypot(next.x - to.x, next.y - to.y);
-    if (after < 1) return;
+    if (!(after >= 1 && after < Infinity)) return;
     const r = Math.min(radius, length / 2);
     const out = Math.min(radius, after / 2);
     const [ax, ay] = [to.x - dx * r, to.y - dy * r];

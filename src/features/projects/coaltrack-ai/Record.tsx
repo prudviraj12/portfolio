@@ -36,32 +36,41 @@ export function Record({ build }: { build: Project['build'] }) {
   const [role, setRole] = useState<Role>(WORKER);
   return (
     <section className={styles.build} aria-labelledby="build">
-      <h2 id="build">{build.title}</h2>
-      <fieldset className={styles.roles}>
-        <legend>Read one example record as</legend>
-        {ROLES.map((entry) => (
-          <label key={entry}>
-            <input type="radio" name="coal-record" checked={role === entry} onChange={() => setRole(entry)} />
-            <span>{entry}</span>
-          </label>
-        ))}
-      </fieldset>
-      <p className={styles.record} aria-live="polite">
-        {PARTS.map((part, i) => {
-          if (!part.for) return <span key={i}>{part.text}</span>;
-          const open = part.for.includes(role);
-          return (
-            <b key={i} data-open={open || undefined}>
-              <span aria-hidden={!open}>{part.text}</span>
-              {open ? null : <span className="visually-hidden">not shown to this role</span>}
-            </b>
-          );
-        })}
-      </p>
-      <p className={styles.note}>Record and permissions are an example, made up for this page.</p>
+      <div data-stand="record">
+        <h2 id="build">{build.title}</h2>
+        <div data-quiet>
+          <fieldset className={styles.roles}>
+            <legend>Read one example record as</legend>
+            {ROLES.map((entry) => (
+              <label key={entry}>
+                <input
+                  type="radio"
+                  name="coal-record"
+                  checked={role === entry}
+                  onChange={() => setRole(entry)}
+                />
+                <span>{entry}</span>
+              </label>
+            ))}
+          </fieldset>
+          <p className={styles.record} aria-live="polite">
+            {PARTS.map((part, i) => {
+              if (!part.for) return <span key={i}>{part.text}</span>;
+              const open = part.for.includes(role);
+              return (
+                <b key={i} data-open={open || undefined}>
+                  <span aria-hidden={!open}>{part.text}</span>
+                  {open ? null : <span className="visually-hidden">not shown to this role</span>}
+                </b>
+              );
+            })}
+          </p>
+          <p className={styles.note}>Record and permissions are an example, made up for this page.</p>
+        </div>
+      </div>
 
-      <div className={styles.way}>
-        <ol role="list">
+      <div className={styles.way} data-stand="way">
+        <ol role="list" data-quiet>
           {build.flow.map((step) => (
             <li key={step.name}>
               <h3>{step.name}</h3>
@@ -69,7 +78,7 @@ export function Record({ build }: { build: Project['build'] }) {
             </li>
           ))}
         </ol>
-        <div className={styles.explained}>
+        <div className={styles.explained} data-quiet>
           {build.body.map((text) => (
             <p key={text}>{text}</p>
           ))}

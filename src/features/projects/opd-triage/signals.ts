@@ -35,7 +35,7 @@ export const signals = {
     lit: 0,
     size: 15,
     at: WAITING.map(() => 0),
-    shown: WAITING.map((_, i) => (i === URGENT ? 0 : 1)),
+    shown: WAITING.map((_, i): number => (i === URGENT ? 0 : 1)),
   },
   /** The three visits and the ways around the model. */
   rail: {

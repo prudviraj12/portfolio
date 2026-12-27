@@ -223,7 +223,10 @@ export function createSlips(unit: { value: number }) {
       const column = Math.floor(random() * 3);
       const wide = random() > 0.5 ? 0.31 : 0.24;
       pose.set([turn, (random() - 0.5) * 0.7, (height * 768) / (wide * 1024), random()], i * 4);
-      cut.set([column / 3 + (0.333 - wide) * random(), 0.06 + random() * (0.9 - height), wide, height], i * 4);
+      cut.set(
+        [column / 3 + (0.333 - wide) * random(), 0.06 + random() * (0.9 - height), wide, height],
+        i * 4,
+      );
     });
     const geometry = instanced(plane, list.length);
     geometry.setAttribute('aHome', homes);
@@ -248,7 +251,7 @@ export function createSlips(unit: { value: number }) {
     return { mesh, homes, list };
   };
   const far = layer(SLIPS.slice(0, -NEAR), 1, 'slips');
-  const near = layer(SLIPS.slice(-NEAR), 14, 'slips-near');
+  const near = layer(SLIPS.slice(-NEAR), 2.5, 'slips-near');
   return {
     far: far.mesh,
     near: near.mesh,

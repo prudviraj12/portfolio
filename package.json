@@ -21,6 +21,7 @@
     "e2e:sections": "node tests/e2e/sections.mjs",
     "e2e:access": "node tests/e2e/access.mjs",
     "e2e:admin": "node tests/e2e/admin.mjs",
+    "e2e:endurance": "node tests/e2e/endurance.mjs",
     "db:generate": "node --conditions=react-server node_modules/drizzle-kit/bin.cjs generate",
     "db:migrate": "tsx --conditions=react-server scripts/db-migrate.ts",
     "db:seed": "tsx --conditions=react-server scripts/db-seed.ts",

@@ -1,0 +1,205 @@
+.learned {
+  position: relative;
+  padding: clamp(5rem, 13svh, 8rem) var(--gutter) var(--gap-l);
+}
+/* The engraved roller that has just inked the proof below it. */
+.seam {
+  position: absolute;
+  inset-inline: -4vw;
+  top: 0;
+  height: clamp(3.25rem, 7.5svh, 4.75rem);
+  transform: translateY(-50%);
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .seam {
+  background: linear-gradient(
+    #26336f,
+    #8fa0de 16%,
+    #f4f6ff 27%,
+    #8d9ad2 38%,
+    #3a4684 62%,
+    #6b74a8 82%,
+    #141c4c
+  );
+}
+.learned h2 {
+  color: var(--quiet);
+  font-size: var(--text-lead);
+  letter-spacing: var(--track-heading);
+}
+.learned h3 {
+  font-size: clamp(2.1rem, 4.4vw, 4.4rem);
+  font-weight: 620;
+  letter-spacing: var(--track-display);
+  line-height: 0.96;
+}
+.learned p {
+  max-width: 32rem;
+  margin-top: 1rem;
+}
+.lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: var(--gap-m) var(--gap-l);
+  margin-top: var(--gap-s);
+}
+
+/* A proof as the printer hands it over: trim marks, a colour bar, and two inks that do not agree. */
+.proof {
+  --mark: #17151c;
+  position: relative;
+  padding: clamp(2.4rem, 3.6vw, 3.6rem) clamp(1.5rem, 3.4vw, 3.4rem) clamp(1.6rem, 2.4vw, 2.4rem);
+  background:
+    linear-gradient(var(--mark) 0 0) 1.4rem 0 / 1px 0.9rem no-repeat,
+    linear-gradient(var(--mark) 0 0) 0 1.4rem / 0.9rem 1px no-repeat,
+    linear-gradient(var(--mark) 0 0) calc(100% - 1.4rem) 0 / 1px 0.9rem no-repeat,
+    linear-gradient(var(--mark) 0 0) 100% 1.4rem / 0.9rem 1px no-repeat,
+    linear-gradient(var(--mark) 0 0) 1.4rem 100% / 1px 0.9rem no-repeat,
+    linear-gradient(var(--mark) 0 0) 0 calc(100% - 1.4rem) / 0.9rem 1px no-repeat,
+    linear-gradient(var(--mark) 0 0) calc(100% - 1.4rem) 100% / 1px 0.9rem no-repeat,
+    linear-gradient(var(--mark) 0 0) 100% calc(100% - 1.4rem) / 0.9rem 1px no-repeat,
+    linear-gradient(104deg, #f8f1e2, #f3ead8 46%, #e9dec7);
+  box-shadow:
+    0 1px 0 #fffaf0 inset,
+    0 50px 70px -36px rgb(3 8 44 / 0.85);
+  color: #17151c;
+  rotate: 1.2deg;
+  --focus: #1d3fd1;
+}
+.bar {
+  position: absolute;
+  top: 0.85rem;
+  left: 50%;
+  width: 9rem;
+  height: 0.7rem;
+  background: linear-gradient(90deg, #1d3fd1 0 25%, #f2542d 0 50%, #17151c 0 75%, #a79d89 0);
+  translate: -50% 0;
+}
+.inks {
+  position: relative;
+  width: min(100%, 36rem, 74svh);
+  margin-inline: auto;
+  aspect-ratio: 1.62;
+  isolation: isolate;
+}
+.inks span {
+  position: absolute;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 61.8%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #f8f1e2;
+  font-size: clamp(1.3rem, 2.9vw, 2.9rem);
+  font-weight: 640;
+  letter-spacing: -0.045em;
+  mix-blend-mode: multiply;
+  transition: scale 380ms var(--ease-out);
+}
+/* The screen that the ink went through is still visible at the edge of each disc. */
+.inks span::after {
+  content: '';
+  position: absolute;
+  inset: -5%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(circle, currentColor 34%, transparent 38%) 0 0 / 9px 9px;
+  mask: radial-gradient(circle, transparent 62%, #000 67%, transparent 71%);
+}
+.inks span:first-child {
+  left: 0;
+  padding-right: 34%;
+  background: #1d3fd1;
+}
+.inks span:first-child::after {
+  color: #1d3fd1;
+}
+.inks span:last-child {
+  right: 0;
+  padding-left: 34%;
+  background: #f2542d;
+  color: #17151c;
+}
+.inks span:last-child::after {
+  color: #f2542d;
+}
+.race[data-first='student'] .inks span:first-child,
+.race[data-first='desk'] .inks span:last-child {
+  scale: 1.05;
+}
+.race[data-first='student'] .inks span:last-child,
+.race[data-first='desk'] .inks span:first-child {
+  scale: 0.8;
+}
+.race {
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+}
+.starts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.starts button {
+  min-height: 48px;
+  padding-inline: 1.3rem;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1.5px #17151c;
+  font-weight: 560;
+  transition:
+    translate 90ms var(--ease-out),
+    background-color 140ms linear,
+    color 140ms linear;
+}
+.starts button:hover {
+  background: rgb(23 21 28 / 0.09);
+}
+.starts button:active {
+  translate: 0 3px;
+}
+.starts button[aria-pressed='true'] {
+  background: #17151c;
+  color: #f8f1e2;
+}
+.race > p {
+  min-height: 3.1em;
+  margin: 0;
+  text-align: center;
+}
+
+.rest {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--gap-m) var(--gap-l);
+  margin-top: var(--gap-l);
+}
+.wheel {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.rest h3 {
+  max-width: 8em;
+}
+.note p {
+  color: var(--quiet);
+}
+
+@media (max-width: 63.99rem) {
+  .lead {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 47.99rem) {
+  .rest {
+    grid-template-columns: 1fr;
+  }
+  .proof {
+    margin-inline: calc(var(--gutter) * -0.4);
+  }
+}

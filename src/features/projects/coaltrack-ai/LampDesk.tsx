@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { Project } from '@/content/schema';
 import { playCue } from '@/audio/player';
 import { NARROW, useMediaQuery } from '@/lib/useMediaQuery';
-import { stageLoop } from '@/stage/hooks';
+import { stageLoop, useScrollProgress } from '@/stage/hooks';
 import { lamp } from './lamp';
 import { MineDrawing } from './MineDrawing';
 import { mineFor, toWindow, TUNNEL, wholeView } from './mine';
@@ -36,6 +36,7 @@ export function LampDesk({ demo }: { demo: Project['demo'] }) {
   const [role, setRole] = useState<Role>('Mine worker');
   const [events, setEvents] = useState<Event[]>([]);
   const place = useRef<HTMLDivElement>(null);
+  const section = useRef<HTMLElement>(null);
   const count = useRef(0);
   const ids = useId();
 
@@ -66,9 +67,19 @@ export function LampDesk({ demo }: { demo: Project['demo'] }) {
     return () => observer.disconnect();
   }, [arrange]);
 
+  /* Once the desk is read, the camera goes into the lowest level. The labels stay behind. */
+  const enter = useCallback((value: number) => {
+    const box = place.current;
+    if (!box) return;
+    box.style.setProperty('--into', value.toFixed(3));
+    box.inert = value > 0.25;
+  }, []);
+  useScrollProgress('coal-enter', section, { start: 'bottom bottom', end: 'bottom 12%', onChange: enter });
+
   useEffect(() => {
     lamp.zones = mine.areas.map((entry) => ({
       heat: score(readings[entry.id]!) / 100,
+      dust: readings[entry.id]!.dust / MOST_DUST,
       selected: entry.id === selected,
     }));
     stageLoop.poke(500);
@@ -92,7 +103,7 @@ export function LampDesk({ demo }: { demo: Project['demo'] }) {
   };
 
   return (
-    <section id="demo" className={styles.demo} aria-labelledby="demo-title">
+    <section ref={section} id="demo" className={styles.demo} aria-labelledby="demo-title" data-stand="desk">
       <div className={styles.panel} data-quiet data-said="1">
         <h2 id="demo-title">{demo.title}</h2>
         <p>{demo.introduction}</p>

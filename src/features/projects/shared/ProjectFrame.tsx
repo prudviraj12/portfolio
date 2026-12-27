@@ -125,7 +125,13 @@ export function ProjectFrame({
             </span>
           </span>
           {/* The metal of this page is already turning into the next one. */}
-          <StageAnchor id={`next-${next.slug}`} theme={nextKey} className={styles.nextForm} guest ground={0.6} />
+          <StageAnchor
+            id={`next-${next.slug}`}
+            theme={nextKey}
+            className={styles.nextForm}
+            guest
+            ground={0.6}
+          />
         </StageLink>
         <p className={styles.others}>
           <StageLink href={previousHref}>Previous: {previous.name}</StageLink>

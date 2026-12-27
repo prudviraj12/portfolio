@@ -207,10 +207,14 @@ export class Leaves {
     return (far > enough ? hold.leaf + 1 : hold.leaf) - 2;
   }
 
-  /** Let go. The sheet falls to the side it is closer to, or to the one it was thrown at. */
-  release(): number {
+  /**
+   * Let go. The sheet falls to the side it is closer to, or to the one it was thrown at. `still` is the time in seconds
+   * since the last movement: a hand that has paused does not throw.
+   */
+  release(still = 0): number {
     const { hold } = this;
     if (!hold) return this.spread;
+    hold.speed *= Math.exp(-still / 0.07);
     this.turned = this.intent + 2;
     this.corner = hold.y > 0.12 ? -1 : 1;
     this.hold = null;
@@ -218,8 +222,9 @@ export class Leaves {
     return this.spread;
   }
 
-  get held(): boolean {
-    return this.hold !== null;
+  /** The side from which a sheet is being pulled, or null. */
+  get held(): Hand | null {
+    return this.hold?.from ?? null;
   }
 
   /** How far the sheet has to be turned so that the held place appears under the hand. */
@@ -333,30 +338,35 @@ export class Leaves {
 
   private pose(): void {
     const lid = this.angle(0);
-    let before: Bend | null = null;
-    this.leaves.forEach((leaf, i) => {
-      if (i === 0) return;
-      const bend = bendOf(leaf.turn.value, leaf.lead.value, leaf.bite, leaf.skew);
-      if (lid < Math.PI) {
-        /* Under the cover there is only as much room as it leaves. */
-        const room = Math.max(lid - 0.03, 0);
-        bend.a = Math.min(bend.a, room);
-        bend.b = Math.min(bend.b, room);
-      }
-      if (before) {
-        const [front, own] = [before, bend];
-        const air = 0.05 * Math.sin((front.b + own.b) / 2);
-        const goesLeft = i < this.turned || this.hold?.leaf === i - 1;
-        if (goesLeft || this.leaves[i - 1]!.turn.value === 1) {
-          own.a = Math.min(own.a, front.a);
-          own.b = Math.max(0, Math.min(own.b, front.b - air));
-        } else {
-          front.a = Math.max(front.a, own.a);
-          front.b = Math.min(Math.PI, Math.max(front.b, own.b + air));
-        }
-      }
-      leaf.bend = bend;
-      before = bend;
-    });
+    const sheets = this.leaves.slice(1);
+    for (const leaf of sheets) {
+      leaf.bend = bendOf(leaf.turn.value, leaf.lead.value, leaf.bite, leaf.skew);
+      if (lid === Math.PI) continue;
+      /* Under the cover there is only as much room as it leaves. */
+      const room = Math.max(lid - 0.03, 0);
+      leaf.bend.a = Math.min(leaf.bend.a, room);
+      leaf.bend.b = Math.min(leaf.bend.b, room);
+    }
+    const air = (front: Bend, own: Bend): number => 0.05 * Math.sin((front.b + own.b) / 2);
+    const goesLeft = (i: number): boolean =>
+      i < this.turned || this.hold?.leaf === i - 1 || this.leaves[i - 1]!.turn.value === 1;
+    /* Whoever follows to the left stays behind the sheet in front, whoever is pushed to the right carries it along. */
+    for (let i = 2; i < this.count; i++) {
+      if (!goesLeft(i)) continue;
+      const [front, own] = [this.leaves[i - 1]!.bend, this.leaves[i]!.bend];
+      own.b = Math.max(0, Math.min(own.b, front.b - air(front, own)));
+    }
+    for (let i = this.count - 1; i >= 2; i--) {
+      if (goesLeft(i)) continue;
+      const [front, own] = [this.leaves[i - 1]!.bend, this.leaves[i]!.bend];
+      front.a = Math.max(front.a, own.a);
+      front.b = Math.min(Math.PI, Math.max(front.b, own.b + air(front, own)));
+    }
+    /* In doubt the order counts more than the distance. */
+    for (let i = 2; i < this.count; i++) {
+      const [front, own] = [this.leaves[i - 1]!.bend, this.leaves[i]!.bend];
+      own.a = Math.min(own.a, front.a);
+      own.b = Math.min(own.b, front.b);
+    }
   }
 }

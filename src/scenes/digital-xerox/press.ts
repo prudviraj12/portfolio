@@ -312,7 +312,11 @@ export function createPress() {
   const group = new Group();
   group.matrixAutoUpdate = false;
   const pitch = { value: new Vector2(Math.cos(PITCH), Math.sin(PITCH)) };
-  const way = { uTrack: { value: null as Texture | null }, uWay: { value: new Vector2(2, 1) }, uPitch: pitch };
+  const way = {
+    uTrack: { value: null as Texture | null },
+    uWay: { value: new Vector2(2, 1) },
+    uPitch: pitch,
+  };
   const power = { value: 0 };
   const pulled = { value: 0 };
 

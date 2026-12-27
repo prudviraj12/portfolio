@@ -21,3 +21,5 @@ export function useMediaQuery(query: string): boolean {
 
 /** Same width as the `47.99rem` breakpoint in the style sheets. */
 export const NARROW = '(max-width: 47.99rem)';
+/** Same width as the `63.99rem` breakpoint in the style sheets. */
+export const COMPACT = '(max-width: 63.99rem)';

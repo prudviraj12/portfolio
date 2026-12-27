@@ -45,7 +45,11 @@ class Bay {
     const along: Point = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
     const length = Math.hypot(...along);
     const t: Point = [along[0] / length, along[1] / length, along[2] / length];
-    const side: Point = [t[1] * up[2] - t[2] * up[1], t[2] * up[0] - t[0] * up[2], t[0] * up[1] - t[1] * up[0]];
+    const side: Point = [
+      t[1] * up[2] - t[2] * up[1],
+      t[2] * up[0] - t[0] * up[2],
+      t[0] * up[1] - t[1] * up[0],
+    ];
     const at = (end: Point, a: number, b: number): Point => [
       end[0] + side[0] * a + up[0] * b,
       end[1] + side[1] * a + up[1] * b,
@@ -102,7 +106,9 @@ class Bay {
       for (let j = 0; j <= sides; j++) {
         const a = (j / sides) * TAU;
         const n: Point = [Math.cos(a), Math.sin(a), 0];
-        ring.push(this.vertex([c[0] + n[0] * radius, c[1] + n[1] * radius, c[2]], n, kind, id, c[2], j / sides));
+        ring.push(
+          this.vertex([c[0] + n[0] * radius, c[1] + n[1] * radius, c[2]], n, kind, id, c[2], j / sides),
+        );
       }
       if (last.length)
         for (let j = 0; j < sides; j++) this.quad(last[j]!, last[j + 1]!, ring[j + 1]!, ring[j]!);
@@ -175,7 +181,14 @@ class Bay {
       let last: readonly [number, number] | null = null;
       for (const { at, out: dir, u } of line) {
         const n: Point = [dir[0] * nOut, dir[1] * nOut, nAlong];
-        const a = this.vertex([at[0] + dir[0] * out, at[1] + dir[1] * out, z + along], n, STEEL, id, u, k * 0.13);
+        const a = this.vertex(
+          [at[0] + dir[0] * out, at[1] + dir[1] * out, z + along],
+          n,
+          STEEL,
+          id,
+          u,
+          k * 0.13,
+        );
         const b = this.vertex(
           [at[0] + dir[0] * out2, at[1] + dir[1] * out2, z + along2],
           n,
@@ -201,10 +214,24 @@ class Bay {
   }
 }
 
-const around = (a: number, r: number): readonly [number, number] => [Math.cos(a) * r, SPRING + Math.sin(a) * r];
+const around = (a: number, r: number): readonly [number, number] => [
+  Math.cos(a) * r,
+  SPRING + Math.sin(a) * r,
+];
 
 /** Numbers of parts that are not in every bay. The shader decides. */
-export const PART = { arch: 1, board: 10, joint: 40, sleeper: 50, rail: 60, cable: 70, hanger: 75, pipe: 80, flange: 81, plug: 90 };
+export const PART = {
+  arch: 1,
+  board: 10,
+  joint: 40,
+  sleeper: 50,
+  rail: 60,
+  cable: 70,
+  hanger: 75,
+  pipe: 80,
+  flange: 81,
+  plug: 90,
+};
 
 export function bayGeometry(instances: number): InstancedBufferGeometry {
   const bay = new Bay();
@@ -232,7 +259,15 @@ export function bayGeometry(instances: number): InstancedBufferGeometry {
   for (let i = 0; i < boards; i++) {
     const a = 0.1 + (i / (boards - 1)) * (Math.PI - 0.2);
     const [x, y] = around(a, RADIUS + 0.145);
-    bay.beam(TIMBER, PART.board + i, [x, y, -0.04], [x, y, BAY + 0.04], [Math.cos(a), Math.sin(a), 0], 0.2, 0.035);
+    bay.beam(
+      TIMBER,
+      PART.board + i,
+      [x, y, -0.04],
+      [x, y, BAY + 0.04],
+      [Math.cos(a), Math.sin(a), 0],
+      0.2,
+      0.035,
+    );
   }
   for (const side of [-1, 1])
     for (let i = 0; i < 2; i++) {

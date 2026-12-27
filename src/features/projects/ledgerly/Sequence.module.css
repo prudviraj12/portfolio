@@ -1,49 +1,53 @@
 .build {
-  padding: var(--gap-xl) var(--gutter) var(--gap-l);
+  padding: var(--gap-l) var(--gutter) var(--gap-l);
 }
 .build h2 {
-  max-width: 6em;
-  font-size: clamp(2.8rem, 8.4vw, 8.6rem);
-  letter-spacing: -0.055em;
-  line-height: 0.92;
+  width: fit-content;
+  max-width: 9em;
+  font-size: clamp(2.4rem, 5.4vw, 5.4rem);
+  letter-spacing: var(--track-display);
+  line-height: 0.96;
 }
+/* Endless paper from an accounting office. The strips at both sides belong to the printer. */
 .sheet {
-  --rule: rgb(11 107 69 / 0.24);
+  --print: #15201b;
+  --row: clamp(4.4rem, 10.4svh, 6rem);
   position: relative;
-  margin-top: var(--gap-l);
+  max-width: 78rem;
+  margin: clamp(1.75rem, 5svh, 3.5rem) auto 0;
+  padding: 1.75rem 3.4rem 2.5rem;
+  color: var(--print);
+}
+/* Paper for visitors without live 3D. The scene draws a better one. */
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 50%, #17241e 0 5.5px, #0000 6.5px) 0 0 / 34px 38px repeat-y,
+    radial-gradient(circle at 50%, #17241e 0 5.5px, #0000 6.5px) 100% 0 / 34px 38px repeat-y,
+    linear-gradient(#e6decb, #ddd4be);
 }
 /* Four account columns. A message is written across the columns that it crosses. */
 .parts {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 5px double #0b6b45;
-  border-bottom: 1px solid #0b6b45;
 }
 .parts li {
-  padding: 1rem clamp(0.75rem, 1.4vw, 1.5rem) 1.4rem;
+  padding: 0.5rem clamp(0.6rem, 1.2vw, 1.25rem) 1.1rem;
   text-align: center;
 }
 .parts h3 {
-  font-size: var(--text-heading);
+  font-size: var(--text-lead);
+  font-weight: 640;
   letter-spacing: var(--track-heading);
 }
 .parts p {
-  margin-top: 0.4rem;
-  color: var(--quiet);
-}
-.messages {
-  --row: clamp(4.6rem, 11svh, 6.5rem);
-  padding-bottom: 2rem;
-  background:
-    linear-gradient(
-        90deg,
-        transparent calc(50% - 0.5px),
-        rgb(190 72 60 / 0.6) 0 calc(50% + 0.5px),
-        transparent 0
-      )
-      0 0 / 25% 100%,
-    linear-gradient(transparent calc(100% - 1px), var(--rule) 0) 0 0 / 100% var(--row);
-  border-bottom: 5px double #0b6b45;
+  margin-top: 0.3rem;
+  color: #3c463f;
+  font-size: var(--text-small);
+  line-height: 1.35;
 }
 .messages li {
   --drawn: 1;
@@ -53,14 +57,13 @@
   height: var(--row);
   width: calc(var(--span) * 25%);
   margin-left: calc(var(--left) * 25% + 12.5%);
-  padding: 0 1.25rem 1.35rem;
+  padding: 0 1.25rem 1.55rem;
 }
 .text {
-  font-size: var(--text-lead);
+  font-size: clamp(1rem, 1.2vw, 1.2rem);
   font-weight: 560;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.012em;
   line-height: 1.2;
-  opacity: clamp(0, calc(var(--drawn) * 2 - 0.4), 1);
 }
 .messages li[data-back] .text {
   text-align: right;
@@ -72,48 +75,63 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-/* The stroke of the pen, and the claim at its tip. */
+/* The stroke of the pen. */
 .messages i {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0.55rem;
+  bottom: 12.5px;
   height: 3px;
-  background: #0b7a4f;
+  background: #0b6b45;
   transform: scaleX(var(--drawn));
   transform-origin: 0 50%;
 }
 .messages li[data-back] i {
   transform-origin: 100% 50%;
 }
-.messages li::after {
+:global(html:is([data-stage='static'], :not([data-stage]))) .messages li:nth-child(odd)::before {
   content: '';
   position: absolute;
-  bottom: calc(0.55rem - 6px);
-  left: calc(var(--drawn) * 100%);
-  width: 15px;
-  height: 15px;
-  margin-left: -8px;
-  border-radius: 50%;
-  background: #0b7a4f;
-  box-shadow: 0 0 0 4px #f2ede0;
+  inset: 0 -100vw;
+  z-index: -1;
+  background: rgb(11 107 69 / 0.13);
 }
-.messages li[data-back]::after {
-  left: calc((1 - var(--drawn)) * 100%);
+:global(html:is([data-stage='static'], :not([data-stage]))) .messages {
+  overflow: clip;
+  overflow-clip-margin: 0;
+}
+:global(html[data-stage='webgl']) .sheet[data-drawn]::before {
+  display: none;
+}
+:global(html[data-stage='webgl']) .sheet[data-drawn] :is([data-ink], i) {
+  opacity: 0;
+}
+/* The coin stands at the tip of the line that is being written. */
+.pen {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(5.4rem, 7.4vw, 7.6rem);
+  aspect-ratio: 1;
+  margin: calc(clamp(5.4rem, 7.4vw, 7.6rem) * -0.5) 0 0 calc(clamp(5.4rem, 7.4vw, 7.6rem) * -0.5);
+  pointer-events: none;
+}
+.fill {
+  position: absolute;
+  inset: 0;
 }
 
 .explained {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: var(--gap-l);
-  margin-top: var(--gap-l);
+  gap: var(--gap-m) clamp(3rem, 8vw, 9rem);
+  margin-top: var(--gap-m);
 }
 .explained p {
   max-width: 36rem;
-  font-size: var(--text-lead);
 }
 .explained p + p {
-  margin-top: 1.1rem;
+  margin-top: 0.9rem;
 }
 .explained dt {
   font-weight: 620;
@@ -125,26 +143,26 @@
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
   gap: 1rem;
-  padding-block: 0.75rem;
-  border-bottom: 1px solid rgb(11 107 69 / 0.3);
+  padding-block: 0.6rem;
+  border-bottom: 1px solid rgb(85 211 156 / 0.22);
 }
 
 @media (max-width: 63.99rem) {
+  .sheet {
+    padding: 1.5rem 2.2rem 2rem;
+  }
   .parts {
     grid-template-columns: 1fr 1fr;
   }
-  .messages {
-    background: linear-gradient(transparent calc(100% - 1px), var(--rule) 0) 0 0 / 100% 100%;
-    border: 0;
-    padding-block: 1rem;
+  .parts li {
+    text-align: left;
   }
   .messages li,
   .messages li[data-back] {
     height: auto;
     width: 100%;
     margin: 0;
-    padding: 0.8rem 0 0.8rem 1.6rem;
-    border-bottom: 1px solid var(--rule);
+    padding: 0.75rem 0.6rem;
   }
   .messages li[data-back] .text {
     text-align: left;
@@ -154,32 +172,20 @@
     width: auto;
     height: auto;
     clip-path: none;
-    color: var(--quiet);
-    font-size: 0.875rem;
+    color: #3c463f;
+    font-size: var(--text-small);
   }
   .messages i {
-    display: none;
-  }
-  .messages li::after,
-  .messages li[data-back]::after {
-    left: 8px;
-    bottom: auto;
-    top: 1.05rem;
-    width: 11px;
-    height: 11px;
-    opacity: var(--drawn);
+    visibility: hidden;
   }
 }
 @media (max-width: 47.99rem) {
-  .build h2 {
-    font-size: 15vw;
-  }
-  .parts {
-    grid-template-columns: 1fr;
+  .sheet {
+    margin-inline: calc(var(--gutter) * -0.5);
+    padding-inline: 1.7rem;
   }
   .parts li {
-    padding: 0.8rem 0;
-    text-align: left;
+    padding: 0.4rem 0.6rem 0.9rem;
   }
   .explained,
   .explained dl > div {

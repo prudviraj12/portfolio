@@ -131,7 +131,7 @@ export function Reading({ project }: { project: Project }) {
         <ProjectLinks project={project} demo />
       </div>
 
-      <div className={styles.problem}>
+      <div className={styles.problem} data-place="problem">
         <h2 id="problem">{project.problem.title}</h2>
         {project.problem.body.map((text) => (
           <p key={text}>{text}</p>

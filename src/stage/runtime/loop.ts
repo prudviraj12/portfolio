@@ -8,6 +8,12 @@ const REST_AFTER = 40_000;
 export const SWAY = 'metal';
 
 /**
+ * How many beats of the display lie between two frames. Always a whole number, because a frame that is shown for one
+ * beat and the next one for two looks like stutter. `beat` and `wanted` are times in milliseconds.
+ */
+export const beatsPerFrame = (beat: number, wanted: number): number => Math.max(1, Math.round(wanted / beat));
+
+/**
  * One loop for everything that draws, and the only one: `requestAnimationFrame` is asked for while somebody has a
  * reason to draw and not a moment longer. A page at rest therefore costs nothing at all.
  *
@@ -27,7 +33,11 @@ class StageLoop {
   private clock = 0;
   /** 1 while the visitor is around, eases to 0 when they are not. */
   life = 1;
-  /** Shortest time between two frames while something is going on, and while the metal merely sways. */
+  /** Time between two beats of the display, measured. */
+  private beat = 1000 / 60;
+  private beatAt = 0;
+  private readonly gaps: number[] = [];
+  /** Time between two frames while something is going on, and while the metal merely sways. */
   pace = { busy: 1000 / 76, calm: 1000 / 62 };
   /** Whether this frame is part of something that is going on. */
   busy = false;
@@ -100,19 +110,32 @@ class StageLoop {
     this.request = requestAnimationFrame(this.tick);
   };
 
-  private readonly tick = (): void => {
+  /** Late beats are common and say nothing about the display, so the quicker ones of the last second decide. */
+  private listen(at: number): void {
+    const gap = at - this.beatAt;
+    if (this.beatAt !== 0 && gap > 2 && gap < 60) this.gaps.push(gap);
+    this.beatAt = at;
+    if (this.gaps.length < 40) return;
+    this.gaps.sort((a, b) => a - b);
+    this.beat = this.gaps[8]!;
+    this.gaps.length = 0;
+  }
+
+  /** `at` is the moment of the beat, which is steadier than the moment in which the browser gets round to us. */
+  private readonly tick = (at: number): void => {
     this.request = 0;
     if (!this.active) {
-      this.last = 0;
+      this.last = this.beatAt = 0;
       return;
     }
     this.request = requestAnimationFrame(this.tick);
     const now = performance.now();
+    this.listen(at);
     this.busy = now < this.pokedUntil || this.holds.size > Number(this.holds.has(SWAY));
-    const interval = this.busy ? this.pace.busy : this.pace.calm;
-    if (this.last !== 0 && now - this.last < interval - 1.5) return;
-    const dt = this.last === 0 ? 1 / 60 : Math.min((now - this.last) / 1000, 1 / 15);
-    this.last = now;
+    const beats = beatsPerFrame(this.beat, this.busy ? this.pace.busy : this.pace.calm);
+    if (this.last !== 0 && at - this.last < (beats - 0.4) * this.beat) return;
+    const dt = this.last === 0 ? 1 / 60 : Math.min((at - this.last) / 1000, 1 / 15);
+    this.last = at;
     const present = now - this.touchedAt < REST_AFTER;
     this.life = present ? Math.min(1, damp(this.life, 1.02, 5, dt)) : damp(this.life, 0, 1.1, dt);
     this.clock += dt * this.life;

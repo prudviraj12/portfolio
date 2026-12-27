@@ -222,7 +222,7 @@ export default function FreelensScene() {
   const room = useMemo(() => createRoom(), []);
   const compiled = useCompiled(world.root);
   const taken = useTakeover({ shape: 'core', ready: compiled });
-  const field = useMemo(start, []);
+  const field = useMemo(() => start(), []);
 
   useEffect(
     () => () => {

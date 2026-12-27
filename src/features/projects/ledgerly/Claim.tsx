@@ -1,14 +1,16 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import type { Project } from '@/content/schema';
 import { playCue } from '@/audio/player';
 import { StageAnchor } from '@/stage/StageAnchor';
+import { StageMarker } from '@/stage/StageMarker';
 import { stageLoop } from '@/stage/hooks';
 import { useStage } from '@/stage/store';
 import {
   act,
   analyse,
+  LEVELS,
   open,
   read,
   rupees,
@@ -20,10 +22,13 @@ import {
   type Claim as ClaimState,
   type Status,
 } from './claims';
+import { Climb } from './Climb';
+import { desk, touchClaim } from './desk';
 import { Receipt, type Field } from './Receipt';
 import styles from './Claim.module.css';
 
 const SCAN = 2300;
+const MOST = Math.max(...SAMPLES.map((sample) => sample.total));
 const FIELDS: readonly Field[] = ['merchant', 'date', 'invoice', 'category', 'tax', 'total'];
 const FIELD_NAMES = { merchant: 'merchant', date: 'date', invoice: 'invoice number' } as const;
 const TASK: Record<Status, string> = {
@@ -50,12 +55,39 @@ export function Claim({ demo }: { demo: Project['demo'] }) {
   const { sample, status, entries } = claim;
   const steps = STEPS[status];
   const written = steps.find((step) => step.reason);
+  const doubtful = claim.read && verdict(sample) === 'review';
+
+  /* The hall answers to everything that happens here. */
+  useEffect(() => {
+    desk.chosen = SAMPLES.indexOf(sample);
+    desk.level = LEVELS[status] / LEVELS.paid;
+    desk.review = doubtful;
+    desk.reading = scanning;
+    stageLoop.poke();
+  }, [sample, status, doubtful, scanning]);
+  useEffect(
+    () => () => {
+      Object.assign(desk, { chosen: 0, hover: -1, pressed: -1, level: 0, review: false, reading: false });
+    },
+    [],
+  );
+  /** A ring of light runs from the chosen pile through the hall. */
+  const ring = (no = false): void => {
+    desk.refused = no;
+    desk.events += 1;
+    stageLoop.poke();
+  };
+  const touch = (part: 'hover' | 'pressed', i: number): void => {
+    touchClaim(part, i);
+    stageLoop.poke();
+  };
 
   const finish = (): void => {
     setScanning(false);
     setMarked(new Set(FIELDS));
     setClaim((current) => read(current));
     playCue('confirm');
+    ring();
     say(
       verdict(sample) === 'pass'
         ? 'The receipt was read. Every check passed.'
@@ -95,18 +127,21 @@ export function Claim({ demo }: { demo: Project['demo'] }) {
     setMarked(new Set());
     setWhy('');
     setRefused(false);
+    ring();
   };
   const press = (action: Action): void => {
     const result = act(claim, action, why);
     if (result.refused === 'reason') {
       setRefused(true);
       playCue('refuse');
+      ring(true);
       note.current?.focus();
       return;
     }
     setClaim(result.claim);
     setWhy('');
     setRefused(false);
+    ring(action === 'reject' || action === 'return');
     playCue(
       result.claim.status === 'paid'
         ? 'score'
@@ -121,7 +156,7 @@ export function Claim({ demo }: { demo: Project['demo'] }) {
 
   const phase = status === 'paid' ? 'paid' : scanning ? 'scanning' : claim.read ? 'read' : 'waiting';
   return (
-    <section id="demo" className={styles.claim} aria-labelledby="demo-title">
+    <section id="demo" className={styles.claim} aria-labelledby="demo-title" data-place="claim">
       <div className={styles.desk}>
         <div ref={sheet} className={styles.sheet} data-phase={phase}>
           <Receipt key={sample.id} sample={sample} id="claim" fields={marked} />
@@ -143,63 +178,41 @@ export function Claim({ demo }: { demo: Project['demo'] }) {
       </div>
 
       <div className={styles.book}>
-        <header>
+        <header data-hush>
           <h2 id="demo-title">{demo.title}</h2>
           <p>{demo.introduction}</p>
           <p className={styles.notice}>{demo.notice}</p>
         </header>
 
-        <fieldset className={styles.samples}>
+        <fieldset className={styles.samples} onPointerLeave={() => touch('hover', -1)}>
           <legend>Choose a claim</legend>
-          {SAMPLES.map((entry) => (
-            <label key={entry.id}>
+          {SAMPLES.map((entry, i) => (
+            <label
+              key={entry.id}
+              onPointerEnter={() => touch('hover', i)}
+              onPointerDown={() => touch('pressed', i)}
+              onPointerUp={() => touch('pressed', -1)}
+              onPointerLeave={() => touch('pressed', -1)}
+            >
               <input
                 type="radio"
                 name="ledgerly-sample"
                 checked={entry.id === sample.id}
                 onChange={() => choose(entry.id)}
               />
-              <span>{entry.number}</span>
-              <span>{entry.label}</span>
-              <span>{rupees(entry.total)}</span>
+              <StageMarker
+                id={`ledgerly-stack-${i}`}
+                className={styles.pile}
+                style={{ '--share': entry.total / MOST } as CSSProperties}
+              />
+              <span className={styles.name}>{entry.label}</span>
+              <span className={styles.sum}>{rupees(entry.total)}</span>
+              <span className={styles.number}>{entry.number}</span>
             </label>
           ))}
         </fieldset>
 
-        {claim.read ? (
-          <div className={styles.findings}>
-            <h3>
-              The analysis says <em data-result={verdict(sample)}>{verdict(sample)}</em>
-            </h3>
-            <ul role="list">
-              {analyse(sample).map((finding) => (
-                <li key={finding.name} data-result={finding.result}>
-                  <strong>{finding.name}</strong>
-                  <span>
-                    {finding.reason}
-                    {finding.fix ? <small>{finding.fix}</small> : null}
-                  </span>
-                  <b>{finding.result}</b>
-                </li>
-              ))}
-            </ul>
-            {sample.misread ? (
-              <p className={styles.readings}>
-                The machine read the {FIELD_NAMES[sample.misread.field]} as{' '}
-                <code>
-                  <del>{sample.misread.text}</del>
-                </code>
-                . A person corrected it to{' '}
-                <code>
-                  <ins>{sample[sample.misread.field]}</ins>
-                </code>
-                . Both readings stay on record.
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-
-        <div className={styles.task}>
+        <div className={styles.task} data-hush>
           <p className={styles.status}>
             <span>Status</span> <strong>{STATUS[status]}</strong>
           </p>
@@ -260,9 +273,43 @@ export function Claim({ demo }: { demo: Project['demo'] }) {
               </button>
             ) : null}
           </div>
+          <Climb claim={claim} />
         </div>
 
-        <table className={styles.entries}>
+        {claim.read ? (
+          <div className={styles.findings} data-hush>
+            <h3>
+              The analysis says <em data-result={verdict(sample)}>{verdict(sample)}</em>
+            </h3>
+            <ul role="list">
+              {analyse(sample).map((finding) => (
+                <li key={finding.name} data-result={finding.result}>
+                  <strong>{finding.name}</strong>
+                  <span>
+                    {finding.reason}
+                    {finding.fix ? <small>{finding.fix}</small> : null}
+                  </span>
+                  <b>{finding.result}</b>
+                </li>
+              ))}
+            </ul>
+            {sample.misread ? (
+              <p className={styles.readings}>
+                The machine read the {FIELD_NAMES[sample.misread.field]} as{' '}
+                <code>
+                  <del>{sample.misread.text}</del>
+                </code>
+                . A person corrected it to{' '}
+                <code>
+                  <ins>{sample[sample.misread.field]}</ins>
+                </code>
+                . Both readings stay on record.
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+
+        <table className={styles.entries} data-hush>
           <caption>Everything that happened to claim {sample.number}</caption>
           <thead>
             <tr>

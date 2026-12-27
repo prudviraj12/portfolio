@@ -1,0 +1,40 @@
+.hall {
+  display: none;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .hall {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  background:
+    radial-gradient(60% 26% at 50% 56%, rgb(38 140 88 / 0.42), transparent 72%),
+    linear-gradient(#0a0f0c, #0d1410 56%, #0a100d);
+}
+.floor {
+  position: absolute;
+  inset: 56% -60% -30%;
+  background:
+    repeating-linear-gradient(90deg, rgb(85 211 156 / 0.26) 0 1px, transparent 1px 7rem),
+    repeating-linear-gradient(rgb(85 211 156 / 0.2) 0 1px, transparent 1px 3.4rem), #0c1310;
+  transform: perspective(460px) rotateX(58deg);
+  transform-origin: 50% 0;
+  mask-image: linear-gradient(transparent, #000 30%);
+}
+.piles {
+  position: absolute;
+  inset: 34% 0 42%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.2vw;
+  padding-inline: 2vw;
+  opacity: 0.26;
+}
+.piles i {
+  flex: 1;
+  height: var(--height);
+  background:
+    linear-gradient(90deg, rgb(4 8 6 / 0.7), transparent 30% 60%, rgb(4 8 6 / 0.6)),
+    repeating-linear-gradient(#cfc7b1 0 2px, #857f6d 2px 3px);
+}

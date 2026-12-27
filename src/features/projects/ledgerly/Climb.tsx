@@ -33,8 +33,8 @@ export function Climb({ claim }: { claim: Claim }) {
             const d = `M${i} ${y(before)}V${y(step.level)}H${i + 1}`;
             return (
               <g key={i} data-fell={step.level < before || undefined}>
-                <path className={styles.glow} d={d} pathLength="1" />
-                <path d={d} pathLength="1" />
+                <path className={styles.glow} d={d} />
+                <path d={d} />
               </g>
             );
           })}

@@ -28,6 +28,7 @@
  */
 .panel {
   position: relative;
+  z-index: 2;
   display: grid;
   grid-template:
     'waiting sheet' auto
@@ -624,6 +625,13 @@
   }
   .waiting label {
     padding: 0.6rem 0.5rem;
+  }
+  /* The three lie side by side here, so the chosen one comes up instead of out. */
+  .waiting label:has(:checked) {
+    transform: translate3d(0, -4px, 0);
+  }
+  .waiting label:active {
+    transform: translate3d(0, 2px, 0) !important;
   }
   .who {
     flex-wrap: wrap;

@@ -73,6 +73,11 @@ export const keyboard: {
   pick: ((x: number, y: number) => number | null) | null;
 } = { strokes: [], live: false, hovered: null, waves: 0, pick: null };
 
+/** Sends a ring of light through all keys. */
+export function sendWave(): void {
+  keyboard.waves++;
+}
+
 /** Presses the keys for a word one after the other, or a single named key at once. */
 export function strike(names: string | readonly string[], pace = 0.045): void {
   if (!keyboard.live) return;

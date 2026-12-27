@@ -2,7 +2,7 @@
 
 import { useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { Euler, Matrix4, Quaternion, Vector3, type Vector4 } from 'three';
+import { Euler, type Matrix4, Quaternion, Vector3, type Vector4 } from 'three';
 import { ARRIVED } from '@/features/projects/gallery-organizer/journey';
 import { SAMPLE_PHOTOS } from '@/features/projects/gallery-organizer/photos';
 import { clamp, damp, lerp, smoothstep } from '@/lib/math';

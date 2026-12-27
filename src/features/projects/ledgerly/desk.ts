@@ -20,3 +20,8 @@ export const desk = {
   /** How the coin leans while it rolls along the lines of the record. */
   roll: [0.02, 0.16, 0] as [number, number, number],
 };
+
+/** The pointer came to a claim, or pressed it. -1 means none. */
+export function touchClaim(part: 'hover' | 'pressed', index: number): void {
+  desk[part] = index;
+}

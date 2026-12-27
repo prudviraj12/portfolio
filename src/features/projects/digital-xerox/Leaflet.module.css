@@ -1,19 +1,78 @@
 .build {
-  padding: var(--gap-xl) var(--gutter);
+  position: relative;
+  padding: var(--gap-l) var(--gutter) var(--gap-xl);
   overflow-x: clip;
 }
-.build h2 {
-  max-width: 7em;
-  font-size: clamp(2.7rem, 9.4vw, 9.5rem);
+/* The words on one side, and the pages that fly past the counter on the other. */
+.count {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: var(--gap-m) var(--gap-l);
+}
+.explained {
+  position: relative;
+  z-index: 1;
+}
+.explained h2 {
+  max-width: 8em;
+  margin-bottom: var(--gap-s);
+  font-size: clamp(2.4rem, 5.2vw, 5.2rem);
   font-weight: 640;
-  letter-spacing: -0.06em;
-  line-height: 0.88;
+  letter-spacing: var(--track-display);
+  line-height: 0.95;
+}
+.explained p {
+  max-width: 33rem;
+}
+.explained p + p {
+  margin-top: 0.9rem;
+  color: var(--quiet);
+}
+.explained h2 + p {
+  font-size: var(--text-lead);
+}
+.gate {
+  position: relative;
+  height: clamp(24rem, 76svh, 44rem);
+}
+.pages {
+  position: absolute;
+  inset: 0;
+}
+.gate p {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  color: var(--quiet);
+  font-size: var(--text-small);
+}
+.gate span {
+  color: var(--sheet);
+  font-size: clamp(2.6rem, 4.4vw, 4.4rem);
+  font-weight: 640;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+:global(html:is([data-stage='static'], :not([data-stage]), [data-motion='reduced'])) .gate p {
+  display: none;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .count {
+  grid-template-columns: 1fr;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .gate {
+  display: none;
 }
 .leaflet {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  margin-top: var(--gap-l);
+  margin-top: var(--gap-m);
+  color: #17151c;
   perspective: 1500px;
   perspective-origin: 50% 40%;
 }
@@ -21,10 +80,10 @@
   position: relative;
   display: grid;
   align-content: start;
-  min-height: clamp(20rem, 34vw, 34rem);
+  min-height: clamp(17rem, 25vw, 26rem);
   padding: clamp(0.9rem, 1.7vw, 1.75rem);
   background: #fbf5e8;
-  box-shadow: 0 40px 50px -40px rgb(23 21 28 / 0.6);
+  box-shadow: 0 46px 54px -38px rgb(3 8 44 / 0.9);
 }
 .leaflet li::after {
   content: '';
@@ -35,8 +94,8 @@
   pointer-events: none;
 }
 .leaflet svg {
-  width: min(100%, 13rem);
-  margin-bottom: clamp(1.25rem, 3vw, 3rem);
+  width: min(100%, 11rem);
+  margin-bottom: clamp(1rem, 1.8vw, 1.75rem);
 }
 .black {
   fill: #17151c;
@@ -66,31 +125,21 @@
   margin-top: 0.5rem;
 }
 
-.explained {
-  display: grid;
-  gap: 1.1rem;
-  margin: var(--gap-l) 0 0 auto;
-  width: min(100%, 44rem);
-  font-size: var(--text-lead);
-}
-.explained p:first-child {
-  font-size: var(--text-heading);
-  letter-spacing: var(--track-heading);
-  line-height: 1.24;
-}
 .stack {
-  margin-top: var(--gap-l);
-}
-.stack div {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1rem;
-  padding-block: 0.7rem;
-  border-top: 2px solid #17151c;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1.5rem clamp(1rem, 2vw, 2rem);
+  margin-top: var(--gap-m);
 }
 .stack dt {
-  font-size: var(--text-lead);
+  padding-top: 0.7rem;
+  border-top: 2px solid rgb(201 214 255 / 0.5);
   font-weight: 600;
+}
+.stack dd {
+  margin-top: 0.2rem;
+  color: var(--quiet);
+  font-size: var(--text-small);
 }
 
 @media (max-width: 63.99rem) {
@@ -105,8 +154,11 @@
   }
 }
 @media (max-width: 47.99rem) {
-  .build h2 {
-    font-size: 16vw;
+  .count {
+    grid-template-columns: 1fr;
+  }
+  .gate {
+    height: 20rem;
   }
   .leaflet {
     grid-template-columns: 1fr;
@@ -124,9 +176,5 @@
   }
   .leaflet p {
     margin-top: 0.25rem;
-  }
-  .stack div {
-    grid-template-columns: 1fr;
-    gap: 0;
   }
 }

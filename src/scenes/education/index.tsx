@@ -1,225 +1,284 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
-  DoubleSide,
+  CanvasTexture,
+  Euler,
   Group,
+  LinearMipmapLinearFilter,
   Mesh,
-  PlaneGeometry,
-  ShaderMaterial,
-  BoxGeometry,
-  type BufferGeometry,
+  Quaternion,
+  Vector2,
+  Vector3,
+  type Vector4,
 } from 'three';
-import { damp } from '@/lib/math';
-import { createPlateGeometry } from '@/stage/geometry/plate';
-import { placeOf, pointer, stage, stageLoop, useCompiled, useStageFrame } from '@/stage/hooks';
+import { placeOnSheet } from '@/features/education/bend';
+import { volume } from '@/features/education/volume';
+import { clamp, damp, lerp, smoothstep, Spring } from '@/lib/math';
+import { placeOf, pointer, readRect, stageLoop, useCompiled, useStageFrame } from '@/stage/hooks';
+import { printPage } from '@/stage/print';
+import { CAMERA } from '@/stage/runtime/frame';
 import { stageState } from '@/stage/store';
 import { useTakeover } from '@/stage/takeover';
+import { createBinding, stampCover } from './binding';
+import { createPaper, SHADES, type LeafMesh } from './paper';
+import { Study } from './Study';
 
-const LIGHT = /* glsl */ `
-float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-/* The studio's key light from the upper left, and a little emerald from the right. */
-vec3 studioLight(vec3 n) {
-  float key = max(dot(n, normalize(vec3(-0.52, 0.72, 0.46))), 0.0);
-  float fill = max(dot(n, normalize(vec3(0.85, 0.15, 0.5))), 0.0);
-  return vec3(0.115) + vec3(1.0, 0.97, 0.91) * key * 0.95 + vec3(0.18, 0.62, 0.42) * fill * 0.17;
-}
-`;
-
-/** A sheet bent around the spine. Its normal comes from the bend, so light runs over the paper as it turns. */
-const LEAF_VERTEX = /* glsl */ `
-uniform float uAngle;
-varying vec3 vNormalW;
-varying vec2 vPaper;
-varying float vSpine;
-vec3 sheet(vec2 q) {
-  float t = q.x, bend = sin(uAngle);
-  float angle = uAngle + bend * (0.38 - 0.69 * t + 0.16 * q.y);
-  float y = 0.43 * sqrt(t + 0.004) * (1.0 - 0.72 * t);
-  return vec3(0.94 * t * cos(angle), y + 0.92 * t * sin(angle) - 0.112, 0.66 - 1.32 * q.y);
-}
-void main() {
-  vec3 p = sheet(uv);
-  float e = 0.012;
-  vec3 a = sheet(vec2(min(uv.x + e, 1.0), uv.y)) - sheet(vec2(max(uv.x - e, 0.0), uv.y));
-  vec3 b = sheet(vec2(uv.x, min(uv.y + e, 1.0))) - sheet(vec2(uv.x, max(uv.y - e, 0.0)));
-  vNormalW = normalize(mat3(modelMatrix) * cross(a, b));
-  vPaper = uv;
-  vSpine = uv.x;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-}
-`;
-const LEAF_FRAGMENT = /* glsl */ `
-varying vec3 vNormalW;
-varying vec2 vPaper;
-varying float vSpine;
-uniform float uBlank;
-${LIGHT}
-void main() {
-  vec2 uv = vPaper;
-  vec3 n = normalize(vNormalW) * (gl_FrontFacing ? 1.0 : -1.0);
-  if (n.y < 0.0) n = -n;
-  /* Lines of text with uneven ends, and a heading above them. */
-  float rows = 24.0, row = floor(uv.y * rows);
-  float body = step(0.13, uv.x) * step(uv.x, 0.60 + 0.26 * hash(vec2(row, 4.0))) * step(0.16, uv.y) * step(uv.y, 0.76);
-  float words = step(0.20, hash(vec2(floor(uv.x * 46.0), row)));
-  float ink = body * words * smoothstep(0.30, 0.36, fract(uv.y * rows)) * smoothstep(0.66, 0.60, fract(uv.y * rows));
-  ink = max(ink, step(0.13, uv.x) * step(uv.x, 0.46) * step(0.815, uv.y) * step(uv.y, 0.85));
-  float fibre = hash(floor(uv * 620.0)) * 0.5 + hash(floor(uv * 210.0)) * 0.5;
-  vec3 paper = vec3(0.93, 0.865, 0.735) * (0.965 + 0.05 * fibre);
-  paper = mix(paper, vec3(0.055, 0.085, 0.066), ink * 0.72 * (1.0 - uBlank));
-  /* It is dark where the pages meet. */
-  float fold = 1.0 - 0.72 * exp(-vSpine * 9.0);
-  vec3 color = paper * studioLight(n) * fold;
-  gl_FragColor = vec4(color, 1.0);
-  #include <colorspace_fragment>
-}
-`;
-
-const SOLID_VERTEX = /* glsl */ `
-varying vec3 vNormalW;
-varying vec3 vLocal;
-varying vec3 vNormalL;
-void main() {
-  vLocal = position;
-  vNormalL = normal;
-  vNormalW = normalize(mat3(modelMatrix) * normal);
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-}
-`;
-/** Bookbinder's cloth: a fine weave that breaks up the light, darker in the hinge. */
-const CLOTH = /* glsl */ `
-varying vec3 vNormalW;
-varying vec3 vLocal;
-varying vec3 vNormalL;
-${LIGHT}
-void main() {
-  vec2 q = abs(vNormalL.z) > 0.6 ? vLocal.xy : abs(vNormalL.y) > 0.6 ? vLocal.xz : vLocal.yz;
-  vec2 weave = q * 170.0;
-  float cloth = 0.5 + 0.25 * (sin(weave.x * 6.2832) + sin(weave.y * 6.2832));
-  float knots = hash(floor(weave));
-  vec3 n = normalize(vNormalW + (vec3(knots, hash(floor(weave) + 7.0), 0.5) - 0.5) * 0.10);
-  vec3 color = vec3(0.012, 0.150, 0.092) * (0.78 + 0.30 * cloth + 0.16 * knots) * studioLight(n);
-  color += vec3(0.20, 0.70, 0.46) * pow(1.0 - abs(n.z), 4.0) * 0.05;
-  gl_FragColor = vec4(color, 1.0);
-  #include <colorspace_fragment>
-}
-`;
-/** The block of pages seen from its cut sides: hundreds of thin edges. */
-const BLOCK = /* glsl */ `
-varying vec3 vNormalW;
-varying vec3 vLocal;
-varying vec3 vNormalL;
-${LIGHT}
-void main() {
-  float line = floor((vLocal.y + 1.0) * 190.0);
-  float along = abs(vNormalL.x) > 0.5 ? vLocal.z : vLocal.x;
-  float edge = 0.70 + 0.30 * hash(vec2(line, 1.0)) - 0.12 * hash(vec2(line, floor(along * 14.0)));
-  vec3 color = vec3(0.80, 0.715, 0.56) * edge * studioLight(normalize(vNormalW));
-  gl_FragColor = vec4(color, 1.0);
-  #include <colorspace_fragment>
-}
-`;
+/** Most movable sheets: cover, end paper and chapters. */
+const MOST = 14;
 
 function build() {
   const root = new Group();
   const book = new Group();
-  /* Tilted towards the visitor, like a book on a stand. */
-  book.rotation.x = 0.86;
-  root.add(book);
-  const geometries: BufferGeometry[] = [];
-  const materials: ShaderMaterial[] = [];
-  const solid = (fragmentShader: string): ShaderMaterial => {
-    const material = new ShaderMaterial({
-      name: 'book',
-      vertexShader: SOLID_VERTEX,
-      fragmentShader,
-      toneMapped: false,
-    });
-    materials.push(material);
-    return material;
-  };
-  const cloth = solid(CLOTH);
-  const block = solid(BLOCK);
-  const board = createPlateGeometry(0.515, 0.735, 0.03, 0.062, 0.016, 8).rotateX(-Math.PI / 2);
-  const pages = new BoxGeometry(0.935, 0.17, 1.325);
-  geometries.push(board, pages);
-  for (const side of [-1, 1]) {
-    const cover = new Mesh(board, cloth);
-    cover.position.set(side * 0.508, -0.215, 0);
-    cover.rotation.z = side * 0.06;
-    const paper = new Mesh(pages, block);
-    paper.position.set(side * 0.472, -0.099, 0);
-    paper.rotation.z = side * 0.085;
-    book.add(cover, paper);
-  }
-  const sheet = new PlaneGeometry(1, 1, 46, 8);
-  geometries.push(sheet);
-  const leaf = (angle: number): Mesh<PlaneGeometry, ShaderMaterial> => {
-    const material = new ShaderMaterial({
-      name: 'leaf',
-      vertexShader: LEAF_VERTEX,
-      fragmentShader: LEAF_FRAGMENT,
-      side: DoubleSide,
-      toneMapped: false,
-      uniforms: { uAngle: { value: angle }, uBlank: { value: 0 } },
-    });
-    materials.push(material);
-    const mesh = new Mesh(sheet, material);
-    mesh.frustumCulled = false;
-    return mesh;
-  };
-  const turning = leaf(0.02);
-  turning.position.y = 0.007;
-  const under = leaf(0.02);
-  under.position.y = 0.004;
-  book.add(leaf(0), leaf(Math.PI), turning, under);
-  const ribbon = new Mesh(
-    createPlateGeometry(0.036, 0.25, 0.004, 0.008, 0.003, 2).rotateX(-Math.PI / 2),
-    cloth,
-  );
-  ribbon.position.set(0.128, -0.128, 0.69);
-  ribbon.rotation.z = -0.1;
-  geometries.push(ribbon.geometry);
-  book.add(ribbon);
+  const binding = createBinding();
+  const paper = createPaper();
+  const leaves: LeafMesh[] = Array.from({ length: MOST }, () => paper.leaf());
+  book.add(...binding.group, paper.left, paper.right, ...leaves, binding.under);
+  root.add(book, binding.foot);
   root.visible = false;
-  return {
-    root,
-    turning,
-    under,
-    dispose() {
-      for (const item of [...geometries, ...materials]) item.dispose();
-    },
-  };
+  return { root, book, binding, paper, leaves };
 }
 
-/** The metal book turns into cloth and paper. One page follows the pointer, and a second one hesitates behind it. */
+/** Pictures of all pages, made from the elements of the document, one per frame. */
+class Printer {
+  private readonly pages = new Map<string, CanvasTexture>();
+  private queue: string[] = [];
+  private key = '';
+  private still = 0;
+
+  get(name: string): CanvasTexture | null {
+    return this.pages.get(name) ?? null;
+  }
+
+  /** Returns true when every page has been printed in its present size. */
+  step(size: string, chapters: number, dt: number): boolean {
+    const key = `${size} ${volume.edition}`;
+    if (key !== this.key) {
+      /* Wait until the window has stopped changing its size. The old prints are good enough until then. */
+      this.still = this.key.split(' ')[0] === '' ? 1 : 0;
+      this.key = key;
+      this.queue = [];
+      for (let i = 0; i < chapters; i++) this.queue.push(`${i}-left`, `${i}-right`);
+    }
+    if (!this.queue.length) return true;
+    stageLoop.poke();
+    this.still += dt;
+    if (this.still < 0.18 || document.fonts.status !== 'loaded') return false;
+    this.print(this.queue.shift()!);
+    return this.queue.length === 0;
+  }
+
+  private print(name: string): void {
+    const element = document.querySelector<HTMLElement>(`[data-page="${name}"]`);
+    this.pages.get(name)?.dispose();
+    this.pages.delete(name);
+    if (!element?.offsetWidth) return;
+    const texture = new CanvasTexture(printPage(element, clamp(window.devicePixelRatio, 1, 2) * 1.25));
+    texture.minFilter = LinearMipmapLinearFilter;
+    texture.anisotropy = 8;
+    this.pages.set(name, texture);
+  }
+
+  dispose(): void {
+    for (const page of this.pages.values()) page.dispose();
+    this.pages.clear();
+    this.key = '';
+  }
+}
+
+/** The metal book turns into cloth and paper. It stands on a desk until the visitor picks it up. */
 export default function EducationScene() {
   const world = useMemo(() => build(), []);
+  const printer = useMemo(() => new Printer(), []);
+  const study = useMemo(
+    () => ({ uNear: { value: 0 }, uEdge: { value: -0.5 }, uBook: { value: new Vector3(0, 0, 0.8) } }),
+    [],
+  );
+  const motion = useMemo(
+    () => ({
+      near: new Spring(0, 6.2, 0.94),
+      ajar: new Spring(0, 9, 0.7),
+      tilt: new Vector2(),
+      label: '',
+      from: { at: new Vector3(), turn: new Quaternion() },
+      to: { at: new Vector3(), turn: new Quaternion() },
+      euler: new Euler(),
+    }),
+    [],
+  );
   const ready = useCompiled(world.root);
-  const late = useRef(0);
-  const amount = useTakeover({
-    ready,
-    shape: 'book',
-    wanted: () => !stageState().preview && placeOf('education')?.parentElement?.dataset.book === 'open',
-  });
-  useEffect(() => () => world.dispose(), [world]);
-  useStageFrame(({ dt }) => {
-    const { root, turning, under } = world;
-    const { director } = stage;
-    if (!director) return;
-    root.visible = amount.current > 0;
+  const amount = useTakeover({ ready, shape: 'book', wanted: () => !stageState().preview });
+
+  useEffect(
+    () => () => {
+      document.querySelector('[data-book]')?.removeAttribute('data-printed');
+      printer.dispose();
+      world.binding.dispose();
+      for (const geometry of world.paper.geometries) geometry.dispose();
+      world.root.traverse((node) => {
+        if (node instanceof Mesh && node.material.name.startsWith('book-')) node.material.dispose();
+      });
+    },
+    [world, printer],
+  );
+
+  useStageFrame(({ dt, width, height, unitsPerPixel: unit }) => {
+    const { root, book, binding, paper, leaves } = world;
+    const { leaves: state } = volume;
+    const { motion: wanted, phase } = stageState();
+    const calm = wanted === 'reduced';
+    const place = placeOf('education');
+    const page = document.querySelector<HTMLElement>('[data-page="0-right"]');
+    const desk = document.querySelector<HTMLElement>('[data-book]');
+    if (!place || !page || !desk) return;
+
+    /* 1. The pages of the document say how large the open book is and where its spine stands. */
+    const box = page.getBoundingClientRect();
+    const tall = Math.max(box.height, 1);
+    const wide = box.width / tall;
+    const single = width < 768;
+    state.width = wide;
+    state.enough = single ? 0.32 : 0.5;
+    const middle = box.top + tall / 2;
+    state.eye = {
+      x: (width / 2 - box.left) / tall,
+      y: (middle - height / 2) / tall,
+      distance: CAMERA.distance / (tall * unit),
+    };
+    binding.fit(wide);
+    paper.width.value = wide;
+    const label = `${volume.title}|${volume.years}`;
+    if (label !== motion.label && volume.title) {
+      motion.label = label;
+      binding.foil.value?.dispose();
+      binding.foil.value = stampCover(volume.title, volume.years);
+    }
+
+    /* 2. Move on. Everything can change its mind at any moment. */
+    if (!calm) state.step(dt);
+    const open = state.turned > 0;
+    const { near, ajar } = motion;
+    if (calm) near.snap(open ? 1 : 0);
+    else near.step(open ? 1 : 0, dt);
+    ajar.step(!calm && volume.touched && !open ? 0.36 : 0, dt);
+    const settling =
+      Math.abs(near.value - (open ? 1 : 0)) > 0.0006 ||
+      Math.abs(near.velocity) > 0.002 ||
+      Math.abs(ajar.velocity) > 0.002;
+    if (state.busy || settling) stageLoop.poke();
+    const n = clamp(near.value);
+    study.uNear.value = smoothstep(0, 1, n);
+    study.uEdge.value = lerp(-0.5, 1.6, smoothstep(0, 1, n));
+    study.uBook.value.set(
+      ((box.left + (single ? box.width / 2 : 0)) * 2 - width) / height,
+      1 - (2 * middle) / height,
+      tall / height,
+    );
+
+    root.visible = amount.current > 0 && phase !== 'departing';
+    const printed = printer.step(`${Math.round(box.width)}x${Math.round(tall)}`, state.count - 2, dt);
+    if (root.visible && printed && binding.foil.value) desk.dataset.printed = '';
+    else delete desk.dataset.printed;
     if (!root.visible) return;
-    root.position.copy(director.metal.position);
-    root.rotation.copy(director.metal.rotation);
-    root.scale.copy(director.metal.scale);
-    const calm = stageState().motion === 'reduced';
-    const target = calm ? 1.1 : amount.current * (1.42 - pointer.x * 0.85);
-    const angle = turning.material.uniforms.uAngle!;
-    angle.value = calm ? target : damp(angle.value as number, target, 7, dt);
-    late.current = calm ? 0.42 : damp(late.current, (angle.value as number) * 0.42, 3.2, dt);
-    under.material.uniforms.uAngle!.value = late.current;
-    if (Math.abs((angle.value as number) - target) > 0.002) stageLoop.poke(240);
+
+    /* 3. From its place on the desk to the reader. */
+    const follows = !calm && pointer.fine && pointer.clientX >= 0;
+    motion.tilt.x = damp(motion.tilt.x, follows ? pointer.x : 0, 5, dt);
+    motion.tilt.y = damp(motion.tilt.y, follows ? pointer.y : 0, 5, dt);
+    if (Math.abs(motion.tilt.x - (follows ? pointer.x : 0)) > 0.002) stageLoop.poke();
+    const lid = Math.max(state.angle(0), open ? 0 : ajar.value);
+    const share = lid / Math.PI;
+    const rect = readRect(place);
+    const size = Math.min(rect.height * 0.8, (rect.width * 0.82) / wide) * unit;
+    const { from, to, euler } = motion;
+    from.turn.setFromEuler(euler.set(0.1 - motion.tilt.y * 0.04, 0.52 + motion.tilt.x * 0.16, 0, 'YXZ'));
+    /* The closed book is as wide as one page, so its middle is not its spine. */
+    from.at
+      .set(-wide / 2, 0, -0.02)
+      .multiplyScalar(size)
+      .applyQuaternion(from.turn);
+    from.at.x += (rect.x - width / 2) * unit;
+    from.at.y += (height / 2 - rect.y) * unit;
+    to.turn.setFromEuler(euler.set(-motion.tilt.y * 0.035, motion.tilt.x * 0.05, 0, 'YXZ'));
+    to.at.set((box.left - width / 2) * unit, (height / 2 - middle) * unit, 0);
+    const eased = n;
+    book.position.lerpVectors(from.at, to.at, eased);
+    book.position.z -= Math.sin(Math.PI * n) * 0.35;
+    book.quaternion.slerpQuaternions(from.turn, to.turn, eased);
+    book.scale.setScalar(lerp(size, tall * unit, eased) * lerp(0.94, 1, amount.current));
+
+    /* 4. The boards, and the sheets between them. */
+    const edge = binding.turn(lid);
+    let turned = 0;
+    for (let i = 2; i < state.count; i++) turned += state.share(i);
+    turned /= Math.max(state.count - 2, 1);
+    const { right, left } = binding.levels(turned);
+    (paper.right.material.uniforms.uFill!.value as Vector2).set(-0.044, right);
+    (paper.left.material.uniforms.uFill!.value as Vector2).set(-0.044, left);
+    /* Below the end paper, so nobody sees it come. */
+    paper.left.visible = state.share(1) === 1;
+
+    const { uShade, uShadeOn } = paper.shades;
+    let shades = 0;
+    const cast = (x0: number, z0: number, x1: number, z1: number, strength: number): void => {
+      if (shades >= SHADES || strength < 0.01) return;
+      uShade.value[shades]!.set(x0, z0, x1, z1);
+      uShadeOn.value[shades++] = strength;
+    };
+    if (lid > 0.02 && share < 0.98) cast(edge.x, edge.z, edge.x, edge.z, smoothstep(0, 0.08, 1 - share));
+    leaves.forEach((mesh, i) => {
+      const { uniforms } = mesh.material;
+      if (i === 0 || i >= state.count) return void (mesh.visible = false);
+      const u = state.share(i);
+      const bend = state.bend(i);
+      const lying = (u === 0 && bend.b < 0.004) || (u === 1 && bend.b > Math.PI - 0.004);
+      /* Of all sheets that lie still, only the upper one on each side can be seen. */
+      const hidden =
+        lying &&
+        (u === 0
+          ? i > 1 && state.share(i - 1) === 0 && state.bend(i - 1).b < 0.004
+          : state.share(i + 1) === 1);
+      mesh.visible = !hidden && lid > 0.01;
+      if (!mesh.visible) return;
+      (uniforms.uBend!.value as Vector4).set(bend.a, bend.b, bend.m, bend.s);
+      (uniforms.uLevel!.value as Vector4).set(right, left, u, lying ? 0 : 0.0016);
+      uniforms.uUnder!.value = lying ? 1 : 0;
+      uniforms.uEnd!.value = i === 1 ? 1 : 0;
+      const front = printer.get(`${i - 2}-right`);
+      const back = printer.get(`${i - 1}-left`);
+      uniforms.uFront!.value = front;
+      uniforms.uBack!.value = back;
+      (uniforms.uInk!.value as Vector2).set(front ? 1 : 0, back ? 1 : 0);
+      if (!lying) {
+        const foot = placeOnSheet(bend, wide, wide, -0.5);
+        const head = placeOnSheet(bend, wide, wide, 0.5);
+        cast(foot[0], foot[2], head[0], head[2], clamp(Math.max(foot[2], head[2]) * 14));
+      }
+    });
+    for (let i = shades; i < SHADES; i++) uShadeOn.value[i] = 0;
+
+    /* 5. Shadows on the desk. */
+    const half = lerp(wide / 2, wide + 0.05, share);
+    const { under, foot } = binding;
+    under.position.set(lerp(wide / 2, 0, share) + 0.05, -0.05, -0.09);
+    (under.material.uniforms.uBox!.value as Vector4).set(half, 0.5, 0.16, 0.8 * smoothstep(0.45, 1, n));
+    under.visible = n > 0.45;
+    foot.visible = n < 0.6;
+    foot.scale.setScalar(size);
+    foot.rotation.set(-Math.PI / 2, 0, from.turn.y * 2, 'YXZ');
+    foot.position.set((rect.x - width / 2) * unit, (height / 2 - rect.y) * unit - size * 0.515, -0.02);
+    (foot.material.uniforms.uBox!.value as Vector4).set(
+      wide / 2,
+      0.05,
+      0.17,
+      0.92 * (1 - smoothstep(0, 0.6, n)),
+    );
   });
-  return <primitive object={world.root} />;
+
+  return (
+    <>
+      <Study uniforms={study} />
+      <primitive object={world.root} dispose={null} />
+    </>
+  );
 }

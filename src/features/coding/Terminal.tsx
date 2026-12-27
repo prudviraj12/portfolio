@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { playCue } from '@/audio/player';
 import { stageLoop, useScrollProgress } from '@/stage/hooks';
 import { StageMarker } from '@/stage/StageMarker';
-import { keyboard, KEYS, strike } from './keys';
+import { keyboard, KEYS, sendWave, strike } from './keys';
 import styles from './Terminal.module.css';
 
 const NAMES = ['help', 'whoami', 'projects', 'skills', 'github', 'leetcode', 'contact', 'clear'] as const;
@@ -64,7 +64,7 @@ export function Terminal({ answers }: { answers: Readonly<Record<string, string>
     };
     const known = Object.hasOwn(replies, name);
     if (name === 'sudo hire prudvi') {
-      keyboard.waves++;
+      sendWave();
       stageLoop.poke(2400);
     }
     playCue(name === 'sudo hire prudvi' ? 'score' : known ? 'tick' : 'refuse');

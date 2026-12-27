@@ -109,6 +109,25 @@
   z-index: 2;
   color: var(--ink);
 }
+/* The lamps as the page draws them, until the live hall stands there. */
+.hall::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--day);
+  background:
+    linear-gradient(rgb(255 255 255 / 0.95), transparent 38%),
+    radial-gradient(70% 34% at 50% 100%, rgb(255 255 255 / 0.8), transparent),
+    repeating-linear-gradient(90deg, rgb(74 108 166 / 0.13) 0 1px, transparent 1px 7.5rem),
+    repeating-linear-gradient(0deg, rgb(74 108 166 / 0.13) 0 1px, transparent 1px 7.5rem),
+    repeating-linear-gradient(90deg, rgb(74 108 166 / 0.06) 0 1px, transparent 1px 1.5rem),
+    repeating-linear-gradient(0deg, rgb(74 108 166 / 0.06) 0 1px, transparent 1px 1.5rem), #e3eaf4;
+}
+:global([data-opd][data-live]) .hall::before {
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
+}
 .problem {
   position: absolute;
   left: var(--gutter);
@@ -436,6 +455,9 @@
   opacity: 1;
 }
 @media (max-width: 47.99rem) {
+  :global(html[data-motion='reduced']) .telling {
+    grid-template-columns: minmax(0, 1fr);
+  }
   :global(html[data-motion='reduced']) .words,
   :global(html[data-motion='reduced']) .heart,
   :global(html[data-motion='reduced']) .still,

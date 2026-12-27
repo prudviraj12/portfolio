@@ -36,8 +36,9 @@ export function Cursor() {
 
     const frame = (): void => {
       const dt = Math.min(gsap.ticker.deltaRatio() / 60, 0.05);
-      /* The control may have been removed by its own click. Look again at what lies under the pointer. */
-      if (hugging && !hugging.isConnected) consider(document.elementFromPoint(targetX, targetY));
+      /* Its own click may have removed the control or put it away. Look again at what lies under the pointer. */
+      if (hugging && (!hugging.isConnected || hugging.closest('[inert]')))
+        consider(document.elementFromPoint(targetX, targetY));
       if (hugging) {
         const box = hugging.getBoundingClientRect();
         /* Magnetic: rests on the control, leaning a little towards the pointer. */
@@ -59,11 +60,12 @@ export function Cursor() {
       node.style.height = `${height.toFixed(1)}px`;
       node.style.borderRadius = `${radius.toFixed(1)}px`;
       node.style.opacity = opacity.toFixed(3);
-      if (performance.now() > idleAt && !hugging) {
+      if (performance.now() > idleAt) {
         running = false;
         gsap.ticker.remove(frame);
       }
     };
+    /* It comes to rest on a control as well. Moving, pressing and scrolling wake it up again. */
     const wake = (): void => {
       idleAt = performance.now() + 700;
       if (!running && !prefersReducedMotion()) {

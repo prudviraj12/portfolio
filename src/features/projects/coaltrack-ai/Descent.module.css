@@ -1,6 +1,6 @@
 .descent {
   position: relative;
-  height: calc(100svh + 460vh);
+  height: calc(100svh + 330vh);
 }
 .pin {
   position: sticky;
@@ -141,7 +141,7 @@
 
 @media (max-width: 47.99rem) {
   .descent {
-    height: calc(100svh + 380vh);
+    height: calc(100svh + 300vh);
   }
   .helmet {
     left: 9vw;

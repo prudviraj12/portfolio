@@ -2,6 +2,8 @@ import { useEffect, type RefObject } from 'react';
 
 /** Pixels from the lower edge of the window in which the pointer calls the dock back. */
 const NEAR = 96;
+/** Pages that need the lower edge for their own buttons only give it back at the very edge. */
+const NEAR_READING = 12;
 /** The dock came back over the text because the visitor scrolled up. It leaves again if they keep reading. */
 const LINGER = 2400;
 
@@ -21,6 +23,7 @@ export function dockHasRoom({ y, page, window }: DockSight): boolean {
 /**
  * Keeps the dock out of the way of the text. It leaves while the visitor scrolls down, and returns when they scroll up,
  * when the pointer comes near the lower edge, when it receives keyboard focus and wherever it has room of its own.
+ * `data-reading` on the document asks it to stay away also where the page does not scroll.
  * Writes an attribute instead of state, so scrolling never renders anything.
  */
 export function useDockAway(dock: RefObject<HTMLElement | null>, path: string): void {
@@ -33,11 +36,12 @@ export function useDockAway(dock: RefObject<HTMLElement | null>, path: string): 
     let near = false;
     let height = document.documentElement.scrollHeight;
 
-    const show = (on: boolean): void => {
-      if (on) delete node.dataset.away;
-      else node.dataset.away = '';
-    };
-    const roomy = (): boolean => dockHasRoom({ y: window.scrollY, page: height, window: window.innerHeight });
+    const show = (on: boolean): void => void node.toggleAttribute('data-away', !on);
+    /* A page that is being read, like the open book, needs the lower edge for itself. */
+    const { dataset } = document.documentElement;
+    const roomy = (): boolean =>
+      dataset.reading === undefined &&
+      dockHasRoom({ y: window.scrollY, page: height, window: window.innerHeight });
     const mayLeave = (): boolean =>
       !near && !roomy() && !node.contains(document.activeElement?.closest(':focus-visible') ?? null);
     const leaveLater = (): void => {
@@ -63,7 +67,8 @@ export function useDockAway(dock: RefObject<HTMLElement | null>, path: string): 
     };
     const move = (event: PointerEvent): void => {
       if (event.pointerType === 'touch') return;
-      const now = event.clientY > window.innerHeight - NEAR;
+      const reach = dataset.reading !== undefined && !near ? NEAR_READING : NEAR;
+      const now = event.clientY > window.innerHeight - reach;
       if (now === near) return;
       near = now;
       if (near) {
@@ -80,6 +85,12 @@ export function useDockAway(dock: RefObject<HTMLElement | null>, path: string): 
       if (roomy()) show(true);
     });
     sizes.observe(document.body);
+    const reading = new MutationObserver(() => {
+      if (dataset.reading !== undefined) near = false;
+      if (mayLeave()) show(false);
+      else show(true);
+    });
+    reading.observe(document.documentElement, { attributeFilter: ['data-reading'] });
     show(true);
     window.addEventListener('scroll', scroll, { passive: true });
     window.addEventListener('pointermove', move, { passive: true });
@@ -88,6 +99,7 @@ export function useDockAway(dock: RefObject<HTMLElement | null>, path: string): 
     return () => {
       window.clearTimeout(timer);
       sizes.disconnect();
+      reading.disconnect();
       window.removeEventListener('scroll', scroll);
       window.removeEventListener('pointermove', move);
       node.removeEventListener('focusin', focus);

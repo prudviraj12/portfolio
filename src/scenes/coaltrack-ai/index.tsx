@@ -8,9 +8,9 @@ import {
   Mesh,
   PlaneGeometry,
   ShaderMaterial,
-  Vector2,
+  type Vector2,
   Vector3,
-  Vector4,
+  type Vector4,
   type WebGLRenderer,
 } from 'three';
 import { currentView, entered, WORN } from '@/features/projects/coaltrack-ai/journey';
@@ -19,17 +19,10 @@ import { lamp } from '@/features/projects/coaltrack-ai/lamp';
 import { mineFor } from '@/features/projects/coaltrack-ai/mine';
 import { SIGNALS } from '@/features/projects/coaltrack-ai/risk';
 import { damp, progressBetween, smoothstep, Spring } from '@/lib/math';
-import {
-  getProgress,
-  keepPrograms,
-  stage,
-  stageLoop,
-  useCompiled,
-  useStageFrame,
-} from '@/stage/hooks';
+import { getProgress, keepPrograms, stage, stageLoop, useCompiled, useStageFrame } from '@/stage/hooks';
 import { stageState } from '@/stage/store';
 import { createDrift } from './drift';
-import { createNoise, NOISE, QUIET, QUIETS } from './noise';
+import { createNoise, NOISE, QUIET } from './noise';
 import { createQuiet } from './quiet';
 import { AREAS, createRock } from './rock';
 
@@ -68,7 +61,10 @@ void main() {
   color += vec3(1.0, 0.71, 0.36) * exp(-q * 2.2) * 0.020 * uPower;
   vec2 edge = vUv - 0.5;
   color *= 1.0 - 0.75 * smoothstep(0.25, 0.75, dot(edge, edge) * 1.7);
-  color = film(color * hush(px) * uShow);
+  /* A lamp that burns behind a line of text loses its glare and not only some of its light. */
+  float quiet = hush(px);
+  color *= quiet;
+  color = film(color / (1.0 + color * (1.0 - quiet) * 7.0) * uShow);
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
   gl_FragColor.rgb += (h21(gl_FragCoord.xy) - 0.5) / 255.0;
@@ -83,7 +79,8 @@ function createWorld() {
     new PlaneGeometry(2, 2),
     new ShaderMaterial({
       name: 'drift-picture',
-      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.999, 1.0); }',
+      vertexShader:
+        'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.999, 1.0); }',
       fragmentShader: DRIFT,
       depthTest: false,
       depthWrite: false,
@@ -153,7 +150,7 @@ async function compile(gl: WebGLRenderer, drift: ReturnType<typeof createDrift>)
 
 /** One lamp in the dark. It follows the pointer or the finger with some weight, like a head that turns. */
 export default function CoalScene() {
-  const world = useMemo(createWorld, []);
+  const world = useMemo(() => createWorld(), []);
   const gl = useThree((state) => state.gl);
   const compiled = useCompiled(world.root);
   const ready = useRef(false);
@@ -292,7 +289,8 @@ export default function CoalScene() {
       /* The visitor rides in the cage. */
       u.uCage!.value = calm ? 100 : Math.min(200, Math.max(-1, view.y + 6));
       const down = box ? box.top / height : 1;
-      u.uSteel!.value = calm || wall ? 0 : smoothstep(WORN + 0.02, WORN + 0.1, p) * smoothstep(0.35, 0.95, down);
+      u.uSteel!.value =
+        calm || wall ? 0 : smoothstep(WORN + 0.02, WORN + 0.1, p) * smoothstep(0.35, 0.95, down);
       u.uInside!.value = ready.current ? smoothstep(0.42, 0.86, into) : 0;
     }
     for (let i = 0; i < AREAS; i++) {
@@ -341,7 +339,11 @@ export default function CoalScene() {
     own.s = jump ? stand.s : damp(own.s, stand.s, 11, dt);
     const chosen = lamp.zones.findIndex((zone) => zone.selected);
     drift.lamps.forEach((light, i) => {
-      const order = [chosen, chosen, ...Array.from({ length: AREAS }, (_, k) => k).filter((k) => k !== chosen)];
+      const order = [
+        chosen,
+        chosen,
+        ...Array.from({ length: AREAS }, (_, k) => k).filter((k) => k !== chosen),
+      ];
       const heat = (u.uZone!.value as Vector4[])[order[i % order.length] ?? 0]?.z ?? 0;
       const [r, g, b] = lamp.signal ? SIGNALS[lamp.signal] : lampLight(heat);
       const on = DEAD.includes(i) ? 0 : own.power;

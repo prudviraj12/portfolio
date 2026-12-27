@@ -65,7 +65,12 @@
   width: min(100%, 8.5rem);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--tone) 75%, white) 0, var(--tone) 14%, transparent 66%);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--tone) 75%, white) 0,
+    var(--tone) 14%,
+    transparent 66%
+  );
   mix-blend-mode: screen;
   opacity: var(--on);
   transform: translateX(-50%) scale(1.5);

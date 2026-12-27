@@ -335,20 +335,23 @@
     animation-duration: 1ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
+    transition-duration: 0s !important;
     transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 }
 
-/* The visitor can also ask for calm inside the site, independent of the system setting. */
+/*
+ * The visitor can also ask for calm inside the site, independent of the system setting. Transitions take no time at
+ * all: 1ms would give one to every element, and what it inherits, such as visibility, would arrive a frame late.
+ */
 html[data-motion='reduced'] *,
 html[data-motion='reduced'] *::before,
 html[data-motion='reduced'] *::after {
   animation-duration: 1ms !important;
   animation-delay: 0ms !important;
   animation-iteration-count: 1 !important;
-  transition-duration: 1ms !important;
+  transition-duration: 0s !important;
   transition-delay: 0ms !important;
   scroll-behavior: auto !important;
 }

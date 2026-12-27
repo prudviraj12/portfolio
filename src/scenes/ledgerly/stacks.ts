@@ -141,7 +141,13 @@ export function createStacks() {
     }),
   );
   const ground = instanced(new PlaneGeometry(1, 1), STACKS);
-  ground.setAttribute('aWhich', new InstancedBufferAttribute(Float32Array.from({ length: STACKS }, (_, i) => i), 1));
+  ground.setAttribute(
+    'aWhich',
+    new InstancedBufferAttribute(
+      Float32Array.from({ length: STACKS }, (_, i) => i),
+      1,
+    ),
+  );
   const feet = new Mesh(
     ground,
     new ShaderMaterial({

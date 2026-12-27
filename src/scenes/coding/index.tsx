@@ -15,12 +15,14 @@ import {
   SRGBColorSpace,
   Vector3,
 } from 'three';
-import { city, layOut, level, MONTHS, plan } from '@/features/coding/city';
+import { city, firstHit, layOut, level, MONTHS, plan } from '@/features/coding/city';
 import type { Day } from '@/lib/stats';
 import { clamp, damp, seeded, smoothstep, Spring } from '@/lib/math';
 import { getProgress, placeOf, readRect, stage, stageLoop, useCompiled, useStageFrame } from '@/stage/hooks';
 import { linear } from '@/stage/metal/studioUniforms';
 import { stageState } from '@/stage/store';
+import { Evening } from './Evening';
+import { Keyboard } from './Keyboard';
 
 /** Height of the busiest day, in plots. */
 const TALL = 9.5;
@@ -289,10 +291,17 @@ function build(days: readonly Day[]) {
 /** The sign breaks up into 365 pieces, and the pieces become a city: one building for every day. */
 export default function CodingScene() {
   const days = city((state) => state.days);
-  return days.length ? <City key={`${days.length}-${days.at(-1)!.date}`} days={days} /> : null;
+  return (
+    <>
+      <Evening />
+      {days.length ? <City key={`${days.length}-${days.at(-1)!.date}`} days={days} /> : null}
+      <Keyboard />
+    </>
+  );
 }
 
 const probe = new Vector3();
+const ahead = new Vector3();
 
 function City({ days }: { days: readonly Day[] }) {
   const world = useMemo(() => build(days), [days]);
@@ -309,25 +318,12 @@ function City({ days }: { days: readonly Day[] }) {
         ? clamp(getProgress('coding-city') * 5)
         : 0;
     stage.dissolve = dissolve;
-    /* The building whose roof is closest to a point of the window, if any is close. */
     plan.pick = (x, y) => {
       if (!world.root.visible) return null;
-      let best: number | null = null;
-      let near = 34;
-      world.plots.forEach((plot, i) => {
-        for (const share of [1, 0.4]) {
-          probe.set(plot.x, world.heights[i]! * share, plot.z);
-          world.root.localToWorld(probe).project(camera);
-          const away = Math.hypot(
-            ((probe.x + 1) / 2) * innerWidth - x,
-            ((1 - probe.y) / 2) * innerHeight - y,
-          );
-          /* Of two that are equally close, the one in front. */
-          const score = away + probe.z * 6;
-          if (score < near) [best, near] = [i, score];
-        }
-      });
-      return best;
+      const [across, up] = [(x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2];
+      world.root.worldToLocal(probe.set(across, up, 0).unproject(camera));
+      world.root.worldToLocal(ahead.set(across, up, 0.9).unproject(camera)).sub(probe);
+      return firstHit(probe.toArray(), ahead.toArray(), world.plots, world.heights);
     };
     stageLoop.poke();
     return () => {

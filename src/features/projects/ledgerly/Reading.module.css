@@ -1,4 +1,6 @@
 .reading {
+  /* The climbing line of the hall passes behind this button. */
+  --link-ground: rgb(12 24 18 / 0.86);
   --rule: rgb(85 211 156 / 0.2);
   position: relative;
   display: grid;

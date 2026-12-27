@@ -138,7 +138,8 @@ function instrument() {
     return removeListener.call(this, type, listener, options);
   };
   probe.listeners = () => [...seen.values()].reduce((sum, set) => sum + set.size, 0);
-  probe.listenersBy = () => Object.fromEntries([...seen].map(([key, set]) => [key, set.size]).filter(([, n]) => n > 1));
+  probe.listenersBy = () =>
+    Object.fromEntries([...seen].map(([key, set]) => [key, set.size]).filter(([, n]) => n > 1));
   const timers = new Set();
   const { setInterval: every, clearInterval: stop } = window;
   window.setInterval = (...args) => {
@@ -190,7 +191,9 @@ page.on('console', (message) => {
 await cdp.send('Performance.enable');
 await page.addInitScript(instrument);
 await page.goto('/', { waitUntil: 'load' });
-await page.waitForFunction(() => document.documentElement.dataset.stage === 'webgl', null, { timeout: 30000 });
+await page.waitForFunction(() => document.documentElement.dataset.stage === 'webgl', null, {
+  timeout: 30000,
+});
 await page.waitForTimeout(3500);
 
 const processes = async () => {
@@ -227,7 +230,8 @@ async function rhythm(ms, act) {
             const drawn = marks.slice(1).map((at, i) => at - marks[i]);
             const stat = (list) => {
               const s = [...list].sort((a, b) => a - b);
-              const at = (q) => (s.length ? Number(s[Math.min(s.length - 1, Math.floor(s.length * q))].toFixed(1)) : null);
+              const at = (q) =>
+                s.length ? Number(s[Math.min(s.length - 1, Math.floor(s.length * q))].toFixed(1)) : null;
               return { n: s.length, median: at(0.5), p95: at(0.95), worst: at(1) };
             };
             const seconds = (now - start) / 1000;

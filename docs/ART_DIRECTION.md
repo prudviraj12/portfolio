@@ -32,6 +32,11 @@ that it is one, next to the thing itself.
 Glows only where something really emits light. No gradients on text. Contrast is at least 4.5:1 for text and 3:1 for
 controls, checked, not guessed. A state is never shown by colour alone.
 
+**Rooms.** Every page stands in a room that belongs to its subject and changes while the visitor scrolls. A plain field of
+one colour is only right when it is the design, like the cobalt of Digital Xerox. The room is quiet behind text: it
+loses contrast there, never the text. Rooms never repeat: a hospital corridor, the inside of a phone, a space of
+threads, a hall of paper, a mine, a print shop, a study with books, a window at night.
+
 **Glass** is for controls only.
 
 **Objects.** Things look like what they are made of: metal reflects the studio, paper has a soft shadow and slightly
@@ -146,16 +151,20 @@ last frame is empty, drawn in dust: the next milestone is still being written.
 
 ### Education: a book that behaves like one
 
-Emerald cloth, cream pages, real thickness. Pages bend when they turn and cast shadows. The text on resting pages is real
-text. Next and Previous always work, phones read one page at a time. The countdown exists only when a date does. After the
-last page the book closes and becomes metal again.
+A study at night, shelves, one lamp. Emerald cloth, cream pages, real thickness, all of it geometry. The cover swings on its
+spine, a sheet bends like paper, shows its other side and drops a shadow on the page below. It can be taken by its
+corner, by mouse or finger: half a pull falls back, a whole one or a flick turns it. What is printed on a moving sheet is
+the text of the document in the same place, and the text on resting pages is real text. Next and Previous always work,
+phones read one page at a time. The countdown exists only when a date does. After the last page the book closes and
+stands on the desk again. With reduced motion the pages change at once.
 
 ### Coding: a city of days
 
-Cyan on black. The brackets scatter into a city: one building per day, height is activity. It can be turned by dragging, keys
+Cyan and warm lamp light. A window at night with blinds, in front of it a desk. The brackets scatter into a city: one building per day, height is activity. It can be turned by dragging, keys
 or buttons, and a calendar with real focus says date and count. A flat heatmap shows the same data. Languages, repositories
-and stars are typographic, not a dashboard. LeetCode shows only what is known, and says when and from where. The terminal
-is a toy with a fixed list of commands.
+and stars are typographic, not a dashboard. LeetCode shows only what is known, and says when and from where. A missing number is one short
+sentence and a link, never an error message. The terminal is a toy with a fixed list of commands. The keyboard under it
+presses the keys that are typed.
 
 ### Contact: from an envelope to the world
 

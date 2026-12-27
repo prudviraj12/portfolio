@@ -3,7 +3,7 @@ import {
   InstancedBufferAttribute,
   InstancedMesh,
   Matrix4,
-  Quaternion,
+  type Quaternion,
   ShaderMaterial,
   Vector3,
 } from 'three';

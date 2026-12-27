@@ -23,7 +23,10 @@ export function Press({ art, status }: { art: Art; status: Status | null }) {
           <circle cx="584" cy="186" r="22" />
           <circle cx="584" cy="234" r="22" />
         </g>
-        <path className={styles.web} d="M40 232L300 210q50-2 74-40a88 88 0 0 1 152 0q24 38 74 40c80 0 80 52 150 52h110l80 18h220" />
+        <path
+          className={styles.web}
+          d="M40 232L300 210q50-2 74-40a88 88 0 0 1 152 0q24 38 74 40c80 0 80 52 150 52h110l80 18h220"
+        />
         <rect className={styles.lamp} x="418" y="104" width="64" height="16" rx="8" />
       </svg>
       {status === 'cancelled' ? null : (

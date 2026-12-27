@@ -1,35 +1,5 @@
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter } from 'three';
-
-/** Draw one element's words where the browser has set them, line breaks included. */
-function writeWords(g: CanvasRenderingContext2D, element: HTMLElement, frame: DOMRect): void {
-  const style = getComputedStyle(element);
-  g.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  g.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
-  const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = g.measureText('x');
-  const range = document.createRange();
-  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const text = node.textContent ?? '';
-    /* Words on one line are drawn together, so spacing and kerning stay what they are in the page. */
-    let run = { text: '', left: 0, top: Number.NaN, height: 0 };
-    const flush = (): void => {
-      if (run.text) g.fillText(run.text, run.left, run.top + (run.height - up - down) / 2 + up);
-    };
-    for (const word of text.matchAll(/\S+\s*/g)) {
-      range.setStart(node, word.index);
-      range.setEnd(node, word.index + word[0].trimEnd().length);
-      const box = range.getClientRects()[0];
-      if (!box) continue;
-      const top = box.top - frame.top;
-      if (Math.abs(top - run.top) < 2) run.text += word[0];
-      else {
-        flush();
-        run = { text: word[0], left: box.left - frame.left, top, height: box.height };
-      }
-    }
-    flush();
-  }
-}
+import { writeWords } from '@/stage/print';
 
 /**
  * Prints a piece of paper of the page onto a texture. Every element that is marked `data-ink` is drawn in the same

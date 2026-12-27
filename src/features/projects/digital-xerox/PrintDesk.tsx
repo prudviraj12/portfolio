@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Project } from '@/content/schema';
 import { playCue } from '@/audio/player';
+import { NARROW, useMediaQuery } from '@/lib/useMediaQuery';
 import { useScrollProgress } from '@/stage/hooks';
 import { StageMarker } from '@/stage/StageMarker';
 import { useStage } from '@/stage/store';
@@ -106,7 +107,10 @@ export function PrintDesk({ demo }: { demo: Project['demo'] }) {
   const [ink, setInk] = useState<Ink>('mono');
   const [copies, setCopies] = useState(2);
   const [order, setOrder] = useState<Order | null>(null);
-  const [shown, setShown] = useState<{ now: Art; before: Art }>({ now: 'record-mono', before: 'record-mono' });
+  const [shown, setShown] = useState<{ now: Art; before: Art }>({
+    now: 'record-mono',
+    before: 'record-mono',
+  });
   const [said, say] = useState('');
   const root = useRef<HTMLElement>(null);
   const counter = useRef<HTMLDivElement>(null);
@@ -127,8 +131,10 @@ export function PrintDesk({ demo }: { demo: Project['demo'] }) {
     playCue('tick');
   };
 
+  /* On phones the sheet has to be down before the words above the glass arrive. */
+  const narrow = useMediaQuery(NARROW);
   /* From the beginning of the way to the glass until the sheet lies on it. */
-  useScrollProgress('xerox-flight', root, { start: 'top bottom', end: 'top top' });
+  useScrollProgress('xerox-flight', root, { start: 'top bottom', end: narrow ? 'top 38%' : 'top top' });
   useScrollProgress('xerox-press', press);
 
   useEffect(() => {
@@ -326,54 +332,56 @@ export function PrintDesk({ demo }: { demo: Project['demo'] }) {
             </div>
           ) : null}
           <div className={styles.story}>
-            <p>{order ? STORY[order.status] : 'The queue is empty. Place the order to tear off your token.'}</p>
-          <div className={styles.actions}>
-            {order && status !== 'collected' && status !== 'cancelled' ? (
-              <button type="button" className={styles.next} onClick={step}>
-                {status === 'pending'
-                  ? 'Start printing'
-                  : status === 'printing'
-                    ? 'Finish printing'
-                    : 'Collect at the counter'}
-              </button>
-            ) : null}
-            {order && canCancel(order) ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setOrder(cancel(order));
-                  playCue('undo');
-                  say(STORY.cancelled);
-                }}
-              >
-                Cancel the order
-              </button>
-            ) : null}
-            {status === 'collected' || status === 'cancelled' ? (
-              <button
-                type="button"
-                className={styles.next}
-                onClick={() => {
-                  setOrder(null);
-                  setRaise(0);
-                  say('Ready for a new order.');
-                }}
-              >
-                Start a new order
-              </button>
-            ) : null}
-            {order && status !== 'cancelled' ? (
-              <button type="button" disabled={raise > 0} onClick={() => setRaise(1)}>
-                {raise ? 'Rates went up by ₹1' : 'Let the desk raise its rates'}
-              </button>
-            ) : null}
-          </div>
-          {order && raise ? (
-            <p className={styles.kept}>
-              The desk now asks ₹{desk.rates[order.ink]} per page. Your order keeps ₹{order.rate}, the rate it
-              was placed at.
+            <p>
+              {order ? STORY[order.status] : 'The queue is empty. Place the order to tear off your token.'}
             </p>
-          ) : null}
+            <div className={styles.actions}>
+              {order && status !== 'collected' && status !== 'cancelled' ? (
+                <button type="button" className={styles.next} onClick={step}>
+                  {status === 'pending'
+                    ? 'Start printing'
+                    : status === 'printing'
+                      ? 'Finish printing'
+                      : 'Collect at the counter'}
+                </button>
+              ) : null}
+              {order && canCancel(order) ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOrder(cancel(order));
+                    playCue('undo');
+                    say(STORY.cancelled);
+                  }}
+                >
+                  Cancel the order
+                </button>
+              ) : null}
+              {status === 'collected' || status === 'cancelled' ? (
+                <button
+                  type="button"
+                  className={styles.next}
+                  onClick={() => {
+                    setOrder(null);
+                    setRaise(0);
+                    say('Ready for a new order.');
+                  }}
+                >
+                  Start a new order
+                </button>
+              ) : null}
+              {order && status !== 'cancelled' ? (
+                <button type="button" disabled={raise > 0} onClick={() => setRaise(1)}>
+                  {raise ? 'Rates went up by ₹1' : 'Let the desk raise its rates'}
+                </button>
+              ) : null}
+            </div>
+            {order && raise ? (
+              <p>
+                The desk now asks ₹{desk.rates[order.ink]} per page. Your order keeps ₹{order.rate}, the rate
+                it was placed at.
+              </p>
+            ) : null}
           </div>
         </div>
       </div>

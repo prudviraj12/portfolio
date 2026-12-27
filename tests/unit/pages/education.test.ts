@@ -130,16 +130,21 @@ describe('the book', () => {
       rest(book, () => inOrder(book));
     }
   });
-  it('is turned by a short throw as well', () => {
-    const book = new Leaves(5);
-    book.open(1);
-    rest(book);
-    book.grab('left', -0.7, 0);
-    for (let i = 1; i <= 6; i++) {
-      book.drag(-0.7 + i * 0.05, 0, FRAME);
-      book.step(FRAME);
+  it('is turned by a short throw as well, but not when the hand has paused before letting go', () => {
+    for (const [still, spread] of [
+      [0.012, 0],
+      [0.18, 1],
+    ] as const) {
+      const book = new Leaves(5);
+      book.open(1);
+      rest(book);
+      book.grab('left', -0.7, 0);
+      for (let i = 1; i <= 6; i++) {
+        book.drag(-0.7 + i * 0.05, 0, FRAME);
+        book.step(FRAME);
+      }
+      expect(book.release(still)).toBe(spread);
     }
-    expect(book.release()).toBe(0);
   });
   it('has nothing to take hold of behind the first and the last page', () => {
     const book = new Leaves(2);

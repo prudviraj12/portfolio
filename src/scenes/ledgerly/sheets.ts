@@ -225,7 +225,12 @@ export function createSheets(unit: { value: number }) {
         if (item.id === 'record') survey(element, rect);
         element.dataset.drawn = 'true';
       }
-      (u.uRect!.value as Vector4).set(rect.left + rect.width / 2, rect.top + rect.height / 2, rect.width, rect.height);
+      (u.uRect!.value as Vector4).set(
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+        rect.width,
+        rect.height,
+      );
     },
     dispose(): void {
       for (const { element, mesh } of sheets) {

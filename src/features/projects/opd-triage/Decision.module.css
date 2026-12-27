@@ -46,6 +46,7 @@
 .flow {
   --rail: clamp(6.5rem, 11vw, 10rem);
   position: relative;
+  z-index: 2;
 }
 .flow ol {
   display: grid;
@@ -161,6 +162,10 @@
 @media (max-width: 63.99rem) {
   .build {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .rail {
+    top: -30px;
+    bottom: -8px;
   }
 }
 @media (max-width: 47.99rem) {

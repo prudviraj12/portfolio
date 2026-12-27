@@ -24,7 +24,11 @@ function Tag({ days, unit, selected }: { days: readonly Day[]; unit: string; sel
     };
   }, []);
   return (
-    <p ref={ref} className={styles.tag} data-hovered={(hovered !== null && hovered !== selected) || undefined}>
+    <p
+      ref={ref}
+      className={styles.tag}
+      data-hovered={(hovered !== null && hovered !== selected) || undefined}
+    >
       <strong>{amount(day.count, unit)}</strong> {longDate(day.date)}
     </p>
   );

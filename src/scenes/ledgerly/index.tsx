@@ -2,7 +2,16 @@
 
 import { useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
-import { AdditiveBlending, Group, Mesh, PlaneGeometry, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
+import {
+  AdditiveBlending,
+  Group,
+  Mesh,
+  PlaneGeometry,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+  Vector4,
+} from 'three';
 import { LIMITS, SAMPLES } from '@/features/projects/ledgerly/claims';
 import { desk } from '@/features/projects/ledgerly/desk';
 import { FOCUS, unitsPerScroll, viewAt, VIEWS } from '@/features/projects/ledgerly/journey';
@@ -161,7 +170,9 @@ export default function LedgerlyScene() {
 
     const scroll = window.scrollY;
     const narrow = width < 768;
-    motion.arrived = calm ? 1 : damp(motion.arrived, root.visible && !leaving ? 1 : 0, leaving ? 12 : 2.1, dt);
+    motion.arrived = calm
+      ? 1
+      : damp(motion.arrived, root.visible && !leaving ? 1 : 0, leaving ? 12 : 2.1, dt);
     if (root.visible && motion.arrived < 0.995) stageLoop.poke();
     room.uWindow.value.set(width, height);
     room.uRatio.value = canvas.width / Math.max(width, 1);
@@ -227,7 +238,12 @@ export default function LedgerlyScene() {
       if (!sheet.mesh.visible) continue;
       sheets.follow(sheet, rect);
       if (shades < 2)
-        hall.uSheets.value[shades++]!.set(at0(rect.left, rect.width), at0(rect.top, rect.height), rect.width, rect.height);
+        hall.uSheets.value[shades++]!.set(
+          at0(rect.left, rect.width),
+          at0(rect.top, rect.height),
+          rect.width,
+          rect.height,
+        );
     }
     for (; shades < 2; shades++) hall.uSheets.value[shades]!.set(0, -1e4, 1, 1);
     hall.uShade.value.set(calm ? 0.35 : lerp(0.5, 0.72, view.desk), calm ? 0 : view.desk);
@@ -241,7 +257,8 @@ export default function LedgerlyScene() {
     const level = damp(motion.settled, desk.level, 4.5, dt);
     motion.settled = Math.abs(level - desk.level) < 0.002 ? desk.level : level;
     motion.review = damp(motion.review, desk.review ? 1 : 0, 5, dt);
-    if (motion.settled !== desk.level || Math.abs(motion.review - Number(desk.review)) > 0.01) stageLoop.poke();
+    if (motion.settled !== desk.level || Math.abs(motion.review - Number(desk.review)) > 0.01)
+      stageLoop.poke();
     const { uPiles, uForms, uMoods } = stacks.uniforms;
     let any = false;
     for (let i = 0; i < STACKS; i++) {
@@ -257,7 +274,12 @@ export default function LedgerlyScene() {
       const claim = i < SAMPLES.length;
       const deep = claim ? rect.width * 0.86 : Math.min(rect.width * 0.4, 150);
       /* The foot of the pile stands where the lower edge of its front is. */
-      pile.set(rect.left + rect.width / 2, rect.bottom - deep * 0.23, rect.width, Math.max(rect.height - deep * 0.46, 3));
+      pile.set(
+        rect.left + rect.width / 2,
+        rect.bottom - deep * 0.23,
+        rect.width,
+        Math.max(rect.height - deep * 0.46, 3),
+      );
       const mood = uMoods.value[i]!;
       if (claim) {
         const sample = SAMPLES[i]!;
@@ -269,8 +291,18 @@ export default function LedgerlyScene() {
         motion.lights[i] = damp(motion.lights[i]!, chosen ? 1 : desk.hover === i ? 0.62 : 0.16, 9, dt);
         const limit = (LIMITS[sample.category] / sample.total) * pile.w;
         const over = sample.total > LIMITS[sample.category] ? 1 : 0.55;
-        uForms.value[i]!.set(deep, 5.4, 0.42 + (i - 1) * 0.12, sample.total > LIMITS[sample.category] ? limit : pile.w * 0.5);
-        mood.set(motion.lights[i]!, chosen ? motion.settled : 0, chosen ? motion.review * over * (1 - motion.settled) : 0, loose);
+        uForms.value[i]!.set(
+          deep,
+          5.4,
+          0.42 + (i - 1) * 0.12,
+          sample.total > LIMITS[sample.category] ? limit : pile.w * 0.5,
+        );
+        mood.set(
+          motion.lights[i]!,
+          chosen ? motion.settled : 0,
+          chosen ? motion.review * over * (1 - motion.settled) : 0,
+          loose,
+        );
       } else {
         uForms.value[i]!.set(deep, clamp(pile.w / 46, 5.6, 12), 0.05 * (i - 4), 0);
         mood.set(0.5, 0, 0, 0);
@@ -290,14 +322,27 @@ export default function LedgerlyScene() {
     const treads = [3, 4, 5].flatMap((i) => {
       const pile = uPiles.value[i]!;
       const deep = uForms.value[i]!.x;
-      return pile.z > 0 ? [[pile.x - pile.z / 2, pile.x + pile.z / 2, pile.y - pile.w + deep * 0.23] as const] : [];
+      return pile.z > 0
+        ? [[pile.x - pile.z / 2, pile.x + pile.z / 2, pile.y - pile.w + deep * 0.23] as const]
+        : [];
     });
     steps.mesh.visible = !leaving && !narrow && treads.length === 3 && treads[0]![2] > treads[2]![2];
     if (steps.mesh.visible) {
       const [a, b, c] = treads as [(typeof treads)[0], (typeof treads)[0], (typeof treads)[0]];
-      steps.draw([[-60, b[0], a[2]], [b[0], c[0], b[2]], [c[0], width + 60, c[2]]]);
-      const come = calm ? 1 : progressBetween(scroll, marks.entries - height * 0.75, marks.entries - height * 0.05);
-      steps.uniforms.uPen.value.set(lerp(-60, width * 1.06, come), c[0] + (c[1] - c[0]) * 0.34, calm ? -1e4 : ((time * 230) % (width * 2)) - 200, motion.arrived);
+      steps.draw([
+        [-60, b[0], a[2]],
+        [b[0], c[0], b[2]],
+        [c[0], width + 60, c[2]],
+      ]);
+      const come = calm
+        ? 1
+        : progressBetween(scroll, marks.entries - height * 0.75, marks.entries - height * 0.05);
+      steps.uniforms.uPen.value.set(
+        lerp(-60, width * 1.06, come),
+        c[0] + (c[1] - c[0]) * 0.34,
+        calm ? -1e4 : ((time * 230) % (width * 2)) - 200,
+        motion.arrived,
+      );
     }
 
     /* 7. Everything that happens to a claim runs through the hall as a ring of light. */

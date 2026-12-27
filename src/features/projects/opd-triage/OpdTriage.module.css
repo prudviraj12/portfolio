@@ -1,5 +1,6 @@
 .place {
   position: relative;
+  isolation: isolate;
 }
 
 /* Lamps on. */
@@ -12,6 +13,26 @@
   color-scheme: light;
   position: relative;
   color: var(--ink);
+}
+/* The lit hall as the page draws it: ruled paper on the wall and a row of lamps, until the live one stands there. */
+.day::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(46rem 20rem at 24% 8rem, rgb(255 255 255 / 0.95), transparent) 0 0 / 100% 74rem,
+    radial-gradient(40rem 17rem at 82% 44rem, rgb(255 255 255 / 0.9), transparent) 0 0 / 100% 74rem,
+    repeating-linear-gradient(90deg, rgb(74 108 166 / 0.13) 0 1px, transparent 1px 7.5rem),
+    repeating-linear-gradient(rgb(74 108 166 / 0.13) 0 1px, transparent 1px 7.5rem),
+    repeating-linear-gradient(90deg, rgb(74 108 166 / 0.06) 0 1px, transparent 1px 1.5rem),
+    repeating-linear-gradient(rgb(74 108 166 / 0.06) 0 1px, transparent 1px 1.5rem),
+    #e3eaf4;
+}
+:global([data-opd][data-live]) .day::before,
+:global([data-opd][data-live]) .night::before {
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
 }
 .day ::selection {
   background: #cfe0ff;
@@ -29,6 +50,17 @@
 .night {
   position: relative;
 }
+/* What is left of the light behind the last lamp. */
+.night::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgb(150 178 224 / 0.3), transparent 14rem),
+    repeating-linear-gradient(90deg, rgb(150 178 224 / 0.05) 0 1px, transparent 1px 7.5rem),
+    repeating-linear-gradient(rgb(150 178 224 / 0.05) 0 1px, transparent 1px 7.5rem);
+}
 .seam {
   position: absolute;
   inset: 0 0 auto;
@@ -39,9 +71,24 @@
 .drawing {
   display: none;
   position: absolute;
+  z-index: 1;
   inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
   pointer-events: none;
+}
+/* By day it is the blue line of the waiting room, at night the last heartbeat. */
+.drawing path {
+  fill: none;
+  stroke: #1f5eff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.drawing path:last-child {
+  stroke: #ff2f3c;
+  stroke-width: 3;
+}
+:global(html:is([data-stage='static'], :not([data-stage]))) .drawing {
+  display: block;
 }

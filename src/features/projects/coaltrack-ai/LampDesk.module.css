@@ -192,6 +192,9 @@
   top: 0;
   height: calc(100svh - var(--dock-space) + 1.5rem);
 }
+.mine > :is(button, .sign) {
+  opacity: calc(1 - var(--into, 0) * 4.5);
+}
 .sign {
   position: absolute;
   right: 0;

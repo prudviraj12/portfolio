@@ -37,6 +37,22 @@ const MISJUDGED = {
 };
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome' });
 const found = [];
+
+async function judge(name, path, page) {
+  const check = new AxeBuilder({ page });
+  if (MISJUDGED[path]) check.exclude(MISJUDGED[path]);
+  const { violations } = await check
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  for (const { id, impact, nodes } of violations)
+    found.push(
+      `${name} ${path} ${impact} ${id}: ${nodes
+        .slice(0, 3)
+        .map((node) => node.target.join(' '))
+        .join(' | ')} (${nodes.length}) ${nodes[0].failureSummary?.split('\n')[1]?.trim() ?? ''}`,
+    );
+}
+
 try {
   await Promise.all(
     [
@@ -58,18 +74,12 @@ try {
           await page.waitForFunction(() => document.documentElement.dataset.stage !== 'pending');
         /* Text that is still fading in would be judged half transparent. */
         await page.waitForTimeout(2200);
-        const check = new AxeBuilder({ page });
-        if (MISJUDGED[path]) check.exclude(MISJUDGED[path]);
-        const { violations } = await check
-          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-          .analyze();
-        for (const { id, impact, nodes } of violations)
-          found.push(
-            `${name} ${path} ${impact} ${id}: ${nodes
-              .slice(0, 3)
-              .map((node) => node.target.join(' '))
-              .join(' | ')} (${nodes.length}) ${nodes[0].failureSummary?.split('\n')[1]?.trim() ?? ''}`,
-          );
+        await judge(name, path, page);
+        if (path !== '/education') continue;
+        /* The open book is another page of its own. */
+        await page.getByRole('button', { name: 'Open the book' }).click();
+        await page.waitForTimeout(1800);
+        await judge(name, `${path} with the book open`, page);
       }
       await context.close();
     }),

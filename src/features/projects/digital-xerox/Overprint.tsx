@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { DESKS, DOCUMENTS, placeOrder, race } from './order';
-import styles from './DigitalXerox.module.css';
+import styles from './Learned.module.css';
 
 const PENDING = placeOrder({ document: DOCUMENTS[0]!, desk: DESKS[0]!, ink: 'mono', copies: 1 }, 'sample');
 
@@ -11,7 +11,8 @@ export function Overprint() {
   const [first, setFirst] = useState<'student' | 'desk' | null>(null);
   const status = first ? race(PENDING, first).status : null;
   return (
-    <div className={styles.race} data-first={first ?? undefined}>
+    <div className={`${styles.proof} ${styles.race}`} data-first={first ?? undefined}>
+      <i className={styles.bar} aria-hidden="true" />
       <div className={styles.inks} aria-hidden="true">
         <span>Cancel</span>
         <span>Print</span>

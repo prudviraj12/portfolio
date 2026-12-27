@@ -178,7 +178,7 @@
 }
 @media (max-width: 47.99rem) {
   .github {
-    margin-top: -8svh;
+    margin-top: 0;
   }
   .view {
     display: flex;
@@ -227,7 +227,8 @@
     inset: auto;
     order: 1;
     align-self: flex-end;
-    margin-top: -48px;
+    /* In the upper corner, where neither towers nor the label of the chosen day are. */
+    margin-block: calc(-1 * clamp(19rem, 46svh, 26rem)) calc(clamp(19rem, 46svh, 26rem) - 48px);
   }
   .tag:not([data-placed]) {
     bottom: 6rem;

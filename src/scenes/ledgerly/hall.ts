@@ -1,13 +1,13 @@
 import {
   BoxGeometry,
-  BufferGeometry,
+  type BufferGeometry,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   Mesh,
   PlaneGeometry,
   ShaderMaterial,
   Vector2,
-  Vector3,
+  type Vector3,
   Vector4,
 } from 'three';
 import { FOCUS } from '@/features/projects/ledgerly/journey';
@@ -167,22 +167,22 @@ vec3 backdrop(vec2 uv, vec2 p) {
     float rise = -ray.y / max(-ray.z, 0.02);
     float dip = (rise - uBeam.z / end) * 7.5;
     float across = max(abs(at.x + ray.x / max(-ray.z, 0.02) * end) - uBeam.y, 0.0);
-    color += EMERALD * uBeam.x * exp(-dip * dip) * 0.30 / (1.0 + across * across * 0.05) * (0.45 + 1.1 * fibre) * (0.8 + 0.4 * smoke);
+    color += EMERALD * uBeam.x * (1.0 - 0.6 * quiet) * exp(-dip * dip) * 0.30 / (1.0 + across * across * 0.05) * (0.45 + 1.1 * fibre) * (0.8 + 0.4 * smoke);
     color = mix(haze(max(-up, 0.0) * 0.35, p.x) * smoke, color, exp(-away * away / 900.0));
   } else {
     color = haze(max(up, 0.0), p.x) * smoke;
-    /* Lamps across the ceiling, one ruled line after the other. */
+    /* Lamps across the ceiling, one ruled line after the other. None behind the words in the header. */
     float t = 6.4 / max(ray.y, 1e-4);
     float over = (uEye.w + ray.z * t) / 3.4, side = abs(uAside + ray.x * t);
     float fw = fwidth(over);
     float d = abs(fract(over + 0.5) - 0.5);
     float lamp = exp(-d * d * 900.0) * 0.16 + (1.0 - smoothstep(fw * 0.6, fw * 1.7 + 0.004, d));
     float span = smoothstep(8.6, 8.2, side) * smoothstep(5.0, 5.4, side);
-    color += mix(EMERALD, vec3(0.55, 0.95, 0.72), 0.35) * lamp * span * exp(-t * FOCUS / 17.0) * uBeam.x * (1.0 - smoothstep(0.16, 0.5, fw)) * 0.9;
+    color += mix(EMERALD, vec3(0.55, 0.95, 0.72), 0.35) * lamp * span * exp(-t * FOCUS / 17.0) * uBeam.x * (1.0 - smoothstep(0.16, 0.5, fw)) * 0.9 * smoothstep(60.0, 96.0, px.y);
     float high = (up - uBeam.z * 0.35 * FOCUS / uBeam.w);
     float reach = uBeam.y * FOCUS / uBeam.w;
     float ends = smoothstep(reach, reach - 0.02, abs(p.x + uAside * 0.02));
-    color += vec3(0.62, 1.0, 0.80) * ends * uBeam.x * (exp(-high * high * 90000.0) * 0.95 + exp(-abs(high) * 60.0) * 0.18);
+    color += vec3(0.62, 1.0, 0.80) * ends * uBeam.x * (1.0 - 0.85 * quiet) * (exp(-high * high * 90000.0) * 0.95 + exp(-abs(high) * 60.0) * 0.18);
   }
 
   color += vec3(0.055, 0.20, 0.125) * glare(px) * (0.7 + 0.6 * fibre);

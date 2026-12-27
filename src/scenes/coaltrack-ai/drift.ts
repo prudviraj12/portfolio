@@ -27,15 +27,7 @@ import {
   type IUniform,
   type WebGLRenderer,
 } from 'three';
-import {
-  BAY,
-  bend,
-  EYE,
-  fall,
-  LAMPS,
-  SHORE,
-  type Stand,
-} from '@/features/projects/coaltrack-ai/drift';
+import { BAY, bend, EYE, fall, LAMPS, SHORE, type Stand } from '@/features/projects/coaltrack-ai/drift';
 import { seeded } from '@/lib/math';
 import type { QualityTier } from '@/stage/store';
 import { bayGeometry, looseEndGeometry, shellGeometry } from './geometry';
@@ -113,10 +105,7 @@ function lampGeometry(): InstancedBufferGeometry {
 function dustGeometry(count: number): BufferGeometry {
   const random = seeded(77);
   const geometry = new BufferGeometry();
-  geometry.setAttribute(
-    'position',
-    new BufferAttribute(Float32Array.from({ length: count * 3 }, random), 3),
-  );
+  geometry.setAttribute('position', new BufferAttribute(Float32Array.from({ length: count * 3 }, random), 3));
   return geometry;
 }
 
@@ -206,7 +195,10 @@ export function createDrift(noise: DataTexture) {
     });
 
   const rock = { uRock: { value: slopes.texture } };
-  const shell = new Mesh(shellGeometry(VISIBLE, 52, 5), material('shell', SHELL_VERTEX, SHELL_FRAGMENT, rock));
+  const shell = new Mesh(
+    shellGeometry(VISIBLE, 52, 5),
+    material('shell', SHELL_VERTEX, SHELL_FRAGMENT, rock),
+  );
   const parts = new Mesh(bayGeometry(VISIBLE), material('parts', PARTS_VERTEX, PARTS_FRAGMENT, rock));
   const loose = new Mesh(
     looseEndGeometry(),
@@ -249,7 +241,14 @@ export function createDrift(noise: DataTexture) {
   const paint = (name: string, fragmentShader: string, uniforms: Record<string, IUniform>): Mesh => {
     const mesh = new Mesh(
       quad,
-      new ShaderMaterial({ name, vertexShader: FULL, fragmentShader, uniforms, depthTest: false, depthWrite: false }),
+      new ShaderMaterial({
+        name,
+        vertexShader: FULL,
+        fragmentShader,
+        uniforms,
+        depthTest: false,
+        depthWrite: false,
+      }),
     );
     mesh.frustumCulled = false;
     return mesh;
@@ -322,7 +321,9 @@ export function createDrift(noise: DataTexture) {
 
       (shared.uFrom!.value as Vector3).set(look.x * 0.16, EYE + look.y * 0.08, -s);
       /* The lamp shines through the point in the window that it follows. */
-      aim.set(look.x, look.y, 0.5).applyMatrix4(camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert());
+      aim
+        .set(look.x, look.y, 0.5)
+        .applyMatrix4(camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert());
       aim.applyMatrix4(camera.matrixWorld).sub(camera.position).normalize();
       /* Light is computed in the straight drift. */
       aim.x += ((bend(s + 3) - bend(s)) / 3) * aim.z;

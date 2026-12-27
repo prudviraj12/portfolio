@@ -19,7 +19,7 @@
 }
 .rule span:not(:empty) {
   width: calc(var(--gutter) - 0.75rem);
-  padding: 0.35rem 0 0 1rem;
+  padding: 0.35rem 0 0 0.5rem;
   border-color: rgb(255 214 150 / 0.75);
 }
 /* Not enough room beside the text for numbers. */

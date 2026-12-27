@@ -17,6 +17,7 @@ export class Freezer {
   private readonly empty: WebGLVertexArrayObject;
   private readonly slices: number;
   private places: Record<string, WebGLUniformLocation | null> | null = null;
+  private disposed = false;
 
   constructor(
     private readonly renderer: WebGLRenderer,
@@ -113,6 +114,21 @@ ${outputs.map((i) => `  o${i} = slice(${i}.0);`).join('\n')}
     this.renderer.resetState();
   }
 
+  /**
+   * The driver finishes a program only when something is drawn with it, which takes more than a tenth of a second.
+   * So one pixel is drawn while the page is still loading and the other programs are being compiled.
+   */
+  async rehearse(target: WebGL3DRenderTarget, source: Texture): Promise<void> {
+    const { gl, program } = this;
+    const status = gl.getExtension('KHR_parallel_shader_compile')?.COMPLETION_STATUS_KHR as
+      number | undefined;
+    const linked = (): boolean => status === undefined || Boolean(gl.getProgramParameter(program, status));
+    for (let i = 0; i < 300 && !this.disposed && !linked(); i++)
+      await new Promise((resolve) => setTimeout(resolve, 16));
+    if (this.disposed || gl.isContextLost()) return;
+    this.run(target, source, source, 0, { x: 0, y: 1, z: 0 }, 0, 1);
+  }
+
   run(
     target: WebGL3DRenderTarget,
     a: Texture,
@@ -120,6 +136,7 @@ ${outputs.map((i) => `  o${i} = slice(${i}.0);`).join('\n')}
     mix: number,
     direction: { x: number; y: number; z: number },
     bridge: number,
+    size = this.size,
   ): void {
     const { gl } = this;
     const places = this.uniforms();
@@ -129,7 +146,7 @@ ${outputs.map((i) => `  o${i} = slice(${i}.0);`).join('\n')}
     for (const flag of [gl.BLEND, gl.DEPTH_TEST, gl.CULL_FACE, gl.SCISSOR_TEST, gl.STENCIL_TEST])
       gl.disable(flag);
     gl.colorMask(true, true, true, true);
-    gl.viewport(0, 0, this.size, this.size);
+    gl.viewport(0, 0, size, size);
     for (const [unit, texture, place] of [
       [0, a, places.uVolA],
       [1, b, places.uVolB],
@@ -152,6 +169,7 @@ ${outputs.map((i) => `  o${i} = slice(${i}.0);`).join('\n')}
   }
 
   dispose(): void {
+    this.disposed = true;
     const { gl } = this;
     for (const frames of this.frames.values()) for (const frame of frames) gl.deleteFramebuffer(frame);
     this.frames.clear();

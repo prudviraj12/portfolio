@@ -2,10 +2,12 @@
 
 import { useCallback, useRef, type ReactNode } from 'react';
 import type { Project } from '@/content/schema';
-import { easeInOutCubic, lerp } from '@/lib/math';
+import { clamp, easeInOutCubic, lerp } from '@/lib/math';
 import { NARROW, useMediaQuery } from '@/lib/useMediaQuery';
 import { useScrollProgress } from '@/stage/hooks';
+import { StageMarker } from '@/stage/StageMarker';
 import { useStage } from '@/stage/store';
+import { machine } from './machine';
 import styles from './Leaflet.module.css';
 
 /** Two inks and simple shapes, one for each step in the project's own order. */
@@ -63,8 +65,15 @@ const PICTURES: ReactNode[] = [
   </g>,
 ];
 
+/** How many pages have passed the light after this share of the way. The scene moves them by the same rule. */
+export const counted = (progress: number, pages: number): number =>
+  clamp(Math.floor((progress - 0.5) * 6.4 + (pages - 1) / 2) + 1, 0, pages);
+
 /** The way of an order, printed on a leaflet of six panels that unfolds while it is scrolled into view. */
 export function Leaflet({ build }: { build: Project['build'] }) {
+  const section = useRef<HTMLElement>(null);
+  const gate = useRef<HTMLDivElement>(null);
+  const tally = useRef<HTMLSpanElement>(null);
   const root = useRef<HTMLOListElement>(null);
   const calm = useStage((state) => state.motion === 'reduced');
   const narrow = useMediaQuery(NARROW);
@@ -93,9 +102,29 @@ export function Leaflet({ build }: { build: Project['build'] }) {
   );
   useScrollProgress('xerox-leaflet', root, { start: 'top 92%', end: 'top 28%', onChange: apply });
 
+  useScrollProgress('xerox-built', section, { start: 'top bottom', end: 'top top' });
+  useScrollProgress('xerox-count', gate, {
+    onChange: (value) => {
+      if (tally.current) tally.current.textContent = String(counted(calm ? 1 : value, machine.pages));
+    },
+  });
+
   return (
-    <section className={styles.build} aria-labelledby="build">
-      <h2 id="build">{build.title}</h2>
+    <section ref={section} className={styles.build} aria-labelledby="build">
+      <div className={styles.count}>
+        <div className={styles.explained}>
+          <h2 id="build">{build.title}</h2>
+          {build.body.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+        </div>
+        <div ref={gate} className={styles.gate} aria-hidden="true">
+          <StageMarker id="xerox-count" className={styles.pages} />
+          <p>
+            <span ref={tally}>0</span> pages of your document counted
+          </p>
+        </div>
+      </div>
       <ol ref={root} role="list" className={styles.leaflet}>
         {build.flow.map((step, i) => (
           <li key={step.name}>
@@ -109,11 +138,6 @@ export function Leaflet({ build }: { build: Project['build'] }) {
           </li>
         ))}
       </ol>
-      <div className={styles.explained}>
-        {build.body.map((text) => (
-          <p key={text}>{text}</p>
-        ))}
-      </div>
       {build.stack.length ? (
         <dl className={styles.stack}>
           {build.stack.map((item) => (

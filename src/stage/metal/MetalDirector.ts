@@ -301,7 +301,12 @@ export class MetalDirector {
     renderer.setRenderTarget(this.scouted);
     const scout = renderer.compileAsync(this.scouting, camera);
     renderer.setRenderTarget(before);
-    await Promise.all([this.baker.request(shape, 48), scout, renderer.compileAsync(this.group, camera)]);
+    await Promise.all([
+      this.baker.request(shape, 48),
+      scout,
+      renderer.compileAsync(this.group, camera),
+      this.baker.rehearse(),
+    ]);
   }
 
   /** Show the first form. Instant when it was prepared. */

@@ -1,6 +1,8 @@
 .world {
   --ink: #f6f2ff;
   --quiet: #cdc4e8;
+  --link-solid: #f6f2ff;
+  --link-solid-ink: #1b1430;
   --focus: #d3c4ff;
   position: relative;
   color: var(--ink);

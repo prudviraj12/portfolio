@@ -19,12 +19,11 @@ export async function linkPreview({
   theme: RouteKey;
 }): Promise<ImageResponse> {
   const { shape, background, accent, quiet } = STAGE_THEMES[theme];
-  const file = (...parts: string[]): string => path.join(process.cwd(), ...parts);
   const [metal, font] = await Promise.all([
-    readFile(file('public/media/metal', `${shape satisfies ShapeId}.webp`)).then((data) =>
-      sharp(data).png().toBuffer(),
+    readFile(path.join(process.cwd(), 'public', 'media', 'metal', `${shape satisfies ShapeId}.webp`)).then(
+      (data) => sharp(data).png().toBuffer(),
     ),
-    readFile(file('src/fonts/host-grotesk-latin-600.ttf')),
+    readFile(path.join(process.cwd(), 'src', 'fonts', 'host-grotesk-latin-600.ttf')),
   ]);
   return new ImageResponse(
     <div

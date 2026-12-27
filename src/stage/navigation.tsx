@@ -201,10 +201,13 @@ export function StageLink({
   onFocus,
   onBlur,
   onPointerLeave,
+  onPointerMove,
   onPointerDown,
   ...rest
 }: StageLinkProps) {
   const { navigate, prepare } = useStageNavigation();
+  /* The link slid under a pointer that rests. Nobody pointed at it, so the metal waits for a real movement. */
+  const arrived = useRef(false);
   const key = routeKeyFromPath(href);
   return (
     <Link
@@ -215,9 +218,20 @@ export function StageLink({
         navigate(href);
       }}
       onPointerEnter={(event) => {
-        prepare(href);
-        if (preview && event.pointerType !== 'touch') stage.preview(key);
+        arrived.current = event.movementX === 0 && event.movementY === 0;
+        if (!arrived.current) {
+          prepare(href);
+          if (preview && event.pointerType !== 'touch') stage.preview(key);
+        }
         onPointerEnter?.(event);
+      }}
+      onPointerMove={(event) => {
+        if (arrived.current && (event.movementX !== 0 || event.movementY !== 0)) {
+          arrived.current = false;
+          prepare(href);
+          if (preview && event.pointerType !== 'touch') stage.preview(key);
+        }
+        onPointerMove?.(event);
       }}
       onPointerLeave={(event) => {
         if (preview && event.pointerType !== 'touch' && stageState().preview === key) stage.preview(null);

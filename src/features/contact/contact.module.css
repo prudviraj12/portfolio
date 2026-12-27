@@ -223,7 +223,8 @@
   }
   .letter {
     min-height: 0;
-    padding-block: 1rem 2rem;
+    /* Begins below the dock on the first screen. */
+    padding-block: calc(var(--dock-space) + 0.5rem) 2rem;
     scroll-margin-top: var(--header-height);
   }
   .actions {

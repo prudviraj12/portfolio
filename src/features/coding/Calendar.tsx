@@ -87,7 +87,8 @@ export const Calendar = memo(function Calendar({
                 data-late={week! > weeks.length * 0.75 || undefined}
                 style={vars({ '--at': (week! + 0.5) / weeks.length })}
               >
-                <strong>{amount(pointed.count, unit)}</strong> {shortDate(pointed.from)} to {shortDate(pointed.to)}
+                <strong>{amount(pointed.count, unit)}</strong> {shortDate(pointed.from)} to{' '}
+                {shortDate(pointed.to)}
               </p>
             ) : null}
           </div>

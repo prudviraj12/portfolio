@@ -1,18 +1,18 @@
 .build {
-  padding: var(--gap-xl) var(--gutter) var(--gap-l);
+  padding: var(--gap-l) var(--gutter);
 }
 .build h2 {
   max-width: 6em;
-  font-size: clamp(2.8rem, 10.2vw, 10.4rem);
+  font-size: clamp(2.6rem, 6.8vw, 6.8rem);
   font-weight: 600;
-  letter-spacing: -0.065em;
-  line-height: 0.86;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
 }
 .roles {
   display: flex;
   flex-wrap: wrap;
   gap: 0 1.75rem;
-  margin-top: var(--gap-l);
+  margin-top: var(--gap-m);
 }
 .roles legend {
   color: #c3bbae;
@@ -48,10 +48,10 @@
   border-radius: 4px;
 }
 .record {
-  max-width: 25em;
-  margin-top: var(--gap-m);
-  color: #b3aa9b;
-  font-size: clamp(1.6rem, 3.9vw, 4rem);
+  max-width: 27em;
+  margin-top: 1.25rem;
+  color: #cfc6b7;
+  font-size: clamp(1.45rem, 2.85vw, 2.9rem);
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.24;
@@ -146,7 +146,7 @@
 }
 @media (max-width: 47.99rem) {
   .build h2 {
-    font-size: 16.5vw;
+    font-size: 13vw;
   }
   .way {
     grid-template-columns: 1fr;

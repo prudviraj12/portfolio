@@ -36,7 +36,7 @@ export default function GalleryOrganizer({ project }: ProjectViewProps) {
         <Sorter demo={project.demo} />
         <Handset build={project.build} />
         <section className={styles.lessons} aria-labelledby="lessons">
-          <div className={styles.learned}>
+          <div>
             <h2 id="lessons">{evidence.title}</h2>
             {lessons.map((lesson) => (
               <article key={lesson.title}>

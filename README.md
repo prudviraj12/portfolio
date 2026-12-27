@@ -66,7 +66,8 @@ Unpublishing your profile brings back the original text.
 ### Add LeetCode numbers
 
 LeetCode offers no public interface for them. Enter your numbers under **Statistics**. The page says that they come from
-you and when. GitHub numbers are read from the official API once an hour.
+you and when. GitHub numbers are read from the official API every three hours, also without a database.
+`npm run stats:snapshot` renews the copy that is shown when GitHub does not answer.
 
 ## Optional services
 
@@ -106,6 +107,9 @@ The site needs a Node.js server. It cannot be exported as plain files.
 - **A host without a permanent disk.** Set `DATABASE_URL` to PostgreSQL and `ASSET_STORAGE=s3` to a private bucket.
   Run `npm run db:migrate` and `npm run db:seed` once, and `db:migrate` after every update.
 
+**Vercel** is a host without a permanent disk. `docs/VERCEL.md` lists every setting, what is missing without it and how to
+check a release.
+
 In both cases set `SITE_URL` to the public address. Publish through your normal release process: review the changes, run
 the checks below, try them on a test address, then release. Large parts of this code were written with AI assistance, so
 a person has to review it and a security test has to pass before it is merged or published.
@@ -116,7 +120,7 @@ a person has to review it and a security test has to pass before it is merged or
 npm run typecheck
 npm run lint
 npm run format:check
-npm test                 # rules, server and dashboard, about one minute
+npm test                 # rules, server and dashboard, about two minutes
 ```
 
 These need Google Chrome and a running site:
@@ -127,8 +131,9 @@ npm run e2e:projects -- ledgerly     # only one of them
 npm run e2e:sections                 # card, skills, book, exhibition, terminal
 npm run e2e:access                   # accessibility rules on every page
 npm run e2e:site                     # home to projects and back, history, sound, previews, offline
-npm run e2e:sweep                    # every page in five window sizes
+npm run e2e:sweep                    # every page in six window sizes
 npm run e2e:admin                    # starts its own site with throwaway data
+npm run e2e:endurance                # does the site get slower or heavier the longer somebody stays
 ```
 
 They use <http://localhost:3000>. Set `$env:TEST_URL` for another port. Offline mode is only tested against

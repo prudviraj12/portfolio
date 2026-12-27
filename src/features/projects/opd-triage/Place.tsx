@@ -27,6 +27,8 @@ function placeIn(
 
 /** Finds the way of the line from the front of the waiting line, past the desk and the decision, into the night. */
 function survey(root: HTMLElement): void {
+  /* The last call can come when the page is already being replaced. */
+  if (!root.isConnected || root.clientWidth === 0) return;
   const find = (name: string): HTMLElement | null => root.querySelector(`[data-route="${name}"]`);
   const [line, desk, strip, sheet, rail, seam, last] = [
     'line',
@@ -46,7 +48,7 @@ function survey(root: HTMLElement): void {
     const start = release + placeIn(pin, line).y;
     signals.release = release;
 
-    const margin = Math.max(9, parseFloat(getComputedStyle(desk).paddingLeft) * 0.42);
+    const margin = Math.max(9, (parseFloat(getComputedStyle(desk).paddingLeft) || 0) * 0.42);
     const paper = placeIn(root, strip);
     const table = placeIn(root, sheet);
     const area = placeIn(root, desk);
@@ -74,9 +76,22 @@ function survey(root: HTMLElement): void {
             },
             { x: width - margin, y: turn },
           ]
-        : [{ x: margin, y: turn }]),
-      { x: down, y: turn },
-      { x: down, y: end },
+        : width >= 1024
+          ? [{ x: margin, y: turn }]
+          : []),
+      /* In one column the line stays beside the text and only visits its own stops. */
+      ...(width >= 1024
+        ? [
+            { x: down, y: turn },
+            { x: down, y: end },
+          ]
+        : [
+            { x: margin, y: stops.y - 30 },
+            { x: down, y: stops.y - 30 },
+            { x: down, y: stops.y + stops.height + 8 },
+            { x: margin, y: stops.y + stops.height + 8 },
+            { x: margin, y: end },
+          ]),
     ];
     const points = wayThrough(corners);
     signals.route = { from: root, points, when: writtenAt(points) };

@@ -83,8 +83,11 @@ Other code may import only what is listed here.
 | `@/server/rate-limit`         | `consume({ key, limit, windowSeconds })`                                                                  |
 | `@/server/assets`             | upload validation, storage adapter, published-file lookup                                                 |
 | `@/server/contact`            | `submitMessage()`, `listMessages()`, the `letter` schema                                                  |
-| `@/server/stats`              | `readStats()`, `saveStats()`                                                                              |
+| `@/server/stats`              | `readStats()`, `saveStats()`, `removeImport()`                                                            |
 | `@/server/assistant`          | `answerLocally()`, `answerWithModel()`                                                                    |
+
+Statistics do not need a database. GitHub's official API is read into the cache that all instances share, a database adds
+the last good answer and the owner's own entries, and `src/content/stats/github.json` is the last resort.
 
 ### HTTP rules
 
@@ -107,10 +110,19 @@ One canvas lives in the layout and survives navigation.
 - `StageAnchor` is an ordinary element that says "the metal belongs here, this big". Layout decides composition at every
   breakpoint and the canvas follows.
 - `scenes.ts` maps a route to its scene module. Scenes read page state through small stores and draw around the metal.
-- `runtime/loop.ts` renders only while something has a reason: `hold(name, true)` for continuous motion, `poke(ms)` after
-  input. A scene that stops moving must release its hold.
-- `runtime/governor.ts` adapts resolution, then detail, from measured frame time.
-- `StageLink` is a real link that also drives the metal. Use it for every internal link.
+- `runtime/loop.ts` is the only loop. It renders while something has a reason: `hold(name, true)` for continuous motion,
+  `poke(ms)` after input. A scene that stops moving must release its hold. Without a reason no frame is asked for, in a
+  background tab nothing runs, and motion for its own sake rests when nobody has touched the page for a while.
+- `runtime/scroll.ts` measures scroll regions from the live layout, in scroll events only. ScrollTrigger is not used
+  any more, because it kept a second endless loop alive.
+- `runtime/governor.ts` adapts resolution, then detail, from measured frame time. It gives back what it took, and every
+  place has a level of its own, so one demanding page never dims the others.
+- `metal/Elastic.ts` is the body of the metal: it dents under the pointer, leans after it, twists and stretches with
+  speed, comes apart and closes again. `grab.ts` lets it be taken and turned with inertia.
+- A form can only be blended from a baked volume. When a change of mind comes in the middle of a morph, `Freezer.ts`
+  keeps the present state and the new morph starts from there. Volumes are baked once and kept.
+- `navigation.tsx` warms up the neighbours of a page while the browser is idle. `StageLink` is a real link that also
+  drives the metal. Use it for every internal link.
 
 Static mode (no WebGL2, data saver, low memory, or the visitor's own setting) shows rendered stills from
 `public/media/metal` and drawn silhouettes with the same links.
@@ -128,6 +140,9 @@ The canvas is fixed behind the page. HTML is always in front of it. The page say
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | The metal belongs here                    | `<StageAnchor id theme shape? scale? rotation? ground? priority? hidden? poster? className />`. Changing `shape` morphs it |
 | A scene draws here, without the metal     | `<StageMarker id className />`                                                                                             |
+| A room behind the page                    | `<Backdrop name fragment uniforms scale />`: one full-window picture that knows scroll, pointer and time                   |
+| Melt from one room into the next          | `data-part="name"` on the page, `partInView('name', height)` in the scene                                                  |
+| Print words of the page on an object      | `printPage(element, ratio)` in `src/stage/print.ts`. Example: `src/scenes/education/paper.ts`                              |
 | Read a place in a scene                   | `placeOf(id)`, `readRect(element)`, `useAnchoredGroup(id, group, { fit, scale })`                                          |
 | Scroll position of a region, 0 to 1       | Page: `useScrollProgress(name, ref, { start, end, onChange })`. Scene: `getProgress(name)`                                 |
 | Code on every rendered frame              | `useStageFrame(({ time, dt, width, height, unitsPerPixel }) => …)`                                                         |
@@ -160,9 +175,12 @@ compile through `useCompiled`. A shader that takes longer than a second to compi
 
 - Every selector in a CSS Module needs a local class. A bare `[data-x]` fails the whole build.
 - Static mode: `:global(html:is([data-stage='static'], :not([data-stage]))) .thing`.
-- Reduced motion: `:global(html[data-motion='reduced']) .thing`. Transitions and animations are already shortened globally.
+- Reduced motion: `:global(html[data-motion='reduced']) .thing`. Transitions and animations are already ended globally.
+- A page with a light room draws that room in CSS as well, until the live one stands there. Example: `data-live` in
+  `src/features/projects/opd-triage`. Dark text must never wait for a shader.
 - Light areas set `color-scheme: light` and their own `--ink`, `--quiet`, `--ink-line` and `--focus`.
-- Leave `var(--dock-space)` free at the bottom of anything that fills the window, and test 640 pixel high windows.
+- Leave `var(--dock-space)` free at the bottom of anything that fills the window, and test 640 pixel high windows. While
+  somebody reads on, `useDockAway` takes the dock out of the way. `data-reading` on the document asks for the same.
 
 ### React
 

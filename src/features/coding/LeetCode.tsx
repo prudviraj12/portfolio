@@ -78,7 +78,10 @@ export function LeetCode({
   const data = snapshot?.data;
   const more = data
     ? ([
-        ['Longest streak', data.streak == null ? null : `${data.streak} ${data.streak === 1 ? 'day' : 'days'}`],
+        [
+          'Longest streak',
+          data.streak == null ? null : `${data.streak} ${data.streak === 1 ? 'day' : 'days'}`,
+        ],
         ['Contest rating', data.rating == null ? null : Math.round(data.rating)],
         ['Badges', data.badges?.length ? data.badges.join(', ') : null],
       ] as const)

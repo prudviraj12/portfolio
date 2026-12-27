@@ -55,16 +55,116 @@ interface Loose {
 }
 /* Pale sheets only where no text can pass in front of them. The others keep the colour of the room. */
 const LOOSE: readonly Loose[] = [
-  { by: 'xerox-order', x: 0.3, y: -0.3, z: -3.2, size: 0.34, turn: [0.5, 0.7, 0.4], bend: 1.1, air: 0.88, kind: 1 },
-  { by: 'xerox-order', x: -0.42, y: 0.12, z: -4.4, size: 0.36, turn: [-0.5, -0.6, -0.3], bend: -1.2, air: 0.92, kind: 1 },
-  { by: 'xerox-order', x: 0.02, y: 0.66, z: -2.4, size: 0.4, turn: [0.9, 0.4, -0.7], bend: 1.3, air: 0.84, kind: 1 },
-  { by: 'xerox-seam-desk', x: -0.33, y: -0.14, z: 0.9, size: 0.3, turn: [-0.7, 0.5, 0.42], bend: 1.0, air: 0, kind: 1 },
-  { by: 'xerox-seam-desk', x: 0.47, y: 0.2, z: -1.6, size: 0.34, turn: [0.6, -0.8, 0.3], bend: -1.0, air: 0.72, kind: 1 },
-  { by: 'xerox-press', x: 0.1, y: 0.6, z: -3.4, size: 0.42, turn: [0.7, 0.3, 0.9], bend: 1.2, air: 0.86, kind: 1 },
-  { by: 'xerox-seam-proof', x: 0.41, y: -0.24, z: 0.7, size: 0.3, turn: [0.6, -0.5, -0.4], bend: 0.9, air: 0, kind: 0 },
-  { by: 'xerox-seam-proof', x: -0.4, y: -0.1, z: -2.2, size: 0.36, turn: [-0.6, 0.7, 0.5], bend: -1.1, air: 0.8, kind: 1 },
-  { by: 'xerox-wheel', x: 0.16, y: 0.34, z: 1.1, size: 0.27, turn: [0.8, 0.5, -0.6], bend: 1.0, air: 0, kind: 0 },
-  { by: 'xerox-wheel', x: -0.3, y: 0.5, z: -2.8, size: 0.36, turn: [0.4, -0.7, 0.3], bend: 1.1, air: 0.82, kind: 1 },
+  {
+    by: 'xerox-order',
+    x: 0.3,
+    y: -0.3,
+    z: -3.2,
+    size: 0.34,
+    turn: [0.5, 0.7, 0.4],
+    bend: 1.1,
+    air: 0.88,
+    kind: 1,
+  },
+  {
+    by: 'xerox-order',
+    x: -0.42,
+    y: 0.12,
+    z: -4.4,
+    size: 0.36,
+    turn: [-0.5, -0.6, -0.3],
+    bend: -1.2,
+    air: 0.92,
+    kind: 1,
+  },
+  {
+    by: 'xerox-order',
+    x: 0.02,
+    y: 0.66,
+    z: -2.4,
+    size: 0.4,
+    turn: [0.9, 0.4, -0.7],
+    bend: 1.3,
+    air: 0.84,
+    kind: 1,
+  },
+  {
+    by: 'xerox-seam-desk',
+    x: 0.09,
+    y: -0.2,
+    z: 0.9,
+    size: 0.3,
+    turn: [-0.7, 0.5, 0.42],
+    bend: 1.0,
+    air: 0,
+    kind: 1,
+  },
+  {
+    by: 'xerox-seam-desk',
+    x: 0.47,
+    y: 0.2,
+    z: -1.6,
+    size: 0.34,
+    turn: [0.6, -0.8, 0.3],
+    bend: -1.0,
+    air: 0.72,
+    kind: 1,
+  },
+  {
+    by: 'xerox-press',
+    x: 0.1,
+    y: 0.6,
+    z: -3.4,
+    size: 0.42,
+    turn: [0.7, 0.3, 0.9],
+    bend: 1.2,
+    air: 0.86,
+    kind: 1,
+  },
+  {
+    by: 'xerox-seam-proof',
+    x: 0.41,
+    y: -0.24,
+    z: 0.7,
+    size: 0.3,
+    turn: [0.6, -0.5, -0.4],
+    bend: 0.9,
+    air: 0.78,
+    kind: 1,
+  },
+  {
+    by: 'xerox-seam-proof',
+    x: -0.4,
+    y: -0.1,
+    z: -2.2,
+    size: 0.36,
+    turn: [-0.6, 0.7, 0.5],
+    bend: -1.1,
+    air: 0.8,
+    kind: 1,
+  },
+  {
+    by: 'xerox-wheel',
+    x: -0.02,
+    y: -0.12,
+    z: 1.1,
+    size: 0.2,
+    turn: [0.8, 0.5, -0.6],
+    bend: 1.0,
+    air: 0,
+    kind: 0,
+  },
+  {
+    by: 'xerox-wheel',
+    x: -0.3,
+    y: 0.5,
+    z: -2.8,
+    size: 0.36,
+    turn: [0.4, -0.7, 0.3],
+    bend: 1.1,
+    air: 0.82,
+    kind: 1,
+  },
 ];
 
 /** A gentle wave for the pages that are counted. */
@@ -109,8 +209,6 @@ function build() {
     },
   };
 }
-
-
 
 /** The inside of a print shop. One sheet goes all the way through it, and it carries what the visitor chose. */
 export default function XeroxScene() {
@@ -226,21 +324,24 @@ export default function XeroxScene() {
         /* On the glass it answers to the pointer: it leans, and its corner comes up. */
         const over =
           !calm && pointer.fine && pointer.clientX >= 0
-            ? Math.max(0, 1 - Math.hypot((pointer.clientX - b.x) / b.width, (pointer.clientY - b.y) / b.height))
+            ? Math.max(
+                0,
+                1 - Math.hypot((pointer.clientX - b.x) / b.width, (pointer.clientY - b.y) / b.height),
+              )
             : 0;
         memory.near = damp(memory.near, over * smoothstep(0.8, 1, t), 8, dt);
         const lean = calm ? 0 : smoothstep(0.8, 1, t) * 0.09;
         const sign = flip > 0.5 ? -1 : 1;
         hero.position.set(x3(px, z), y3(py, z), z);
         hero.rotation.set(
-          -0.10 * free + 0.34 * air - lean * pointer.y,
+          -0.1 * free + 0.34 * air - lean * pointer.y,
           Math.PI * flip + lean * pointer.x + 0.12 * free,
           -0.16 * air + 0.03 * free,
         );
         (heroUniforms.uSize!.value as Vector2).set(sheetWidth, sheetHeight);
         (heroUniforms.uBend!.value as Vector2).set(
-          sign * (0.30 * free + 1.0 * air + 0.05),
-          sign * (0.10 * free - 0.5 * air + 0.04),
+          sign * (0.3 * free + 1.0 * air + 0.05),
+          sign * (0.1 * free - 0.5 * air + 0.04),
         );
         heroUniforms.uCorner!.value = sign * (0.7 * air + 0.3 * smoothstep(0.7, 1, t) + 0.7 * memory.near);
         heroUniforms.uReveal!.value = reveal;
@@ -250,7 +351,11 @@ export default function XeroxScene() {
         const roll = heroUniforms.uRoll!.value as { set: (x: number, y: number, z: number) => void };
         if (seam && !calm) {
           const rect = readRect(seam);
-          roll.set(y3(rect.y, 0.2), rect.height * unit * 0.95, rect.height * unit * 0.62 * smoothstep(0.08, 0.3, t));
+          roll.set(
+            y3(rect.y, 0.2),
+            rect.height * unit * 0.95,
+            rect.height * unit * 0.62 * smoothstep(0.08, 0.3, t),
+          );
         } else roll.set(0, 1, 0);
 
         if (memory.scan < 1) {
@@ -350,9 +455,9 @@ export default function XeroxScene() {
     if (gateRect && passing) {
       const p = calm ? 0.5 : getProgress('xerox-count');
       const scale = (Math.min(gateRect.width, gateRect.height * 1.15) / 2) * unit * 0.62;
-      pagesGroup.position.set(x3(gateRect.x, -0.4), y3(gateRect.y, -0.4), -0.4);
+      pagesGroup.position.set(x3(gateRect.x + gateRect.width * 0.12, -0.4), y3(gateRect.y, -0.4), -0.4);
       pagesGroup.scale.setScalar(scale);
-      pagesGroup.rotation.set(0.86, -0.24, 0.62);
+      pagesGroup.rotation.set(0.8, -0.3, 1.08);
       const u = pages.mesh.material.uniforms;
       u.uArt!.value = now ?? heroUniforms.uNow!.value;
       u.uPower!.value = 0.9;
@@ -412,7 +517,9 @@ export default function XeroxScene() {
       const py =
         middle === null
           ? -9999
-          : height / 2 + (middle + sheet.y * height - height / 2) * (1 + sheet.z * 0.13) + (1 - memory.here) * height * 0.5;
+          : height / 2 +
+            (middle + sheet.y * height - height / 2) * (1 + sheet.z * 0.13) +
+            (1 - memory.here) * height * 0.5;
       const size = sheet.size * height * lerp(0.66, 1, small);
       if (py < -size || py > height + size) return loose.place.setW(i, 0);
       const px = width * (0.5 + sheet.x);
@@ -432,7 +539,8 @@ export default function XeroxScene() {
         sheet.turn[2] + way * 0.35,
         sheet.bend * (1 + 0.3 * way),
       );
-      loose.look.setXYZW(i, sheet.air, sheet.kind, 0.25 * way, 0.4);
+      /* In one column text can be anywhere, so there no sheet stays pale. */
+      loose.look.setXYZW(i, width < 768 ? Math.max(0.78, sheet.air) : sheet.air, sheet.kind, 0.25 * way, 0.4);
     });
     for (const attribute of [loose.place, loose.turn, loose.look]) attribute.needsUpdate = true;
     loose.mesh.material.uniforms.uArt!.value = now ?? heroUniforms.uNow!.value;

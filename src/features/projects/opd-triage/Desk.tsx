@@ -82,7 +82,7 @@ function Trace({ result, step, run }: { result: Assessment; step: number; run: s
   const path = useMemo(() => traceFor(result.by), [result.by]);
   return (
     <div className={styles.trace}>
-      <div className={styles.paper} data-route="strip">
+      <div data-route="strip">
         <svg
           key={run}
           viewBox="0 0 1000 120"

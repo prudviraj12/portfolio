@@ -37,7 +37,7 @@ vec2 paper(vec2 at, vec2 foot) {
 float slab(float x, float size, float soft) { return 1.0 - smoothstep(size - soft, size + soft, abs(x)); }
 /* Distance along the hall to the middle of the nearest lamp. */
 float toLamp(float z) { return (fract(z / STEP) - 0.5) * STEP; }
-float lit(float z) { return smoothstep(uFront, uFront + 1.6 + uFront * 0.25, z); }
+float lit(float z) { return smoothstep(uFront, uFront + 1.6 + max(uFront, 0.0) * 0.25, z); }
 
 vec3 backdrop(vec2 uv, vec2 p) {
   vec2 d = p - uEye.xy;

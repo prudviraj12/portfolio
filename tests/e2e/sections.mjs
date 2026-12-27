@@ -10,10 +10,12 @@ await mkdir(directory, { recursive: true });
 const browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || 'chrome' });
 const errors = [];
 try {
+  /* One size alone with `npm run e2e:sections -- 360`, so both can run side by side. */
+  const only = Number(process.argv[2]) || 0;
   for (const [width, height] of [
     [360, 800],
     [1440, 900],
-  ]) {
+  ].filter(([size]) => !only || size === only)) {
     const touch = width < 768;
     const page = await browser.newPage({
       baseURL,
@@ -42,6 +44,10 @@ try {
       assert.equal(response?.status(), 200);
       await page.waitForFunction(() => document.documentElement.dataset.stage !== 'pending');
       await page.evaluate(() => document.fonts.ready);
+      /* A tap before React has taken over the page would be lost. */
+      await page.waitForFunction(() =>
+        Object.keys(document.querySelector('main') ?? {}).some((key) => key.startsWith('__react')),
+      );
       await page.waitForTimeout(touch ? 500 : 1100);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
       await shot(name);
@@ -71,19 +77,39 @@ try {
     await click(button('List'));
     await expect(main.locator('h3')).toHaveCount(22);
     await visit('education');
+    /* Every page of the book is in the document. Only the open one can be seen, reached and read aloud. */
+    const spread = main.locator('[data-open]');
+    const readingAt = (title) => expect(spread.locator('article h2')).toHaveText(title);
     await click(button('Open the book'));
-    await expect(main.locator('article h2')).toHaveText('The college');
+    await readingAt('The college');
     await click(button('Next'));
     await click(button('Previous'));
-    await expect(main.locator('article h2')).toHaveText('The college');
+    await readingAt('The college');
     await button('Next').focus();
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
-    await expect(main.locator('article a[href="/projects/ledgerly"]')).toBeVisible();
+    await expect(spread.locator('article a[href="/projects/ledgerly"]')).toBeVisible();
     await page.waitForTimeout(800);
     await shot('subjects');
-    await click(button('Next'));
+    if (!touch) {
+      /* The sheet itself can be taken by its corner: half a pull falls back, a whole one turns the page. */
+      const box = await main.getByRole('region', { name: 'Open book' }).boundingBox();
+      const pull = async (to) => {
+        await page.mouse.move(box.x + box.width * 0.96, box.y + box.height * 0.8);
+        await page.mouse.down();
+        await page.mouse.move(box.x + box.width * to, box.y + box.height * 0.76, { steps: 14 });
+        await page.waitForTimeout(180);
+        await page.mouse.up();
+        await page.waitForTimeout(900);
+      };
+      const before = await spread.locator('article h2').textContent();
+      await pull(0.86);
+      await readingAt(before);
+      await pull(0.14);
+      await expect(main.getByText('5 of 5', { exact: true })).toBeVisible();
+    } else await click(button('Next'));
     await click(button('Close book'));
     await expect(button('Read again')).toBeVisible();
+    await expect(button('Read again')).toBeFocused();
     await visit('achievements');
     await page.evaluate(() => window.scrollTo(0, innerHeight * 0.45));
     await page.waitForTimeout(350);

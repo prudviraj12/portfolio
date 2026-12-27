@@ -104,7 +104,18 @@
   padding-top: clamp(2rem, 8svh, 6rem);
 }
 .title {
+  /* On small windows the place for flying symbols reaches up to the buttons. */
+  position: relative;
+  z-index: 1;
   padding-inline: var(--gutter);
+}
+/* The pitch at night, for visitors without live 3D. */
+:global(html:is([data-stage='static'], :not([data-stage]))) .football {
+  background:
+    radial-gradient(24rem 20rem at 86% 6%, rgb(150 205 225 / 0.2), transparent 70%),
+    radial-gradient(20rem 16rem at 60% 0, rgb(150 205 225 / 0.12), transparent 70%),
+    linear-gradient(transparent calc(100% - var(--dock-space) - 1.5svh), #0c3a1d 0, #051a0d),
+    linear-gradient(#070a0d, #0a1613 78%);
 }
 .title h3 {
   max-width: 8em;

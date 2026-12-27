@@ -105,7 +105,10 @@ export function Opening({ project }: { project: Project }) {
         /* The label rests while its owner passes the others. */
         urgent.style.setProperty(
           '--label',
-          (1 - smoothstep(0, 0.05, jump) + smoothstep(0.93, 1, jump)).toFixed(3),
+          (
+            signals.queue.shown[URGENT]! *
+            (1 - smoothstep(0, 0.05, jump) + smoothstep(0.93, 1, jump))
+          ).toFixed(3),
         );
         trail.current.style.strokeDashoffset = String(run.at(-1)! * (1 - jump));
       }

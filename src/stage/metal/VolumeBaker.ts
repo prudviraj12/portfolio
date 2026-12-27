@@ -211,6 +211,12 @@ void main() {
     return slot;
   }
 
+  /** Everything an interruption needs, ready before the first one. */
+  rehearse(): Promise<void> {
+    const [target, source] = this.freezes;
+    return this.freezer.rehearse(target, source.texture);
+  }
+
   /** Freeze the blend currently on screen into a volume of its own. */
   freeze(
     a: Texture,

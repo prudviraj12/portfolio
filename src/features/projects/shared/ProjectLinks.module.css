@@ -22,6 +22,7 @@
   color: var(--link-solid-ink, var(--ink));
 }
 .source {
+  background: var(--link-ground, none);
   color: var(--link-ink, var(--paper));
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 34%, transparent);
 }
@@ -48,5 +49,16 @@
     padding-inline: 1.05rem;
     font-size: 0.9375rem;
     gap: 0.4rem;
+  }
+}
+/* On the narrowest phones both still fit beside each other. */
+@media (max-width: 23.99rem) {
+  .links {
+    gap: 0.4rem;
+  }
+  .demo,
+  .source {
+    padding-inline: 0.8rem;
+    white-space: nowrap;
   }
 }

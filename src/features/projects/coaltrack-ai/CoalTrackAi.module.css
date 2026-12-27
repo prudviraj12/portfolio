@@ -6,7 +6,7 @@
 .honest {
   display: grid;
   align-items: center;
-  min-height: min(82svh, 46rem);
+  min-height: min(72svh, 40rem);
   padding: var(--gap-l) var(--gutter);
 }
 .honest > div {
@@ -53,8 +53,18 @@
   border-radius: clamp(1.1rem, 1.9vw, 1.8rem);
   background:
     radial-gradient(circle at 1.1rem 1.1rem, #0b0907 0 0.16rem, #75654f 0.2rem 0.3rem, transparent 0.36rem),
-    radial-gradient(circle at calc(100% - 1.1rem) 1.1rem, #0b0907 0 0.16rem, #75654f 0.2rem 0.3rem, transparent 0.36rem),
-    radial-gradient(circle at 1.1rem calc(100% - 1.1rem), #0b0907 0 0.16rem, #5c4f3e 0.2rem 0.3rem, transparent 0.36rem),
+    radial-gradient(
+      circle at calc(100% - 1.1rem) 1.1rem,
+      #0b0907 0 0.16rem,
+      #75654f 0.2rem 0.3rem,
+      transparent 0.36rem
+    ),
+    radial-gradient(
+      circle at 1.1rem calc(100% - 1.1rem),
+      #0b0907 0 0.16rem,
+      #5c4f3e 0.2rem 0.3rem,
+      transparent 0.36rem
+    ),
     radial-gradient(
       circle at calc(100% - 1.1rem) calc(100% - 1.1rem),
       #0b0907 0 0.16rem,

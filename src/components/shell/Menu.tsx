@@ -95,7 +95,7 @@ export function Menu({ open, onClose, contact }: { open: boolean; onClose: () =>
         </div>
 
         <nav aria-label="All sections">
-          <ul role="list" className={styles.sections}>
+          <ul role="list">
             {SECTIONS.map((section) => (
               <li key={section.key}>
                 <StageLink

@@ -17,7 +17,14 @@ export function createQuiet() {
   let wanted: { element: HTMLElement; said: number; rect: DOMRect }[] = [];
   let seen = '';
   return {
-    update(places: Vector4[], said: number[], width: number, height: number, dt: number, stale: boolean): void {
+    update(
+      places: Vector4[],
+      said: number[],
+      width: number,
+      height: number,
+      dt: number,
+      stale: boolean,
+    ): void {
       const now = `${window.scrollY} ${width} ${height}`;
       if (stale || texts.length === 0) texts = [...document.querySelectorAll<HTMLElement>('[data-quiet]')];
       if (stale || now !== seen) {

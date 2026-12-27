@@ -1,5 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { stageLoop, SWAY } from '@/stage/runtime/loop';
+import { beatsPerFrame, stageLoop, SWAY } from '@/stage/runtime/loop';
+
+describe('pace', () => {
+  it.each([
+    [60, 60],
+    [75, 75],
+    [90, 90],
+    [120, 60],
+    [144, 72],
+    [165, 55],
+    [240, 60],
+  ])('lets the metal sway evenly on a display of %i Hz', (display, frames) => {
+    expect(display / beatsPerFrame(1000 / display, 1000 / 62)).toBe(frames);
+  });
+});
 
 /** A browser with a display of 60 Hz and a clock that only moves with its frames. */
 describe('render loop', () => {
@@ -9,10 +23,10 @@ describe('render loop', () => {
   let asked = 0;
   let drawn: { time: number; dt: number }[] = [];
   let remove = (): unknown => undefined;
-  const run = (seconds: number): void => {
+  const run = (seconds: number, display = 60): void => {
     const end = now + seconds * 1000;
     while (now < end) {
-      now += 1000 / 60;
+      now += 1000 / display;
       const batch = waiting;
       waiting = [];
       for (const callback of batch) callback(now);
@@ -74,6 +88,20 @@ describe('render loop', () => {
     run(5);
     expect(drawn).toHaveLength(0);
     expect(waiting).toHaveLength(0);
+  });
+
+  it('learns how fast the display is', () => {
+    stageLoop.touch();
+    stageLoop.hold(SWAY, true);
+    run(3, 144);
+    drawn = [];
+    run(1, 144);
+    expect(drawn.length).toBeGreaterThanOrEqual(71);
+    expect(drawn.length).toBeLessThanOrEqual(73);
+    run(12);
+    drawn = [];
+    run(1);
+    expect(drawn.length).toBeGreaterThan(50);
   });
 
   it('wakes up where it stopped, without a jump in time', () => {

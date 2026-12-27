@@ -346,7 +346,7 @@
     font-size: 16.5vw;
   }
   .hero p {
-    left: var(--gutter);
+    inset-inline: var(--gutter);
     width: auto;
     bottom: calc(var(--dock-space) + 1rem);
   }

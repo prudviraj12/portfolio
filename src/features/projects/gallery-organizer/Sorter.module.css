@@ -263,7 +263,9 @@
     gap: 0.6rem;
   }
   .controls button {
-    padding-inline: 0.75rem;
+    padding-inline: 0.5rem;
+    font-size: min(1rem, 4.1vw);
+    white-space: nowrap;
   }
   .count {
     grid-column: 1 / -1;

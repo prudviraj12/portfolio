@@ -66,7 +66,12 @@
   position: absolute;
   inset: 0;
   border-radius: 14px;
-  background: linear-gradient(135deg, rgb(150 176 255 / 0.2), rgb(120 150 255 / 0.05) 46%, rgb(120 150 255 / 0.12));
+  background: linear-gradient(
+    135deg,
+    rgb(150 176 255 / 0.2),
+    rgb(120 150 255 / 0.05) 46%,
+    rgb(120 150 255 / 0.12)
+  );
   box-shadow:
     inset 0 0 0 1.5px rgb(190 206 255 / 0.42),
     inset 0 1px 0 1.5px rgb(255 255 255 / 0.3);
@@ -471,7 +476,8 @@
   grid-template-columns: auto minmax(0, 1fr);
   align-items: start;
   gap: var(--gap-m);
-  min-height: 11rem;
+  min-height: 10rem;
+  margin-top: clamp(3.5rem, 9svh, 5.25rem);
 }
 .story {
   grid-column: 2;
@@ -613,6 +619,7 @@
     grid-template-columns: 1fr;
     gap: 1.1rem;
     min-height: 13.5rem;
+    margin-top: 1rem;
   }
   .story {
     grid-column: 1;

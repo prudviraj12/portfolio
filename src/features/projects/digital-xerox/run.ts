@@ -133,7 +133,8 @@ export class Run {
 
   private goal(i: number, { status, sheets, scroll }: Situation): number {
     const { stations, length } = this.track;
-    if (status === null) return length * (0.5 + (scroll - 0.5) * 1.1) + ((sheets - 1) / 2 - i) * (length / MOST_SHEETS);
+    if (status === null)
+      return length * (0.5 + (scroll - 0.5) * 1.1) + ((sheets - 1) / 2 - i) * (length / MOST_SHEETS);
     if (status === 'cancelled') return 0;
     if (status === 'pending') return stations.tray;
     return status === 'collected' ? stations.counter : stations.out;

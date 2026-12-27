@@ -38,7 +38,8 @@ export function Origin({
         Last updated <Moment value={updated} />
       </span>
       {', '}
-      {WORDS[origin]} {stale && origin === 'api' ? 'GitHub is quiet right now, so this is the saved copy. ' : null}
+      {WORDS[origin]}{' '}
+      {stale && origin === 'api' ? 'GitHub is quiet right now, so this is the saved copy. ' : null}
       {children}
     </p>
   );
