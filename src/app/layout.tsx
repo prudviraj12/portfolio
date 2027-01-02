@@ -43,6 +43,7 @@ const BOOT = `(function(){var d=document.documentElement,g=function(k){try{retur
 var still=/[?&]stage=static(&|$)/.test(location.search)||g('pr:scenes')==='off'||(c&&c.saveData)||!window.WebGL2RenderingContext;
 d.dataset.stage=still?'static':'pending';
 var m=g('pr:motion');
+
 d.dataset.motion=m==='reduced'||(m!=='full'&&matchMedia('(prefers-reduced-motion: reduce)').matches)?'reduced':'full'})()`;
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
